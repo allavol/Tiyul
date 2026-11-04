@@ -105,9 +105,9 @@ export default function App() {
   }, [isAgentModalOpen, isChatBotOpen, selectedAssetId, showNationalRadar]);
 
   // Trigger conversational agent briefing for a specific site
-  const handleAskAgentAboutSite = (asset) => {
+  const handleAskAgentAboutSite = (asset, customPrompt) => {
     setIsChatBotOpen(true);
-    setChatBotQueryTrigger(`ספר לי על ${asset.name}`);
+    setChatBotQueryTrigger(customPrompt || `ספר לי על ${asset.name}`);
   };
 
   // Filtered & Sorted Assets Pipeline

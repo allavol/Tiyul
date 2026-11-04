@@ -10,6 +10,7 @@ import {
 import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, getSafeAlternatives, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
+import { getSiteHazardScenario } from '../services/AgentBotService';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -30,6 +31,7 @@ export default function FloatingMapCard({
   selectedDayIndex = 0,
   onSelectAlternative,
   isLightMode = false,
+  onAskAgentAboutSite,
 }) {
   if (!asset) return null;
 
@@ -569,6 +571,36 @@ export default function FloatingMapCard({
           {asset.difficulty || 'קל למשפחות'}
         </span>
       </div>
+
+      {/* ── What-If Crisis Re-Planning Trigger ── */}
+      {onAskAgentAboutSite && (
+        <div className="mb-2">
+          {(() => {
+            const scenario = getSiteHazardScenario(asset);
+            return (
+              <button
+                onClick={() => onAskAgentAboutSite(asset, scenario.prompt)}
+                className={`w-full flex items-center justify-between gap-1.5 py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition shadow-xs active:scale-98 cursor-pointer ${
+                  isLightMode
+                    ? 'bg-amber-50 hover:bg-amber-100/90 text-amber-900 border-amber-300'
+                    : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
+                }`}
+                title={`הפעל סימולציית תרחיש חירום What-If עבור ${asset.name}`}
+              >
+                <div className="flex items-center gap-1.5 truncate">
+                  <ShieldAlert size={13} className="text-amber-500 shrink-0" />
+                  <span className="truncate">{scenario.label}</span>
+                </div>
+                <span className={`text-[9.5px] px-1.5 py-0.5 rounded font-mono shrink-0 font-bold ${
+                  isLightMode ? 'bg-amber-200/80 text-amber-950' : 'bg-amber-500/20 text-amber-200'
+                }`}>
+                  סימולציה ⚡
+                </span>
+              </button>
+            );
+          })()}
+        </div>
+      )}
 
       {/* ── 7. Safe Alternatives Drawer (if conditions are unsafe) ─────────── */}
       {!isSafe && alternatives.length > 0 && (

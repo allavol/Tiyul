@@ -8,6 +8,7 @@ import {
   User, 
   MapPin, 
   ShieldCheck, 
+  ShieldAlert,
   Sun, 
   Droplets, 
   Baby, 
@@ -27,7 +28,7 @@ import {
   Bug,
   Share2
 } from 'lucide-react';
-import { AgentBotService } from '../services/AgentBotService';
+import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 
@@ -691,6 +692,36 @@ export default function AgentChatBot({
                             </button>
                           </div>
 
+                          {/* Dedicated What-If Crisis Scenario Button for THIS site */}
+                          {(() => {
+                            const siteWhatIf = prop.whatIf || getSiteHazardScenario(prop);
+                            return (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSendMessage(siteWhatIf.prompt);
+                                }}
+                                disabled={isProcessing}
+                                className={`w-full mt-2 py-1.5 px-2.5 rounded-xl font-bold text-xs flex items-center justify-between gap-1.5 transition-all shadow-xs border active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group/whatif ${
+                                  isLightMode
+                                    ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300 hover:border-amber-400'
+                                    : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30 hover:border-amber-500/50'
+                                }`}
+                                title={`הפעל סימולציית תרחיש חירום What-If עבור ${prop.name}`}
+                              >
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0 text-amber-500 group-hover/whatif:scale-110 transition-transform" />
+                                  <span className="font-semibold text-[11px] truncate">{siteWhatIf.label}</span>
+                                </div>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono flex-shrink-0 font-bold ${
+                                  isLightMode ? 'bg-amber-200/80 text-amber-950' : 'bg-amber-500/20 text-amber-200'
+                                }`}>
+                                  תרחיש ⚡
+                                </span>
+                              </button>
+                            );
+                          })()}
+
                           {/* Expandable Details Container */}
                           {isExpanded && (
                             <div className={`pt-2.5 mt-2 space-y-2 border-t animate-in fade-in duration-200 ${
@@ -793,19 +824,28 @@ export default function AgentChatBot({
                 {/* Quick Selection Options / Pills */}
                 {msg.options && msg.options.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-1 max-w-[95%]">
-                    {msg.options.map((opt, idx) => {
-                      const cleanLabel = (opt.label || '').replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E0}-\u{1F1FF}\u{FE00}-\u{FE0F}]/gu, '').trim();
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => handleSendMessage(opt.value)}
-                          disabled={isProcessing}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-sans font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] border border-emerald-500/50 shadow-sm transition-all cursor-pointer text-right disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {cleanLabel || opt.label}
-                        </button>
-                      );
-                    })}
+                    {msg.options
+                      .filter((opt) => {
+                        // If this message already contains proposal cards, each card has its own dedicated What-If button!
+                        // Hide single-site What-If from bottom pills so What-If doesn't appear for only one site at the bottom.
+                        if (msg.proposals && msg.proposals.length > 0 && (opt.label?.includes('What-If') || opt.value?.includes('מה אם'))) {
+                          return false;
+                        }
+                        return true;
+                      })
+                      .map((opt, idx) => {
+                        const cleanLabel = (opt.label || '').replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E0}-\u{1F1FF}\u{FE00}-\u{FE0F}]/gu, '').trim();
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => handleSendMessage(opt.value)}
+                            disabled={isProcessing}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-sans font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] border border-emerald-500/50 shadow-sm transition-all cursor-pointer text-right disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {cleanLabel || opt.label}
+                          </button>
+                        );
+                      })}
                   </div>
                 )}
               </div>

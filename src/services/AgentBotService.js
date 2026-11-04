@@ -1374,9 +1374,14 @@ export class AgentBotService {
     // Store proposals in state for follow-up questions
     state.lastProposals = proposals;
 
+    // Attach contextual What-If crisis scenario to EVERY proposal
+    proposals.forEach((p) => {
+      p.whatIf = getSiteHazardScenario(p);
+    });
+
     // Tailor What-If crisis scenario specifically to the top recommended site
     const topProposal = proposals[0];
-    const siteWhatIf = getSiteHazardScenario(topProposal);
+    const siteWhatIf = topProposal?.whatIf || getSiteHazardScenario(topProposal);
 
     const resultOptions = [
       { label: siteWhatIf.label, value: siteWhatIf.prompt },
