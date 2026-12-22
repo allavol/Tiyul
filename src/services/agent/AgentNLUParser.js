@@ -2027,11 +2027,15 @@ export function extractRequestedSiteEntity(text) {
         prefix = 'גן לאומי';
         words.shift();
       }
-      while (words.length > 1 && (GENERIC_EXCLUSIONS.includes(words[words.length - 1]) || isDateOrTimeOrNoise(words[words.length - 1]))) {
+      const isGenericWord = (w) => (
+        GENERIC_EXCLUSIONS.includes(w) ||
+        (w.length > 2 && w.startsWith('ו') && GENERIC_EXCLUSIONS.includes(w.slice(1)))
+      );
+      while (words.length > 1 && (isGenericWord(words[words.length - 1]) || isDateOrTimeOrNoise(words[words.length - 1]))) {
         words.pop();
       }
       const cleanName = words.join(' ');
-      if (cleanName && !words.some((w) => GENERIC_EXCLUSIONS.includes(w)) && !GENERIC_EXCLUSIONS.includes(cleanName)) {
+      if (cleanName && !words.some((w) => isGenericWord(w)) && !isGenericWord(cleanName)) {
         return `${prefix} ${cleanName}`.trim();
       }
     }
