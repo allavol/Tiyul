@@ -7,7 +7,9 @@ import AgentOperationsModal from './components/AgentOperationsModal';
 import AgentChatBot from './components/AgentChatBot';
 import LuxeTopBar from './components/LuxeTopBar';
 import OnboardingModal from './components/OnboardingModal';
+import ConsentPill from './components/ConsentPill';
 import { AgentService } from './services/AgentService';
+import { AnalyticsService } from './services/AnalyticsService';
 import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
 import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
@@ -47,8 +49,19 @@ export default function App() {
     setStoredLang(lang);
   }, [lang]);
 
+  useEffect(() => {
+    AnalyticsService.initIfConsented({
+      lang,
+      theme: isLightMode ? 'light' : 'dark',
+    });
+  }, []);
+
   const handleToggleLang = () => {
-    setLang((prev) => (prev === 'he' ? 'en' : 'he'));
+    setLang((prev) => {
+      const next = prev === 'he' ? 'en' : 'he';
+      AnalyticsService.track('language_switch', { from_lang: prev, to_lang: next });
+      return next;
+    });
   };
   // ── Origin / Departure City ──
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
@@ -89,10 +102,12 @@ export default function App() {
   });
   const handleDismissOnboarding = () => {
     try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
+    AnalyticsService.track('onboarding_action', { action: 'dismiss', lang });
     setShowOnboarding(false);
   };
   const handleOnboardingCTA = () => {
     try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
+    AnalyticsService.track('onboarding_action', { action: 'cta_start', lang });
     setShowOnboarding(false);
     setIsChatBotOpen(true);
   };
@@ -476,6 +491,14 @@ export default function App() {
               onSelectAsset={(id) => {
                 setSelectedAssetId(id);
                 setShowNationalRadar(false);
+                const chosen = assets.find((a) => a.id === id);
+                if (chosen) {
+                  AnalyticsService.track('site_card_open', {
+                    site_id: chosen.id,
+                    region_group: chosen.region_group || 'unknown',
+                    lang,
+                  });
+                }
               }}
               onCloseCard={() => setSelectedAssetId(null)}
               activeScenario={activeScenario}
@@ -619,6 +642,8 @@ export default function App() {
           onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
         />
       </div>
+      {/* Lightweight Opt-In GA4 Consent Pill (MOD-05 / D-018) */}
+      <ConsentPill lang={lang} isLightMode={isLightMode} />
     </div>
   );
 }

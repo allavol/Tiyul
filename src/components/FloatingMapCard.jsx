@@ -11,6 +11,7 @@ import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, get
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
 import { getSiteHazardScenario } from '../services/AgentBotService';
+import { AnalyticsService } from '../services/AnalyticsService';
 import { t, getAssetDisplayName } from '../i18n/translations';
 import assetsData from '../../assets_db.json';
 
@@ -529,8 +530,9 @@ export default function FloatingMapCard({
           href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
           target="_blank"
           rel="noopener noreferrer"
-          title="נווט עם Waze לשטח"
-          aria-label="נווט עם Waze"
+          onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
+          title={t(lang, 'wazeCta')}
+          aria-label={t(lang, 'wazeCta')}
           className="py-2.5 px-3 rounded-2xl font-bold text-xs bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-md flex items-center justify-center gap-1.5 transition active:scale-98 border border-[#1cb8e8]/40"
         >
           {/* Authentic Waze Vector */}
@@ -561,7 +563,15 @@ export default function FloatingMapCard({
           const scenario = getSiteHazardScenario(asset);
           return (
             <button
-              onClick={() => onAskAgentAboutSite(asset, scenario.prompt)}
+              onClick={() => {
+                AnalyticsService.track('what_if_crisis_triggered', {
+                  scenario: scenario.type || 'hazard',
+                  site_id: asset.id,
+                  region_group: asset.region_group || 'unknown',
+                  lang,
+                });
+                onAskAgentAboutSite(asset, scenario.prompt);
+              }}
               className={`py-2.5 px-3 rounded-2xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-98 shadow-xs cursor-pointer ${
                 isLightMode
                   ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300'

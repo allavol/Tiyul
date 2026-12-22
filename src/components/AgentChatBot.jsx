@@ -32,6 +32,7 @@ import {
 import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
 import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
+import { AnalyticsService } from '../services/AnalyticsService';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 import { t, DEMO_QUICK_OPTIONS, getAssetDisplayName } from '../i18n/translations';
 
@@ -335,6 +336,16 @@ export default function AgentChatBot({
         proposals: response.proposals,
         toolActivity: response.toolActivity,
         latencyMs
+      });
+
+      // Record anonymized non-PII funnel event to GA4 if visitor consented (F06 / D-015)
+      AnalyticsService.track('agent_query_sent', {
+        region: response.state?.region || 'unset',
+        sub_region: response.state?.subRegionKeyword || 'none',
+        min_age: response.state?.minAge ?? -1,
+        feature: response.state?.feature || 'unset',
+        proposals_count: response.proposals?.length || 0,
+        lang,
       });
 
       setSessionState(response.state);
