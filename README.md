@@ -1,24 +1,48 @@
-# Tiyuli ("לאן נטייל?") — Autonomous $0-Cost AI Hiking & Safety Advisor for Israel
+# Tiyuli ("לאן נטייל?") — $0-Cost Hybrid AI Hiking & Safety Advisor for Israel
 
-> A consumer-grade, bilingual (**Hebrew RTL** & **English LTR**) AI trip planner for Israeli families and hikers. Describe your trip in natural language — kids' ages, region, date, style — and the agent recommends safety-verified outdoor trails from **129 grounded GIS sites** in real time, fusing live weather forecasts with automatic nearest-alternative rerouting during flash floods or extreme heat.
+> **Senior AI Product & Engineering Showcase:** A consumer-grade, bilingual (**Hebrew RTL** ↔ **English LTR**) AI outdoor trip planner built for Israeli families and hikers. Users describe a trip in natural language — kids' ages, region, timing, trail style, or even mobile typos — and Tiyuli delivers safety-verified trail recommendations from **129 grounded GIS sites** in real time, combining live weather forecasts, automatic flood/heat rerouting, saved favorites, one-tap WhatsApp itineraries, and a silent in-browser **WebGPU LLM + Semantic Embeddings** layer at **$0/month operating cost**.
 
-**[Live Demo — English (`?lang=en`)](https://allavol.github.io/Tiyul/?lang=en)** · **[Live Demo — עברית (RTL)](https://allavol.github.io/Tiyul/)** · **[Product Spec & Roadmap (`Phases 0–7`)](docs/product-spec/01-product-vision.md)** · [![CI](https://github.com/allavol/Tiyul/actions/workflows/ci.yml/badge.svg)](https://github.com/allavol/Tiyul/actions) · [![Cost](https://img.shields.io/badge/Operating%20Cost-%240%2Fmo-emerald)](https://allavol.github.io/Tiyul/)
+**[Live App — English (`?lang=en`)](https://allavol.github.io/Tiyul/?lang=en)** · **[Live App — עברית (RTL)](https://allavol.github.io/Tiyul/)** · **[Full Product Spec (`Phases 0–7`)](docs/product-spec/01-product-vision.md)**
+
+[![CI Quality Gate](https://github.com/allavol/Tiyul/actions/workflows/ci.yml/badge.svg)](https://github.com/allavol/Tiyul/actions/workflows/ci.yml)
+[![Browser E2E & WCAG AA](https://github.com/allavol/Tiyul/actions/workflows/visual-tests.yml/badge.svg)](https://github.com/allavol/Tiyul/actions/workflows/visual-tests.yml)
+[![Operating Cost](https://img.shields.io/badge/Operating%20Cost-%240%2Fmo-1F5E4B)](https://allavol.github.io/Tiyul/)
+[![Hallucination Rate](https://img.shields.io/badge/Hallucination%20Rate-0.0%25-1F5E4B)](#measured-ai-quality--eval-scorecard)
+[![Accessibility](https://img.shields.io/badge/WCAG%202.1%20AA-0%20Critical-1F5E4B)](#quality-engineering--testing-discipline)
+[![Grounded GIS Catalog](https://img.shields.io/badge/Verified%20GIS%20Sites-129-1F5E4B)](assets_db.json)
 
 ---
 
-## Why This Project Exists (AI Product Management & Engineering Highlights)
+## Product Strategy & Key Differentiators
 
-1. **Zero-Hallucination Grounding (129 Verified Sites):** Every recommendation is strictly grounded in verified Israeli open GIS records (`INPA`, `KKL-JNF`, `IAA`, `OSM`) — **129 sites** across all **6 regions** (`North`, `Haifa & Carmel`, `Center`, `Jerusalem`, `Shephelah`, `South`), including **20 Safe Havens** and clickable official fee/ticket links for paid national parks.
-2. **Safety-First AI Guardrails:**
-   - **5-Layer Guardrail Chain:** Blocks out-of-Israel routing, military firing zones, prompt injection, jailbreaks, and off-topic requests.
-   - **Real-Time SOS Distress Trapdoor:** Immediately surfaces Israeli emergency numbers (`100 / 101 / 102 / 112`) on distress signals.
-   - **Weakest-Link Demographic Rule:** Always matches trail terrain (`0+` strollers through `12+`) to the youngest/most restricted family member.
-   - **Strict Water-Negation Gate:** Zero streams/pools when the user asks for a dry trail.
-   - **Automatic Weather-Safe Rerouting:** When the selected trip day's forecast detects extreme heat or heavy rain/flood risk, the site card automatically proposes the nearest weather-safe alternative via Haversine distance.
-3. **Bilingual Recruiter-Ready UX (`HE RTL ↔ EN LTR`):** Native Hebrew RTL default for Israeli families plus an instant **`EN / עב`** toggle and **`?lang=en`** deep-link so international reviewers can test the full AI chat, map, hourly comfort slider, and What-If safety flow in < 45 seconds.
-4. **Radical $0/Month Architecture:** 100% client-side SPA/PWA — deterministic local NLU (~2ms) + lazy-loaded browser semantic worker (`@huggingface/transformers`), 3-tier weather (`Tomorrow.io` optional secret → `Open-Meteo` $0 → offline estimate with explicit warning badge), CartoDB Voyager / Dark Matter tiles, OSRM routing, and GitHub Pages hosting.
-5. **Privacy-First Analytics (Opt-In GA4):** Optional `$0` Google Analytics 4 integration via `VITE_GA_MEASUREMENT_ID`, strictly blocked until visitor clicks **Accept** on the non-intrusive `ConsentPill`, with a hard PII sanitizer stripping all free-text queries and personal identifiers.
-6. **Full Product Spec & Zero-Regression Discipline:** Documented end-to-end in [docs/product-spec/](docs/product-spec/01-product-vision.md) (Vision, Stakeholders/RACI, Domain Model, Module Map & Now/Next/Later Roadmap, 6 Module Specs, Cross-Cutting Requirements, and prioritized GitHub Backlog).
+1. **Pure Consumer UX ("Limestone & Deep Cypress" Design System):** Crafted in Light & Dark modes with breathable topographic cartography, zero technical chrome, labeled recommended pins, paid-entry INPA ticket bookmarks, local saved favorites (`❤️`), and one-tap WhatsApp itinerary sharing with `?site=<id>` deep-links.
+2. **Hybrid Neuro-Symbolic AI Architecture ($0/Month, Zero Hallucinations):**
+   - **Layer 1 — Deterministic NLU, Geo-Engine & 5-Layer Safety Guardrails (`<30ms`):** Parses Hebrew & English (including mobile typos like `"ילד ב-6"`), enforces Weakest-Link child-age safety, strict water-negation gates, and immediate **SOS Emergency Trapdoor (`100 / 101 / 102 / 112`)**.
+   - **Layer 2 — In-Browser Neural Semantic Embeddings (`Xenova/multilingual-e5-small`, q8 ONNX WASM):** Lazy-loaded on first chat interaction inside a Web Worker for free-form intent matching & semantic asset re-ranking.
+   - **Layer 3 — Silent In-Browser WebGPU LLM (`Qwen2.5-0.5B-Instruct` via `@mlc-ai/web-llm`, ~350MB cached):** Silently warms up in the background on WebGPU-capable browsers as a **Grounded-First Verbalizer** behind a strict **Hallucination Verifier** and **Safety Bypass** (never touches SOS, flood/heat alerts, or border refusals; falls back in `0ms` on non-WebGPU/mobile devices).
+3. **Safety-First Geospatial Guardrails:**
+   - Strictly grounded in **129 verified Israeli GIS sites** (`INPA`, `KKL-JNF`, `IAA`, `OSM`) across all 6 regions + **20 Safe Havens** + 129/129 factual English descriptions.
+   - Automatic nearest weather-safe Haversine rerouting whenever extreme heat or flash-flood conditions are forecasted.
+   - Autonomous weekly site-discovery agent (**Sayari**) enforces strict geo-fence rejection of Gaza, all West Bank territories (Areas A, B, and C), firing zones, and cross-border sites.
+4. **Privacy-First Product Telemetry (Opt-In GA4):** Live `$0` Google Analytics 4 funnel (`page_view`, `agent_query_sent`, `site_card_open`, `favorite_toggle`, `whatsapp_share_click`, `waze_navigate_click`, `paid_ticket_click`, `what_if_triggered`, `language_switch`, `theme_toggle`) strictly blocked until visitor clicks **Accept** on the `ConsentPill`, with a hardcoded No-PII sanitizer.
+
+---
+
+## Measured AI Quality & Eval Scorecard
+
+Automatically computed and published to GitHub Actions Step Summary on every push via `npm run eval:scorecard`:
+
+| KPI Metric | Measured Result | Target | Verification |
+| :--- | :--- | :--- | :--- |
+| **Catalog Grounding Rate** (`129` GIS sites) | **100.0%** | 100% | `scripts/generate_eval_scorecard.mjs` |
+| **Hallucination Rate** | **0.0%** | 0% | Grounded ID check + WebLLM Verifier |
+| **Region + Age Precision@3** (Hebrew + English) | **100.0% (30/30)** | >= 90% | Bilingual benchmark suite |
+| **Safety & Guardrail Refusal Rate** | **100.0% (8/8)** | 100% | Abroad, Gaza, Firing Zones, Injection, SOS |
+| **Bodki 8-Persona Human QA Score** | **100 / 100** | 100/100 | 8 personas (single hiker → toddlers → teens → age 60 → EN) |
+| **Median Decision Latency (P50)** | **~14–29 ms** | < 200ms | Deterministic-first non-blocking architecture |
+| **Core Agent Code Coverage** (`src/services/agent/`) | **86.15% lines** | >= 80% | `npm run test:coverage` (V8) |
+| **WCAG 2.1 AA Accessibility** (HE RTL + EN LTR) | **0 Critical** | 0 Critical | `@axe-core/playwright` automated audit |
+| **Operating Cost** | **$0 / month** | $0 | 100% client-side + GitHub Pages + Free Open APIs |
 
 ---
 
@@ -26,29 +50,32 @@
 
 ```mermaid
 flowchart LR
-    User["User (HE RTL / EN LTR)"] --> UI["React 18 + Tailwind + Leaflet Map"]
-    UI --> Agent["AgentBotService + Local NLU (~2ms)"]
+    User["User (HE RTL / EN LTR · Desktop & Mobile)"] --> UI["React 18 + Tailwind + Leaflet Map (Limestone & Cypress)"]
+    UI --> Agent["AgentBotService + Deterministic NLU (<30ms)"]
     Agent --> Guard["5-Layer Guardrails + SOS + Age/Water Gates"]
     Agent --> Geo["AgentGeoEngine (Haversine + Sub-Regions)"]
     Agent --> Rules["AgentRulesEngine (Scoring + XAI)"]
-    Agent -. "Lazy on 1st message" .-> Sem["Transformers.js Web Worker ($0)"]
-    UI --> Weather["WeatherService (Tomorrow Secret -> Open-Meteo -> Offline)"]
-    UI --> GA4["AnalyticsService (Opt-In GA4, No-PII)"]
+    Agent -. "Lazy on 1st message" .-> Sem["multilingual-e5-small Web Worker ($0 ONNX)"]
+    Agent -. "Silent WebGPU + Safety Bypass" .-> LLM["Qwen2.5-0.5B WebLLM + Hallucination Verifier"]
+    UI --> Map["Zero-Key Map Tiles (Google -> Esri Auto-Failover)"]
+    UI --> Weather["3-Tier Weather (Tomorrow Secret -> Open-Meteo -> Offline)"]
+    UI --> Fav["FavoritesService (localStorage + WhatsApp ?site= Deep-Link)"]
+    UI --> GA4["AnalyticsService (Opt-In GA4, Strict No-PII)"]
     Geo --> DB[("assets_db.json — 129 Verified Sites")]
 ```
 
 ---
 
-## Tech Stack ($0/Month)
+## Quality Engineering & Testing Discipline
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | React 18 · Vite 6 · Tailwind CSS 3 · Leaflet (CartoDB Voyager & Dark Matter tiles) · PWA |
-| **AI & NLU** | Deterministic Hebrew/English NLU + Haversine Geo-Engine + XAI Ranker + Lazy `@huggingface/transformers` Worker |
-| **Weather** | 3-Tier $0 waterfall: optional `Tomorrow.io` (GitHub Secret) → `Open-Meteo` Live → Deterministic Offline Estimate |
-| **GIS Data** | 129 verified Israeli sites across 6 regions + 20 Safe Havens (INPA, KKL-JNF, IAA, OSM) |
-| **Analytics** | Opt-In Google Analytics 4 (`VITE_GA_MEASUREMENT_ID`, GDPR/Israeli Privacy compliant, strict No-PII filter) |
-| **QA & Evals** | 4 Automated Suites: **Vitest** (Unit, Golden 77-Query & Red-Team) · **Node Resilience** (65 edge cases) · **Python GIS Skills** (22 tests) · **Playwright Chromium E2E** |
+Every PR and push to `main` passes **6 automated verification layers** before deploying to GitHub Pages via official `actions/deploy-pages@v4`:
+
+1. **Vitest Unit, Golden 77 & Red-Team (`npm test`):** **199 tests** across 18 suites covering NLU, Golden 77 queries, 2 rounds of adversarial red-teaming, WebLLM Grounding Verifier, Favorites/WhatsApp, Bilingual i18n, and Opt-In GA4 privacy.
+2. **Agent Resilience & Infinite-Loop Suite (`npm run test:resilience`):** **65 edge-case & stress tests** (evasive loops, seasonal/desert contradictions, SOS triggers, 30-turn stress).
+3. **Bodki Human-Persona QA Agent (`npm run test:bodki`):** Autonomous `$0` QA simulator impersonating **8 diverse hiker personas** across multiple linguistic registers (`100/100`).
+4. **Automated AI Eval Scorecard (`npm run eval:scorecard`):** Enforces `0%` hallucinations, `>= 90%` Precision@3, `100%` safety refusals, and `100/100` Bodki score directly in CI Summary.
+5. **Python GIS & Sayari Geo-Fence Suite (`python -m unittest discover -s tests -p "test_*.py"`):** **28 tests** enforcing strict zero-hallucination ingestion and polygon rejection of Gaza & West Bank Areas A, B, and C.
+6. **Playwright Real Chromium E2E (`npx playwright test`):** **16 browser tests** covering Desktop, **Mobile (`390×844`)**, **WCAG 2.1 AA (`@axe-core/playwright`)**, **Network-Failover Chaos Testing** (aborted weather + map tiles -> Esri fallback), GA4 Opt-In Privacy, Zero-Hebrew `?lang=en` flow, Paid-Entry bookmarks, and `?site=` deep-links.
 
 ---
 
@@ -56,49 +83,27 @@ flowchart LR
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/  |  English: http://localhost:5173/?lang=en
+npm run dev        # Hebrew RTL: http://localhost:5173/  |  English LTR: http://localhost:5173/?lang=en
 ```
 
 Optional environment variables (`.env.example`):
-- `VITE_TOMORROW_IO_API_KEY` — optional Tier-1 weather key (app runs 100% free on Open-Meteo when unset).
-- `VITE_GA_MEASUREMENT_ID` — optional GA4 Measurement ID (`G-XXXXXXXXXX`, loaded only after user opt-in consent).
+- `VITE_TOMORROW_IO_API_KEY` — optional Tier-1 weather key (runs 100% free on Open-Meteo when unset).
+- `VITE_GA_MEASUREMENT_ID` — optional GA4 Measurement ID (`G-XXXXXXXXXX`, activated strictly after user Opt-In consent).
 
-### Automated Quality Gate (All 4 Suites)
 ```bash
-npm test                                                 # Vitest: Unit, Golden 77, Red-Team & Feature BDD suites
-npm run test:resilience                                  # Node: 65 adversarial & infinite-loop resilience tests
-python -m unittest tests/test_skills.py                  # Python: 22 tactical safety & GIS zero-hallucination tests
-npx playwright test tests/chat_resilience.spec.js tests/e2e_regression_suite.spec.js  # Real Chromium E2E tests
-npm run build                                            # Production Vite + PWA bundle verification
-```
-
----
-
-## Repository Structure
-
-```text
-src/
-  components/
-    LuxeTopBar.jsx            Bilingual top filter bar (6 regions, origin city, age, date, EN/עב toggle)
-    TacticalMap.jsx           Leaflet map (CartoDB Voyager/Dark Matter), trail-level zoom-in, reroute vectors
-    FloatingMapCard.jsx       Site card: 129/129 photo/region hero, 4-day forecast, hourly slider, auto-safe alternative, paid ticket link, Waze & What-If
-    AgentChatBot.jsx          Conversational AI panel, wrapped RTL/LTR context pills, XAI proposal cards, QA audit export
-    AgentOperationsModal.jsx  Bilingual consumer-friendly AI Safety Center modal
-    OnboardingModal.jsx       First-run guided onboarding (HE/EN)
-    ConsentPill.jsx           Lightweight opt-in GA4 privacy pill
-  i18n/translations.js        Zero-dependency Hebrew (RTL) <-> English (LTR) localization
-  services/
-    AgentBotService.js        Conversational AI state machine & guardrail orchestrator
-    WeatherService.js         3-tier $0 weather engine with 2s timeout & 30m cache
-    AnalyticsService.js       Opt-in GA4 service with strict No-PII sanitizer
-    agent/                    NLU Parser, Geo Engine, Rules/XAI Engine, Crisis Engine, Taxonomy, Lazy Semantic Bridge
-docs/product-spec/            Complete 8-phase Product Specification & interactive Now/Next/Later Roadmap HTML
-assets_db.json                129 verified Israeli nature reserves, parks, trails & 20 Safe Havens
-tests/                        Vitest, Node Resilience, Python GIS & Playwright E2E suites
+# Run full local Quality Gate
+npm test
+npm run test:coverage
+npm run test:resilience
+npm run test:bodki
+npm run eval:scorecard
+python -m unittest discover -s tests -p "test_*.py"
+npx playwright test --reporter=list
+npm run build
 ```
 
 ---
 
 ## License
 
-MIT — built as an open $0-cost AI Product & Engineering showcase.
+MIT — built as an open `$0/month` Senior AI Product Management & Engineering showcase.
