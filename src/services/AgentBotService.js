@@ -52,6 +52,7 @@ import {
   generateClarificationResponse, 
   buildRationale 
 } from './agent/AgentRulesEngine.js';
+import { AgentSemanticService } from './agent/AgentSemanticService.js';
 
 import { AgentTelemetryService } from './agent/AgentTelemetryService.js';
 
@@ -87,6 +88,8 @@ export class AgentBotService {
       targetMonth: null,
       lastMissingField: null,
       repeatClarificationCount: 0,
+      totalClarificationCount: 0,
+      excludeRegions: [],
     };
   }
 
@@ -358,8 +361,9 @@ export class AgentBotService {
         ] : guardrail.isMilitary ? [
           { label: '🏞️ שמורות טבע בצפון', value: 'באזור הצפון', field: 'region' },
           { label: '🌾 יערות במרכז', value: 'באזור המרכז והשרון', field: 'region' },
-          { label: '🏰 אתרים בירושלים', value: 'באזור ירושלים והשפלה', field: 'region' },
-          { label: '🏜️ פארקים בדרום', value: 'באזור הדרום וים המלח', field: 'region' },
+          { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+          { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+          { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום', field: 'region' },
         ] : [
           { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
           { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
@@ -396,8 +400,9 @@ export class AgentBotService {
         options: [
           { label: '🏞️ צפון (גליל, גולן וכרמל)', value: 'באזור הצפון', field: 'region' },
           { label: '🌾 מרכז והשרון', value: 'באזור המרכז והשרון', field: 'region' },
-          { label: '🏰 ירושלים והשפלה', value: 'באזור ירושלים והשפלה', field: 'region' },
-          { label: '🏜️ דרום וים המלח', value: 'באזור הדרום וים המלח', field: 'region' },
+          { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+          { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+          { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום', field: 'region' },
           { label: '🎲 כל הארץ', value: 'לא משנה לי האזור, בכל הארץ', field: 'region' },
         ],
         proposals: [],
@@ -427,6 +432,8 @@ export class AgentBotService {
       text.includes('להתחיל מהתחלה') ||
       text.includes('אפס הכל') ||
       text.includes('נקה שיחה') ||
+      text.includes('בוא ננסה שוב') ||
+      text.includes('ננסה שוב') ||
       text === 'ריסט' ||
       text === 'איפוס' ||
       text === 'מחדש' ||
@@ -440,8 +447,9 @@ export class AgentBotService {
         options: [
           { label: '🏞️ צפון (גליל, גולן וכרמל)', value: 'באזור הצפון', field: 'region' },
           { label: '🌾 מרכז והשרון', value: 'באזור המרכז והשרון', field: 'region' },
-          { label: '🏰 ירושלים והשפלה', value: 'באזור ירושלים והשפלה', field: 'region' },
-          { label: '🏜️ דרום וים המלח', value: 'באזור הדרום וים המלח', field: 'region' },
+          { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+          { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+          { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום', field: 'region' },
           { label: '🎲 לא משנה לי / כל הארץ', value: 'לא משנה לי האזור, בכל הארץ', field: 'region' },
         ],
         proposals: [],
@@ -483,12 +491,26 @@ export class AgentBotService {
 
     // 1.4 Follow-up question about previous proposal
     if (currentState.lastProposals && currentState.lastProposals.length > 0) {
-      // Ordinals must be words (ראשון/שני/שלישי) or a digit explicitly tied to a proposal (הצעה/מסלול/אפשרות 2)
-      const ordinalMatch = text.match(/(?:ה-?)?(ראשון|שני|שלישי)|(?:הצעה|מסלול|אפשרות|מספר|#)\s*(1|2|3)(?!\d)/);
-      const hasFollowUp = text.includes('ספר לי עוד') || text.includes('עוד על') || text.includes('פרטים על') || text.includes('מידע על') || text.includes('מה יש ב');
-      if (ordinalMatch && hasFollowUp) {
-        const ordMap = { 'ראשון': 0, 'שני': 1, 'שלישי': 2, '1': 0, '2': 1, '3': 2 };
-        const idx = ordMap[ordinalMatch[1] || ordinalMatch[2]] ?? 0;
+      // Ordinals support masculine & feminine forms (ראשון/ראשונה, שני/שנייה, שלישי/שלישית) or explicit digits
+      // Skip negated mentions such as "לא בא לי על הראשון"
+      const ordinalRegex = /(?:ה-?)?(ראשונה|ראשון|שנייה|שניה|שני|שלישית|שלישי)|(?:הצעה|מסלול|אפשרות|מספר|#)\s*(1|2|3)(?!\d)/g;
+      let selectedMatch = null;
+      for (const m of text.matchAll(ordinalRegex)) {
+        const prefix = text.slice(Math.max(0, m.index - 20), m.index);
+        if (/(?:לא\s+בא\s+לי\s+על|לא\s+את|לא\s+על|בלי|חוץ\s+מ)\s*$/.test(prefix)) {
+          continue;
+        }
+        selectedMatch = m;
+        break;
+      }
+      const hasFollowUp = text.includes('ספר לי עוד') || text.includes('ספר לי על') || text.includes('עוד על') || text.includes('פרטים על') || text.includes('מידע על') || text.includes('מה יש ב');
+      if (selectedMatch && hasFollowUp) {
+        const ordMap = {
+          'ראשון': 0, 'ראשונה': 0, '1': 0,
+          'שני': 1, 'שניה': 1, 'שנייה': 1, '2': 1,
+          'שלישי': 2, 'שלישית': 2, '3': 2,
+        };
+        const idx = ordMap[selectedMatch[1] || selectedMatch[2]] ?? 0;
         const proposal = currentState.lastProposals[idx];
         if (proposal) {
           const details = [
@@ -509,6 +531,63 @@ export class AgentBotService {
             ],
             proposals: [proposal],
             toolActivity: null,
+          };
+        }
+      }
+    }
+
+    // 1.42 Direct Yes/No Factual Question about a specific site (e.g. "הר רמון זה אתר ארכיאולוגי?", "בעין גדי יש מים?")
+    const isDirectSiteQuestion = (
+      (text.includes('?') || text.startsWith('האם ') || text.includes(' זה ')) &&
+      !text.includes('מה עם') &&
+      !text.includes('תציע') &&
+      !text.includes('מחפש') &&
+      !text.includes('רוצים') &&
+      !text.includes('טיול')
+    );
+    if (isDirectSiteQuestion) {
+      const pool = [...(currentState.lastProposals || []), ...assetsData];
+      const matchedSite = pool.find((site) => {
+        const cleanSiteName = (site.name || '').toLowerCase().replace(/^🛡️\s*מקלט בטוח:\s*/i, '');
+        const primaryPart = cleanSiteName.split(/\s*[-–]\s*/)[0].trim();
+        return (
+          (cleanSiteName.length >= 4 && text.includes(cleanSiteName)) ||
+          (primaryPart.length >= 4 && text.includes(primaryPart)) ||
+          (primaryPart.split(/\s+/).length >= 2 && text.includes(primaryPart.split(/\s+/).slice(0, 2).join(' ')))
+        );
+      });
+
+      if (matchedSite) {
+        const siteTypes = [...(matchedSite.type || []), matchedSite.category || ''].join(' ').toLowerCase();
+        const siteDesc = `${matchedSite.name} ${siteTypes}`;
+        let answerText = '';
+
+        if (text.includes('ארכיאולוג') || text.includes('עתיקות') || text.includes('מבצר') || text.includes('מצוד')) {
+          const isArch = siteDesc.includes('ארכיאולוג') || siteDesc.includes('עתיקות') || siteDesc.includes('תל ') || siteDesc.includes('מבצר') || siteDesc.includes('מצוד') || siteDesc.includes('היסטור');
+          answerText = isArch
+            ? `✅ **כן!** **${matchedSite.name}** כולל ערך ארכיאולוגי/היסטורי (${(matchedSite.type || []).join(', ')}).`
+            : `❌ **לא.** **${matchedSite.name}** אינו מסווג כאתר ארכיאולוגי — זהו אתר מסוג: **${(matchedSite.type || []).join(', ')}** (באזור ${matchedSite.region}).`;
+        } else if (text.includes('עגלה') || text.includes('עגלות') || text.includes('נגיש')) {
+          answerText = matchedSite.stroller_accessible
+            ? `✅ **כן!** **${matchedSite.name}** מוגדר כנגיש לעגלות (גיל מינימלי ${matchedSite.min_age}+).`
+            : `❌ **לא.** **${matchedSite.name}** אינו נגיש לעגלות (מותאם לגילאי ${matchedSite.min_age}+).`;
+        } else if (text.includes('מים') || text.includes('מעיין') || text.includes('שכשוך')) {
+          const hasWater = isWaterAsset(matchedSite);
+          answerText = hasWater
+            ? `✅ **כן!** ב**${matchedSite.name}** יש מקורות מים / פעילות מים (${(matchedSite.type || []).join(', ')}).`
+            : `❌ **לא.** **${matchedSite.name}** הוא מסלול יבש ללא כניסה למים (${(matchedSite.type || []).join(', ')}).`;
+        }
+
+        if (answerText) {
+          return {
+            text: `${answerText}\n\nרוצה שאחפש אתרים נוספים באזור או שנמשיך בתכנון?`,
+            state: currentState,
+            options: [
+              { label: '🏛️ אתרים ארכיאולוגיים באזור', value: `מה עם אתרים ארכיאולוגיים ב${currentState.originCity || matchedSite.region}?` },
+              { label: '🔄 הצג שוב את ההמלצות', value: 'עוד אפשרויות' },
+            ],
+            proposals: [matchedSite],
+            toolActivity: `🔎 אימות ישיר ממאגר האתרים: ${matchedSite.name}`,
           };
         }
       }
@@ -595,12 +674,21 @@ export class AgentBotService {
       text.includes('מזג אוויר ל') || text.includes('מזג אויר ל') ||
       text.includes('האם חם') || text.includes('כמה חם ב') || text.includes('האם חם ב') || (text.includes('חם ב') && !text.includes('חם בחוץ')) || text.includes('טמפרטורה ב') || text.includes('מה הטמפרטורה')
     );
+    const isLocationOrRegionQuestion = Boolean(
+      targetEntity && (
+        text.includes('זה ב') || text.includes('היא ב') || text.includes('הוא ב') ||
+        text.includes('נמצא ב') || text.includes('נמצאת ב') || text.includes('שייך ל') || text.includes('שייכת ל') ||
+        text.includes('איפה זה') || text.includes('איפה נמצא') || text.includes('איפה נמצאת') || text.includes('באיזה אזור')
+      )
+    );
     const isInfoLookupIntent = [
       'ספר לי על', 'ספרי לי על', 'מה יש ב', 'מידע על', 'תגיד לי על', 'מכיר את', 'מכירה את',
-      'איך מגיעים ל', 'איך להגיע ל', 'האם פתוח', 'האם פתוחה', 'האם שמורת', 'האם גן לאומי', 'האם האתר'
-    ].some((intent) => text.includes(intent));
+      'איך מגיעים ל', 'איך להגיע ל', 'האם פתוח', 'האם פתוחה', 'האם שמורת', 'האם גן לאומי', 'האם האתר',
+      'איפה נמצא', 'איפה נמצאת', 'באיזה אזור'
+    ].some((intent) => text.includes(intent)) || isLocationOrRegionQuestion;
 
-    const hasLookupIntent = isWeatherInquiry || isInfoLookupIntent;
+    const isWhatIfIntent = text.includes('מה אם') || text.includes('what if') || text.includes('מה עושים אם');
+    const hasLookupIntent = (isWeatherInquiry || isInfoLookupIntent) && !isWhatIfIntent;
     if (hasLookupIntent) {
       // 1. First check if requestedEntity directly mapped to an asset
       let matchedSite = null;
@@ -725,6 +813,13 @@ export class AgentBotService {
           }
         } else if (isWeatherInquiry) {
           responseText = `הנה תחזית מזג האוויר עבור ${matchedSite.name} ל${dayLabel} 🌤️:\n\n🌡️ טמפרטורה: ${weather.temp} (${weather.conditions})\n💧 משקעים: ${weather.rain}\n💨 רוח: ${weather.wind}\n🛡️ עומס חום: ${weather.heatLoad}\n\nלחצו על הכרטיסייה למטה להצגה על המפה! 🗺️`;
+        } else if (isLocationOrRegionQuestion) {
+          const groupLabel = matchedSite.region_group === 'south' ? 'אזור הנגב והדרום'
+            : matchedSite.region_group === 'north' ? 'אזור הצפון'
+            : matchedSite.region_group === 'shephelah' ? 'אזור השפלה ושפלת יהודה'
+            : matchedSite.region_group === 'jerusalem' ? 'אזור ירושלים וים המלח'
+            : 'אזור המרכז והשרון';
+          responseText = `כן! ${matchedSite.name} ממוקמת ב${matchedSite.region} (המשויך ל${groupLabel}) 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${matchedSite.stroller_accessible ? '♿ נגיש לעגלות\n' : ''}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         } else {
           responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${matchedSite.stroller_accessible ? '♿ נגיש לעגלות\n' : ''}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         }
@@ -819,8 +914,9 @@ export class AgentBotService {
             options: [
               { label: '🏞️ צפון (גליל, גולן וכרמל)', value: 'באזור הצפון', field: 'region' },
               { label: '🌾 מרכז והשרון', value: 'באזור המרכז והשרון', field: 'region' },
-              { label: '🏰 ירושלים והשפלה', value: 'באזור ירושלים והשפלה', field: 'region' },
-              { label: '🏜️ דרום וים המלח', value: 'באזור הדרום וים המלח', field: 'region' },
+              { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+              { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+              { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום', field: 'region' },
             ],
             proposals: [],
             toolActivity: `❓ חיפוש ישיר נכשל: ${siteDisplay} אינו מוכר במאגר`,
@@ -842,8 +938,23 @@ export class AgentBotService {
       return floodRes;
     }
 
-    // 1.6 Interactive What-If Crisis Scenario
-    if (text.includes('מה אם') || text.includes('what if') || text.includes('תרחיש') || text.includes('שיטפון') || text.includes('44°c') || text.includes('חום קיצוני') || text.includes('זיהום')) {
+    // 1.6 Interactive What-If Crisis Scenario & Trip Day Weather / Safety Verification
+    if (
+      text.includes('מה אם') ||
+      text.includes('מה עושים אם') ||
+      text.includes('what if') ||
+      text.includes('תרחיש') ||
+      text.includes('שיטפון') ||
+      text.includes('שטפון') ||
+      text.includes('44°c') ||
+      text.includes('חום קיצוני') ||
+      text.includes('זיהום') ||
+      text.includes('האם יש התראה') ||
+      text.includes('האם צפוי מזג אוויר קיצוני') ||
+      text.includes('גשמים מרובים או חום') ||
+      text.includes('בדיקת עמידות') ||
+      text.includes('בדיקת בטיחות')
+    ) {
       let whatIfSpanId = null;
       if (traceId) {
         whatIfSpanId = AgentTelemetryService.startSpan('execute_tool:handleWhatIfScenario', traceId, rootSpanId, 'execute_tool', { input: message });
@@ -860,6 +971,24 @@ export class AgentBotService {
       nluSpanId = AgentTelemetryService.startSpan('parse_nlu', traceId, rootSpanId, 'parse_nlu', { input: message });
     }
     const state = this.extractParameters(message, currentState);
+
+    // Hybrid Browser Semantic Embeddings (Transformers.js) enrichment when ready
+    let semanticScores = null;
+    if (AgentSemanticService.status === 'ready') {
+      const semanticResult = await AgentSemanticService.analyzeQuery(
+        message,
+        assetsData.map((a) => a.id)
+      );
+      if (semanticResult) {
+        semanticScores = semanticResult.assetScores || null;
+        if (!state.feature && semanticResult.topConcept && semanticResult.topConcept.score >= 0.80) {
+          state.feature = semanticResult.topConcept.featureKey;
+          state.concept = semanticResult.topConcept.key;
+          state.featureLabel = semanticResult.topConcept.label;
+        }
+      }
+    }
+    state._semanticScores = semanticScores;
     if (nluSpanId) {
       AgentTelemetryService.endSpan(nluSpanId, 'OK', {
         attributes: {
@@ -1002,6 +1131,7 @@ export class AgentBotService {
     // 2.1 Infinite Loop Breaker (Rule #5 AGENTS.md)
     if (missing.length > 0) {
       const nextMissing = missing[0];
+      state.totalClarificationCount = (currentState.totalClarificationCount || 0) + 1;
       if (currentState.lastMissingField === nextMissing) {
         state.repeatClarificationCount = (currentState.repeatClarificationCount || 0) + 1;
       } else {
@@ -1009,8 +1139,17 @@ export class AgentBotService {
         state.repeatClarificationCount = 1;
       }
 
-      // If user repeated or failed to clarify the same missing field (2nd prompt), break loop with Smart Fallback
-      if (state.repeatClarificationCount >= 2) {
+      // Global cap: if user has gone through 3+ clarification turns without resolving, fill all remaining defaults
+      if (state.totalClarificationCount >= 4) {
+        if (!state.timing) { state.timing = 'today'; state.timingLabel = 'היום'; state.dayIndex = 0; }
+        if (!state.region) { state.region = 'all'; state.regionLabel = 'כל הארץ'; }
+        if (state.minAge === null || state.minAge === undefined) { state.minAge = 4; state.minAgeLabel = '4+ (ילדים קטנים)'; }
+        if (!state.feature) { state.feature = 'any'; state.featureLabel = 'כל הסגנונות'; }
+        missing.length = 0;
+        state.lastMissingField = null;
+        state.repeatClarificationCount = 0;
+      } else if (state.repeatClarificationCount >= 2) {
+        // If user repeated or failed to clarify the same missing field (2nd prompt), break loop with Smart Fallback
         if (nextMissing === 'feature') {
           state.feature = 'any';
           state.featureLabel = 'כל הסגנונות';
@@ -1056,6 +1195,7 @@ export class AgentBotService {
         freshExtraction.feature ||
         freshExtraction.concept ||
         freshExtraction.excludeWater ||
+        (!currentState.dogWarning && state.dogWarning) ||
         (state.originCoords && state.originCoords !== currentState.originCoords)
       );
       const hasMoreIntent = (
@@ -1091,7 +1231,7 @@ export class AgentBotService {
   static async generateRecommendations(state, rawMessage = '', traceContext = {}) {
     const { traceId, rootSpanId } = traceContext;
     const dayIndex = state.dayIndex || 0;
-    const targetAge = Number(state.minAge) || 4;
+    const targetAge = (state.minAge !== null && state.minAge !== undefined && !Number.isNaN(Number(state.minAge))) ? Number(state.minAge) : 4;
     const rawText = (rawMessage || '').toLowerCase();
 
     // Deep clone assets to guarantee zero mutation on base data (Finding C5)
@@ -1215,7 +1355,9 @@ export class AgentBotService {
         input: { candidatesPoolSize: candidates.length }
       });
     }
-    rankCandidates(candidates, state, rawText);
+    const semanticScores = state._semanticScores || null;
+    delete state._semanticScores;
+    rankCandidates(candidates, state, rawText, semanticScores);
     const topSites = selectDiverseTopCandidates(candidates, state, rawText, 3);
     if (rankSpanId) {
       AgentTelemetryService.endSpan(rankSpanId, 'OK', {
@@ -1384,6 +1526,7 @@ export class AgentBotService {
     const siteWhatIf = topProposal?.whatIf || getSiteHazardScenario(topProposal);
 
     const resultOptions = [
+      { label: '🛡️ בדיקת בטיחות ומזג אוויר לכל המסלולים', value: 'האם יש התראה לשיטפון, גשמים מרובים או חום במסלולים שהוצעו?' },
       { label: siteWhatIf.label, value: siteWhatIf.prompt },
       { label: '🔄 שנה אזור', value: 'אני רוצה לבדוק אזור אחר בארץ' },
       { label: '📅 בדוק תאריך אחר', value: 'איך יהיה מזג האוויר ביום אחר?' },
@@ -1393,8 +1536,9 @@ export class AgentBotService {
       resultOptions.unshift(
         { label: '🏞️ בצפון', value: 'באזור הצפון', field: 'region' },
         { label: '🌾 במרכז', value: 'באזור המרכז והשרון', field: 'region' },
-        { label: '🏰 בירושלים וים המלח', value: 'באזור ירושלים, מדבר יהודה וים המלח', field: 'region' },
-        { label: '🏜️ בדרום והנגב', value: 'באזור הדרום והנגב', field: 'region' }
+        { label: '🏛️ בשפלה', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+        { label: '🏰 בירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+        { label: '🏜️ בנגב ובדרום', value: 'באזור הנגב והדרום', field: 'region' }
       );
     }
     if (rainWarning) {

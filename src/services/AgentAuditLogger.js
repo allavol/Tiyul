@@ -350,9 +350,20 @@ class AgentAuditLoggerClass {
   }
 
   /**
-   * Reset the current audit log.
+   * Reset the current audit log and generate a fresh session ID.
    */
   clearLog() {
+    if (typeof sessionStorage !== 'undefined') {
+      try {
+        sessionStorage.removeItem('tiyul_audit_session_id');
+      } catch (e) {}
+    }
+    this.sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+    if (typeof sessionStorage !== 'undefined') {
+      try {
+        sessionStorage.setItem('tiyul_audit_session_id', this.sessionId);
+      } catch (e) {}
+    }
     this.inMemoryLog = this._createDefaultLog();
     if (typeof localStorage !== 'undefined') {
       try {

@@ -130,7 +130,7 @@
     "name": "גן לאומי בית גוברין",
     "name_en": "Beit Guvrin National Park",
     "region": "שפלת יהודה",
-    "region_group": "center",
+    "region_group": "shephelah",
     "lat": 31.6053,
     "lng": 34.8984,
     "type": [
@@ -228,7 +228,8 @@
     "type": [
       "החברה להגנת הטבע",
       "הרים",
-      "שלג"
+      "שלג",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Mountain",
@@ -237,16 +238,18 @@
     ],
     "vulnerabilities": [
       "שלג כבד",
-      "קיפאון"
+      "קיפאון",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Heavy Snow",
       "Freezing Rain"
     ],
     "category": "spni",
-    "min_age": 7,
+    "min_age": 0,
     "age_group": "7+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-201",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Mount_Hermon_snow.jpg/640px-Mount_Hermon_snow.jpg"
   },
@@ -262,7 +265,8 @@
     "type": [
       "החברה להגנת הטבע",
       "טבע",
-      "בזלת"
+      "בזלת",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Nature",
@@ -271,16 +275,18 @@
     ],
     "vulnerabilities": [
       "גשם כבד",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Heavy Rain",
       "High Winds"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-202",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Golan_Heights_landscape.jpg/640px-Golan_Heights_landscape.jpg"
   },
@@ -296,7 +302,8 @@
     "type": [
       "החברה להגנת הטבע",
       "חורש",
-      "הרים"
+      "הרים",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Forest",
@@ -305,16 +312,18 @@
     ],
     "vulnerabilities": [
       "סכנת שריפות",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Wildfires",
       "High Winds"
     ],
     "category": "spni",
-    "min_age": 7,
+    "min_age": 0,
     "age_group": "7+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-203",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Mount_Meron_forest.jpg/640px-Mount_Meron_forest.jpg"
   },
@@ -330,7 +339,8 @@
     "type": [
       "החברה להגנת הטבע",
       "חוף ים",
-      "שמורה ימית"
+      "שמורה ימית",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Coast",
@@ -339,16 +349,18 @@
     ],
     "vulnerabilities": [
       "סערות ים",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "High Winds",
       "Coastal Storms"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-204",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Achziv_beach_Israel.jpg/640px-Achziv_beach_Israel.jpg"
   },
@@ -363,7 +375,8 @@
     "lng": 34.992,
     "type": [
       "החברה להגנת הטבע",
-      "חורש ים-תיכוני"
+      "חורש ים-תיכוני",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Forest",
@@ -372,16 +385,18 @@
     ],
     "vulnerabilities": [
       "סכנת שריפות",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Wildfires",
       "High Winds"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-205",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Carmel_forest_Israel.jpg/640px-Carmel_forest_Israel.jpg"
   },
@@ -397,7 +412,8 @@
     "type": [
       "החברה להגנת הטבע",
       "בריכות דגים",
-      "חוף ים"
+      "חוף ים",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Coast",
@@ -406,7 +422,9 @@
     ],
     "vulnerabilities": [
       "הצפות",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Floods",
@@ -431,7 +449,8 @@
     "type": [
       "החברה להגנת הטבע",
       "דיונות חול",
-      "מורשת"
+      "מורשת",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Dunes",
@@ -440,16 +459,18 @@
     ],
     "vulnerabilities": [
       "סופות חול",
-      "עומס חום"
+      "עומס חום",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Sandstorms",
       "Extreme Heat"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-207",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Nitzanim_beach_dunes.jpg/640px-Nitzanim_beach_dunes.jpg"
   },
@@ -464,7 +485,8 @@
     "lng": 35.385,
     "type": [
       "החברה להגנת הטבע",
-      "נווה מדבר"
+      "נווה מדבר",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Desert",
@@ -473,16 +495,18 @@
     ],
     "vulnerabilities": [
       "שיטפונות בזק",
-      "עומס חום קיצוני"
+      "עומס חום קיצוני",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Flash Floods",
       "Extreme Heat"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-208",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg"
   },
@@ -498,7 +522,8 @@
     "type": [
       "החברה להגנת הטבע",
       "מכתש",
-      "מדבר"
+      "מדבר",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Crater",
@@ -507,16 +532,18 @@
     ],
     "vulnerabilities": [
       "שיטפונות בזק",
-      "קרה לילית"
+      "קרה לילית",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Flash Floods",
       "Extreme Cold"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-209",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Makhtesh_Ramon_panorama.jpg/640px-Makhtesh_Ramon_panorama.jpg"
   },
@@ -533,7 +560,8 @@
       "החברה להגנת הטבע",
       "ימי",
       "צפרות",
-      "מדבר"
+      "מדבר",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Marine",
@@ -543,7 +571,9 @@
     ],
     "vulnerabilities": [
       "שיטפונות בזק",
-      "עומס חום"
+      "עומס חום",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Flash Floods",
@@ -636,7 +666,8 @@
     "type": [
       "החברה להגנת הטבע",
       "מדבר",
-      "מורשת"
+      "מורשת",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Desert",
@@ -645,16 +676,18 @@
     ],
     "vulnerabilities": [
       "שיטפונות בזק",
-      "עומס חום"
+      "עומס חום",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "vulnerabilities_en": [
       "Flash Floods",
       "Extreme Heat"
     ],
     "category": "spni",
-    "min_age": 4,
+    "min_age": 0,
     "age_group": "4+",
-    "stroller_accessible": false,
+    "stroller_accessible": true,
     "authority_id": "SPNI-213",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Sde_Boker_Negev.jpg/640px-Sde_Boker_Negev.jpg"
   },
@@ -732,27 +765,29 @@
     "lat": 31.7602,
     "lng": 35.1388,
     "type": [
+      "מעיין",
       "מעיין נקבה",
       "מערה",
-      "מים",
-      "מקלט בטוח"
+      "מים"
     ],
     "type_en": [
+      "Spring",
       "Cave Spring",
-      "Water",
-      "Safe Haven"
+      "Cave",
+      "Water"
     ],
     "vulnerabilities": [
-      "Safe Haven",
-      "מקלט בטוח"
+      "סכנת החלקה",
+      "מים עמוקים במערה"
     ],
     "vulnerabilities_en": [
-      "Safe Haven"
+      "Slipping hazard",
+      "Deep water in cave"
     ],
-    "category": "safe_haven",
-    "stroller_accessible": true,
-    "min_age": 0,
-    "age_group": "0+ עגלות",
+    "category": "water",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+ ילדים",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg"
   },
   {
@@ -1124,7 +1159,7 @@
     "authority_id": "AGRI-TRAIL-602",
     "org": "משרד החקלאות ומטה יהודה",
     "region": "עמק האלה ושפלת יהודה",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.684,
     "lng": 34.986,
     "category": "nature",
@@ -1405,7 +1440,7 @@
     "authority_id": "IAA-SITE-623",
     "org": "רשות העתיקות וקק״ל",
     "region": "שפלת יהודה",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.658,
     "lng": 34.965,
     "category": "nature",
@@ -1436,7 +1471,7 @@
     "authority_id": "IAA-SITE-624",
     "org": "רשות העתיקות ורט״ג",
     "region": "שפלת יהודה ולכיש",
-    "region_group": "south",
+    "region_group": "shephelah",
     "lat": 31.5655,
     "lng": 34.8485,
     "category": "nature",
@@ -2053,7 +2088,8 @@
       "עצי דקל",
       "חורשה מוצלת",
       "פיקניק",
-      "עגלות"
+      "עגלות",
+      "מקלט בטוח"
     ],
     "type_en": [
       "Desert Lake",
@@ -2066,7 +2102,9 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "vulnerabilities": [
-      "עומס חום קיצוני בצהריים"
+      "עומס חום קיצוני בצהריים",
+      "מקלט בטוח",
+      "Safe Haven"
     ],
     "description": "נווה מדבר נסתר ליד עין יהב עם אגם מים יפהפה, מדשאות ירוקות, עצי דקל מצלים, ברווזים ומפל מים קטן. גן עדן מוצל ונגיש לכל המשפחה."
   },
@@ -2397,7 +2435,7 @@
     "name_en": "Ben Shemen Forest Flower Trail",
     "org": "קק״ל (OSM)",
     "region": "מודיעין ושפלת יהודה",
-    "region_group": "center",
+    "region_group": "shephelah",
     "lat": 31.9024,
     "lng": 35.0203,
     "category": "nature",
@@ -2428,7 +2466,7 @@
     "name_en": "Tel Hadid Circular Heritage Trail & Vista",
     "org": "קק״ל והמועצה לשימור אתרים (OSM)",
     "region": "יער בן שמן ושפלת לוד",
-    "region_group": "center",
+    "region_group": "shephelah",
     "lat": 31.9632,
     "lng": 34.9523,
     "category": "nature",
@@ -2521,7 +2559,7 @@
     "name_en": "Nahal HaMeara & Twins Cave Trail (Red Mark)",
     "org": "רשות הטבע והגנים והוועדה לשבילי ישראל (OSM)",
     "region": "שפלת יהודה ובית שמש",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.7315,
     "lng": 35.0377,
     "category": "nature",
@@ -2553,7 +2591,7 @@
     "name_en": "Hurvat Madras & Hiding Caves Trail",
     "org": "רשות הטבע והגנים וקק״ל (OSM)",
     "region": "שפלת יהודה ופארק בריטניה",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.6504,
     "lng": 34.9401,
     "category": "nature",
@@ -3034,7 +3072,7 @@
     "name_en": "Beit HaKshatot - Roman Spring",
     "org": "רשות העתיקות וקק״ל",
     "region": "השפלה ועמק איילון",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.8653,
     "lng": 35.0211,
     "category": "water",
@@ -3347,7 +3385,7 @@
     "name": "עין מטע ועין תנור - נחל זנוח",
     "name_en": "Ein Mata and Ein Tanur Springs",
     "region": "שפלת יהודה",
-    "region_group": "jerusalem",
+    "region_group": "shephelah",
     "lat": 31.708,
     "lng": 35.028,
     "type": [

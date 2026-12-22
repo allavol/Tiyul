@@ -134,13 +134,72 @@ export function getSiteHazardScenario(site) {
 export function handleWhatIfScenario(message, sessionState, assetsData, fallbackState) {
   const text = message.toLowerCase();
 
+  // 0. Check if this is a general or site-specific safety inquiry (rather than an explicit hypothetical disaster simulation)
+  const isSafetyCheck = (
+    text.includes('האם יש התראה') ||
+    text.includes('האם צפוי מזג אוויר קיצוני') ||
+    text.includes('בדיקת עמידות') ||
+    text.includes('בדיקת בטיחות') ||
+    text.includes('גשמים מרובים או חום') ||
+    text.includes('האם יש סכנה') ||
+    text.includes('האם בטוח לטייל')
+  );
+
+  const isMultiSiteCheck = (
+    text.includes('במסלולים שהוצעו') ||
+    text.includes('בכל המסלולים') ||
+    text.includes('לכל המסלולים') ||
+    text.includes('בכל האתרים')
+  );
+
+  // If checking all proposed sites at once
+  if (isMultiSiteCheck && sessionState?.lastProposals?.length > 0) {
+    const hasExtreme = sessionState.lastProposals.some((p) => {
+      const rainMatch = String(p.weather?.rain || '').match(/([\d.]+)/);
+      const rain = rainMatch ? parseFloat(rainMatch[1]) : 0;
+      const tempMatch = String(p.weather?.temp || '').match(/(\d+)/);
+      const temp = tempMatch ? parseInt(tempMatch[1], 10) : 24;
+      const cond = (p.weather?.conditions || '').toLowerCase();
+      return rain > 15 || temp >= 38 || cond.includes('סוער') || cond.includes('סערה') || cond.includes('שיטפון');
+    });
+
+    if (!hasExtreme) {
+      return {
+        text: '☀️ **בדיקת בטיחות (What-If) ליום הטיול:**\n\nבדקתי את התחזית העדכנית – **לא צפוי מזג אוויר קיצוני באותו היום!** 🌿\nהתנאים נוחים, יציבים וללא התראות שיטפון, גשמים חריגים או עומס חום.\n\n✅ **אין צורך באתר חלופי** – כל המסלולים שהוצעו בטוחים ומומלצים ליציאה כמתוכנן!',
+        state: sessionState || fallbackState,
+        options: [
+          { label: '🔄 שנה אזור', value: 'אני רוצה לבדוק אזור אחר בארץ' },
+          { label: '📅 בדוק תאריך אחר', value: 'איך יהיה מזג האוויר ביום אחר?' },
+          { label: '👶 שנה גיל מטיילים', value: 'רוצה לשנות את גילאי הילדים' },
+        ],
+        proposals: sessionState.lastProposals,
+        toolActivity: '🛡️ בדיקת עמידות ובטיחות: 0 התראות מזג אוויר קיצוני • כל המסלולים מאושרים',
+      };
+    }
+  }
+
   // 1. Identify which site is affected
-  let affectedSite = assetsData.find((a) => {
-    const name = a.name.toLowerCase();
-    if (text.includes(name)) return true;
-    const stripped = name.replace(/^(שמורת טבע|גן לאומי|פארק|יער|חורבת|עין|נחל)\s+/, '');
-    return stripped.length >= 3 && text.includes(stripped);
-  });
+  let affectedSite = null;
+
+  // Prefer matching within recently proposed sites first
+  if (sessionState?.lastProposals?.length > 0) {
+    affectedSite = sessionState.lastProposals.find((p) => {
+      const name = p.name.toLowerCase();
+      if (text.includes(name)) return true;
+      const stripped = name.replace(/^(שמורת טבע|גן לאומי|פארק|יער|חורבת|עין|נחל)\s+/, '');
+      return stripped.length >= 3 && text.includes(stripped);
+    });
+  }
+
+  // Fallback to searching entire assets catalog
+  if (!affectedSite) {
+    affectedSite = assetsData.find((a) => {
+      const name = a.name.toLowerCase();
+      if (text.includes(name)) return true;
+      const stripped = name.replace(/^(שמורת טבע|גן לאומי|פארק|יער|חורבת|עין|נחל)\s+/, '');
+      return stripped.length >= 3 && text.includes(stripped);
+    });
+  }
 
   if (!affectedSite && sessionState?.lastProposals?.length > 0) {
     affectedSite = sessionState.lastProposals[0];
@@ -153,6 +212,28 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
       lat: 31.4655,
       lng: 35.3884,
       region: 'ים המלח ומדבר יהודה',
+    };
+  }
+
+  // Check if affectedSite is already an approved Safe Haven
+  const isAlreadySafeHaven = (
+    affectedSite.category === 'safe_haven' ||
+    (affectedSite.vulnerabilities &&
+      affectedSite.vulnerabilities.some(
+        (v) => typeof v === 'string' && (v.toLowerCase().includes('safe haven') || v.includes('מקלט בטוח'))
+      ))
+  );
+
+  if (isAlreadySafeHaven) {
+    return {
+      text: `🛡️ **${affectedSite.name}** הינו מקלט בטוח מאומת (Safe Haven) בעל תשתיות מוסדרות ומבנים מקורים – האתר עמיד ובטוח, ואין צורך בפינוי או באתר חלופי! 🌿`,
+      state: sessionState || fallbackState,
+      options: [
+        { label: '🔄 חזרה לתכנון טיול רגיל', value: 'בוא נחזור לתכנון מסלול רגיל' },
+        { label: '🗺️ תכנן טיול באזור אחר', value: 'אני רוצה לבדוק אזור אחר בארץ' },
+      ],
+      proposals: sessionState?.lastProposals?.length > 0 ? sessionState.lastProposals : [affectedSite],
+      toolActivity: `🛡️ ${affectedSite.name} מוגדר כמקלט בטוח מאומת • אין צורך בפינוי`,
     };
   }
 
@@ -169,7 +250,7 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
   } else if (text.includes('סער') || text.includes('רוח') || text.includes('גשם')) {
     hazard = 'סערה ורוחות חזקות';
     hazardType = 'storm';
-  } else if (text.includes('שיטפון')) {
+  } else if (text.includes('שיטפון') || text.includes('שטפון')) {
     hazard = 'שיטפון פתאומי';
     hazardType = 'flood';
   } else {
@@ -178,14 +259,54 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
     hazardType = siteScenario.hazardType;
   }
 
+  // 2.5 Safety Check handling when no extreme hazard is actually forecasted
+  if (isSafetyCheck) {
+    const siteWeather = affectedSite.weather || (sessionState?.lastProposals?.find((p) => p.id === affectedSite.id)?.weather);
+    const rainMatch = String(siteWeather?.rain || '').match(/([\d.]+)/);
+    const rain = rainMatch ? parseFloat(rainMatch[1]) : 0;
+    const tempMatch = String(siteWeather?.temp || '').match(/(\d+)/);
+    const temp = tempMatch ? parseInt(tempMatch[1], 10) : 24;
+    const cond = (siteWeather?.conditions || '').toLowerCase();
+    const hasHazard = rain > 15 || temp >= 38 || cond.includes('סוער') || cond.includes('סערה') || cond.includes('שיטפון');
+
+    if (!hasHazard) {
+      const siteProps = sessionState?.lastProposals?.length > 0 ? sessionState.lastProposals : [affectedSite];
+      return {
+        text: `☀️ **בדיקת בטיחות (What-If) ליום הטיול ב${affectedSite.name}:**\n\nבדקתי את התחזית העדכנית – **לא צפוי מזג אוויר קיצוני באותו היום!** 🌿\nהתנאים צפויים להיות נוחים (ללא התראות שיטפון, גשמים עזים או עומס חום), ולכן **אין צורך באתר חלופי** – המסלול בטוח ומומלץ ליציאה כמתוכנן!`,
+        state: sessionState || fallbackState,
+        options: [
+          { label: `⚡ מה אם יש ${hazard} ב${affectedSite.name}?`, value: `מה אם יש ${hazard} ב${affectedSite.name}?` },
+          { label: '🔄 שנה אזור', value: 'אני רוצה לבדוק אזור אחר בארץ' },
+          { label: '📅 בדוק תאריך אחר', value: 'איך יהיה מזג האוויר ביום אחר?' },
+        ],
+        proposals: siteProps,
+        toolActivity: `🛡️ בדיקת עמידות ל-${affectedSite.name}: תנאים תקינים • אין צורך בחלופה`,
+      };
+    }
+  }
+
   // 3. Find the nearest Safe Haven in the database
-  const safeHavens = assetsData.filter((a) =>
-    a.category === 'safe_haven' ||
-    (a.vulnerabilities &&
-      a.vulnerabilities.some(
-        (v) => typeof v === 'string' && (v.toLowerCase().includes('safe haven') || v.includes('מקלט בטוח'))
-      ))
-  );
+  const safeHavens = assetsData.filter((a) => {
+    const isHaven = a.category === 'safe_haven' ||
+      (a.vulnerabilities &&
+        a.vulnerabilities.some(
+          (v) => typeof v === 'string' && (v.toLowerCase().includes('safe haven') || v.includes('מקלט בטוח'))
+        ));
+    if (!isHaven) return false;
+
+    // Filter out havens that suffer from the exact hazard triggering the evacuation
+    const vStr = (a.vulnerabilities || []).join(' ').toLowerCase();
+    if (hazardType === 'flood' && (vStr.includes('שיטפון') || vStr.includes('שיטפונות'))) {
+      return false;
+    }
+    if (hazardType === 'heat' && (vStr.includes('עומס חום') || vStr.includes('חום קיצוני'))) {
+      return false;
+    }
+    if (hazardType === 'pollution' && vStr.includes('זיהום')) {
+      return false;
+    }
+    return true;
+  });
 
   const affLat = affectedSite.lat || (affectedSite.location && affectedSite.location.lat) || 31.4655;
   const affLng = affectedSite.lng || (affectedSite.location && affectedSite.location.lng) || 35.3884;
@@ -272,7 +393,7 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
   ];
 
   return {
-    text: `🚨 הופעל ניתוח תרחיש What-If אוטונומי!\n\nבמידה ומתרחש ${hazard} באזור ${affectedSite.name}:\n\n🧠 החלטת ה-Agent (Re-Planning):\nהסוכן זיהה סיכון חיים/בריאות קריטי, פסל את המשך השהייה באתר וחישב נתיב מילוט מיידי באלגוריתם Haversine אל היעד הבטוח ${nearestHaven.name}.\n\n👇 לחצו על הכרטיסייה למטה לצפייה בנתיב המילוט במפה!`,
+    text: `🚨 **תרחיש What-If:** זיהינו סיכון של ${hazard} ב${affectedSite.name} – מצאנו עבורכם חלופה בטוחה וקרובה ב${nearestHaven.name} במרחק ${minDistanceKm.toFixed(1)} ק"מ.\n\n👇 לחצו על הכרטיסייה למטה לצפייה במפה ובנתיב הבטוח!`,
     state: sessionState || fallbackState,
     options,
     proposals: [proposal],

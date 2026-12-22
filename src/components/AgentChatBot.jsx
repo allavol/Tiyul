@@ -26,9 +26,11 @@ import {
   Activity,
   Download,
   Bug,
-  Share2
+  Share2,
+  MoreHorizontal
 } from 'lucide-react';
 import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
+import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 
@@ -169,7 +171,36 @@ export default function AgentChatBot({
   const [exportedAudit, setExportedAudit] = useState(false);
   const [reportedIssue, setReportedIssue] = useState(false);
   const [showAuditModal, setShowAuditModal] = useState(false);
+  const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const messagesEndRef = useRef(null);
+
+  const clearContextPill = (pillKey) => {
+    setSessionState((prev) => {
+      const next = { ...prev };
+      if (pillKey === 'region') {
+        next.region = null;
+        next.regionLabel = null;
+        next.originCity = null;
+        next.originName = null;
+        next.originCoords = null;
+        next.maxDistanceKm = null;
+        next.subRegionKeyword = null;
+      } else if (pillKey === 'timing') {
+        next.timing = null;
+        next.timingLabel = null;
+      } else if (pillKey === 'minAge') {
+        next.minAge = null;
+        next.minAgeLabel = null;
+        next.exactAge = null;
+      } else if (pillKey === 'feature') {
+        next.feature = null;
+        next.featureLabel = null;
+        next.concept = null;
+        next.excludeWater = false;
+      }
+      return next;
+    });
+  };
 
   const toggleCardExpansion = (cardId) => {
     setExpandedCards((prev) => ({
@@ -177,6 +208,14 @@ export default function AgentChatBot({
       [cardId]: !prev[cardId],
     }));
   };
+
+  const [semanticStatus, setSemanticStatus] = useState('idle');
+
+  useEffect(() => {
+    const unsub = AgentSemanticService.subscribe(setSemanticStatus);
+    AgentSemanticService.init();
+    return unsub;
+  }, []);
 
   // Sync messages to localStorage with timestamp for 24h expiration
   useEffect(() => {
@@ -321,6 +360,7 @@ export default function AgentChatBot({
       localStorage.removeItem('tiyul_agent_session_state_v1');
       localStorage.removeItem('tiyul_chat_messages');
       localStorage.removeItem('tiyul_session_state');
+      AgentAuditLogger.clearLog();
     } catch (e) {}
     setSessionState(AgentBotService.getInitialState());
     if (onProposalsUpdate) {
@@ -334,8 +374,9 @@ export default function AgentChatBot({
         options: [
           { label: '🏞️ צפון (גליל, גולן וכרמל)', value: 'באזור הצפון' },
           { label: '🌾 מרכז והשרון', value: 'באזור המרכז והשרון' },
-          { label: '🏰 ירושלים והשפלה', value: 'באזור ירושלים והשפלה' },
-          { label: '🏜️ דרום וים המלח', value: 'באזור הדרום וים המלח' },
+          { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה' },
+          { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח' },
+          { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום' },
         ],
         proposals: [],
         toolActivity: null,
@@ -366,77 +407,117 @@ export default function AgentChatBot({
       }
     >
       {/* Top Header */}
-      <div className={`p-4 border-b flex items-center justify-between gap-3 ${
-        isLightMode ? 'bg-slate-50/90 border-slate-200' : 'bg-brand-card/60 border-white/[0.06]'
+      <div className={`px-4 py-3 border-b flex items-center justify-between gap-3 ${
+        isLightMode ? 'bg-slate-50/95 border-slate-200' : 'bg-brand-card/70 border-white/[0.06]'
       }`}>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent shadow-lg">
-              <Compass className="w-5 h-5 animate-spin-slow" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`w-8 h-8 rounded-xl border flex items-center justify-center flex-shrink-0 ${
+              isLightMode
+                ? 'bg-teal-50 border-teal-200 text-teal-600'
+                : 'bg-accent/15 border-accent/30 text-accent'
+            }`}>
+              <Compass className="w-4 h-4 animate-spin-slow" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className={`font-black text-lg sm:text-xl tracking-tight font-sans ${isLightMode ? 'text-slate-900' : 'text-white'}`}>
-                  סוכן הטיולים
-                </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-accent bg-accent/[0.08] px-1.5 py-0.5 rounded-full border border-accent/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
-                  AI GUIDE
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <h3 className={`font-black text-base sm:text-lg tracking-tight font-sans ${isLightMode ? 'text-slate-900' : 'text-white'}`}>
+                סוכן הטיולים
+              </h3>
+              {semanticStatus === 'ready' && (
+                <span
+                  title="מנוע סמנטי מקומי פעיל ($0)"
+                  className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
+                    isLightMode
+                      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                      : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
+                  }`}
+                >
+                  🧠 סמנטיקה פעילה
                 </span>
-              </div>
-              <p className={`text-xs font-light ${isLightMode ? 'text-slate-500' : 'text-zinc-500'}`}>
-                תכנון מסלולים מונחה בטיחות ונתוני שטח
-              </p>
+              )}
+              {semanticStatus === 'loading' && (
+                <span
+                  title="טוען מודל סמנטי מקומי לדפדפן..."
+                  className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
+                    isLightMode
+                      ? 'text-amber-700 bg-amber-50 border-amber-200'
+                      : 'text-amber-400 bg-amber-500/10 border-amber-500/25'
+                  }`}
+                >
+                  ⏳ טוען מנוע סמנטי...
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => {
-                const ok = AgentAuditLogger.exportAsJsonFile();
-                if (ok) {
-                  setExportedAudit(true);
-                  setTimeout(() => setExportedAudit(false), 2000);
-                }
-              }}
-              title="הורד יומן ולידציה ובקרת איכות (JSON)"
-              className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                isLightMode
-                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-emerald-600'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-500 hover:text-emerald-400'
-              }`}
-            >
-              {exportedAudit ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Download className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              onClick={() => {
-                try {
-                  const fullReport = AgentAuditLogger.generateFullReportMarkdown();
-                  if (navigator?.clipboard?.writeText) {
-                    navigator.clipboard.writeText(fullReport).catch(() => {});
-                  }
-                } catch (e) {}
-                setShowAuditModal(true);
-              }}
-              title="שליחת לוג ובקרת איכות (שיתוף בנייד / GitHub / הורדה)"
-              className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
-                isLightMode
-                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-amber-600'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-500 hover:text-amber-400'
-              }`}
-            >
-              <Bug className="w-3.5 h-3.5" />
-            </button>
+          <div className="flex items-center gap-1 relative">
             <button
               onClick={handleReset}
               title="איפוס שיחה"
               className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
                 isLightMode
                   ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-teal-700'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-500 hover:text-accent'
+                  : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-accent'
               }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
+            <button
+              onClick={() => setShowHeaderMenu((prev) => !prev)}
+              title="אפשרויות נוספות ולוג"
+              className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
+                isLightMode
+                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
+                  : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white'
+              }`}
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
+
+            {showHeaderMenu && (
+              <div
+                className={`absolute left-0 top-10 z-50 w-52 rounded-xl border p-1.5 shadow-xl ${
+                  isLightMode
+                    ? 'bg-white border-slate-200 text-slate-700'
+                    : 'bg-brand-card border-white/10 text-zinc-200'
+                }`}
+              >
+                <button
+                  onClick={() => {
+                    const ok = AgentAuditLogger.exportAsJsonFile();
+                    if (ok) {
+                      setExportedAudit(true);
+                      setTimeout(() => setExportedAudit(false), 2000);
+                    }
+                    setShowHeaderMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition ${
+                    isLightMode ? 'hover:bg-slate-100' : 'hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {exportedAudit ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Download className="w-3.5 h-3.5" />}
+                  <span>הורד יומן ולידציה (JSON)</span>
+                </button>
+                <button
+                  onClick={() => {
+                    try {
+                      const fullReport = AgentAuditLogger.generateFullReportMarkdown();
+                      if (navigator?.clipboard?.writeText) {
+                        navigator.clipboard.writeText(fullReport).catch(() => {});
+                      }
+                    } catch (e) {}
+                    setShowAuditModal(true);
+                    setShowHeaderMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition ${
+                    isLightMode ? 'hover:bg-slate-100' : 'hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Bug className="w-3.5 h-3.5 text-amber-500" />
+                  <span>דיווח ובקרת איכות</span>
+                </button>
+              </div>
+            )}
+
             {/* Close button - only on floating/mobile drawer mode */}
             {!isPanelMode && onClose && (
               <button
@@ -453,6 +534,37 @@ export default function AgentChatBot({
             )}
           </div>
         </div>
+
+        {/* Live Context Filter Bar (Spotify Filter Pills) */}
+        {(sessionState.regionLabel || sessionState.timingLabel || sessionState.minAgeLabel || sessionState.featureLabel) && (
+          <div className={`px-4 py-2 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+            isLightMode ? 'bg-slate-50/70 border-slate-200/80' : 'bg-brand-deep/60 border-white/[0.05]'
+          }`}>
+            {[
+              sessionState.regionLabel ? { key: 'region', icon: '📍', label: sessionState.regionLabel } : null,
+              sessionState.timingLabel ? { key: 'timing', icon: '📅', label: sessionState.timingLabel } : null,
+              sessionState.minAgeLabel ? { key: 'minAge', icon: '👶', label: sessionState.minAgeLabel } : null,
+              sessionState.featureLabel ? { key: 'feature', icon: '✨', label: sessionState.featureLabel } : null,
+            ]
+              .filter(Boolean)
+              .map((pill) => (
+                <button
+                  key={pill.key}
+                  onClick={() => clearContextPill(pill.key)}
+                  title={`לחץ להסרת ${pill.label}`}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border whitespace-nowrap transition active:scale-95 ${
+                    isLightMode
+                      ? 'bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border-slate-200 hover:border-rose-200 shadow-2xs'
+                      : 'bg-white/[0.06] hover:bg-rose-500/15 text-zinc-200 hover:text-rose-200 border-white/10 hover:border-rose-400/30'
+                  }`}
+                >
+                  <span>{pill.icon}</span>
+                  <span>{pill.label}</span>
+                  <X className="w-3 h-3 opacity-60" />
+                </button>
+              ))}
+          </div>
+        )}
 
         {/* Chat Stream */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-sm no-scrollbar">
@@ -480,13 +592,12 @@ export default function AgentChatBot({
                     {renderFormattedText(msg.text)}
                   </div>
 
-                  {/* Tool Execution Badge */}
+                  {/* Tool Execution Subtle Metadata (Shazam Zero-Noise) */}
                   {msg.toolActivity && (
-                    <div className="mt-2.5 pt-2 border-t border-white/[0.06] text-xs font-mono flex items-center justify-between gap-2 flex-wrap">
-                      <div className="text-accent flex items-center gap-1.5">
-                        <Radio className="w-3 h-3 animate-pulse" />
-                        <span>{msg.toolActivity}</span>
-                      </div>
+                    <div className={`mt-1.5 text-[10px] font-mono truncate opacity-60 ${
+                      isLightMode ? 'text-slate-500' : 'text-zinc-400'
+                    }`}>
+                      {msg.toolActivity}
                     </div>
                   )}
                 </div>
@@ -530,34 +641,37 @@ export default function AgentChatBot({
                       return (
                         <div
                           key={cardKey}
-                          className={`w-full p-3 rounded-2xl border transition-all duration-200 group ${
+                          className={`w-full p-2.5 rounded-2xl border transition-all duration-200 group ${
                             isLightMode
-                              ? 'bg-white/95 border-slate-200 shadow-sm hover:border-teal-500/50'
-                              : 'editorial-card border-[var(--border-accent)]'
+                              ? 'bg-white border-slate-200/90 shadow-xs hover:border-teal-500/50'
+                              : 'bg-brand-card/90 border-white/[0.08] hover:border-accent/40 shadow-md'
                           }`}
-                          style={isLightMode ? undefined : { borderColor: 'var(--border-accent)' }}
                         >
-                          {/* Hero Photo (if available) */}
-                          {photoUrl && (
-                            <div className="w-full h-24 overflow-hidden rounded-xl mb-2 relative bg-zinc-800">
-                              <img
-                                src={photoUrl}
-                                alt={prop.name}
-                                loading="lazy"
-                                onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
-                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                            </div>
-                          )}
+                          {/* Spotify Track-Row Compact Header */}
+                          <div className="flex items-center gap-2.5">
+                            {photoUrl && (
+                              <div
+                                onClick={() => toggleCardExpansion(cardKey)}
+                                className={`w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 cursor-pointer ${
+                                  isLightMode ? 'bg-slate-100' : 'bg-zinc-800'
+                                }`}
+                              >
+                                <img
+                                  src={photoUrl}
+                                  alt={prop.name}
+                                  loading="lazy"
+                                  onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
+                                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                              </div>
+                            )}
 
-                          {/* Card Header (Always visible - compact & clickable) */}
-                          <div className="flex items-start justify-between gap-2">
-                            <div 
+                            <div
                               onClick={() => toggleCardExpansion(cardKey)}
                               className="min-w-0 flex-1 cursor-pointer"
                             >
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-base flex-shrink-0">{getCategoryIconChar(prop)}</span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-sm flex-shrink-0">{getCategoryIconChar(prop)}</span>
                                 <h4 className={`text-sm font-bold transition-colors font-display truncate ${
                                   isLightMode ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-accent'
                                 }`}>
@@ -565,168 +679,116 @@ export default function AgentChatBot({
                                 </h4>
                               </div>
 
-                              {/* Metadata Badges (clean pills that wrap as solid units without word splitting) */}
-                              <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] mt-1">
-                                <span className={`whitespace-nowrap font-medium ${isLightMode ? 'text-teal-700' : 'text-accent/80'}`}>
-                                  📍 {prop.region}
+                              <div className={`flex items-center gap-1.5 text-[11px] mt-0.5 truncate ${
+                                isLightMode ? 'text-slate-500' : 'text-zinc-400'
+                              }`}>
+                                <span className={`font-medium truncate ${isLightMode ? 'text-teal-700' : 'text-accent/90'}`}>
+                                  📍 {prop._distKm ? `${Math.round(prop._distKm)} ק"מ` : prop.region}
                                 </span>
-                                <span className={isLightMode ? 'text-slate-300' : 'text-zinc-600'}>•</span>
-                                <span 
-                                  className={`whitespace-nowrap font-medium px-1.5 py-0.2 rounded text-[10px] ${
-                                    isLightMode 
-                                      ? 'bg-slate-100 text-slate-700 border border-slate-200' 
-                                      : 'bg-white/[0.05] text-zinc-300 border border-white/10'
-                                  }`}
-                                  title={getAuthorityFullName(prop.authority_id)}
-                                >
-                                  {formatAuthorityBadge(prop.authority_id)}
-                                </span>
-                                {prop.driveLabel && (
+                                <span>·</span>
+                                <span className="whitespace-nowrap">{ageBadge.icon} {ageBadge.label}</span>
+                                {prop.weather?.temp && (
                                   <>
-                                    <span className={isLightMode ? 'text-slate-300' : 'text-zinc-600'}>•</span>
-                                    <span className={`whitespace-nowrap text-[10px] font-bold ${isLightMode ? 'text-slate-600' : 'text-zinc-300'}`}>
-                                      ⏱️ {prop.driveLabel}
-                                    </span>
+                                    <span>·</span>
+                                    <span className="whitespace-nowrap font-semibold">☀️ {prop.weather.temp}</span>
                                   </>
                                 )}
-                                {prop.weather?.temp && (
-                                  <span 
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-bold whitespace-nowrap shadow-xs ${
-                                      isLightMode 
-                                        ? 'bg-amber-100/90 text-amber-900 border-amber-300' 
-                                        : 'bg-amber-950/70 text-amber-200 border-amber-700/60'
-                                    }`}
-                                    title={prop.weather.conditions || 'מזג אוויר'}
-                                  >
-                                    <span className="text-xs">☀️</span>
-                                    <span className="whitespace-nowrap">{prop.weather.temp}</span>
-                                  </span>
-                                )}
+                              </div>
+
+                              {/* Compact Single-Row Actions */}
+                              <div className="flex items-center gap-1.5 mt-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onSelectSite) {
+                                      onSelectSite(fullAsset);
+                                    }
+                                    if (window.innerWidth < 640) {
+                                      setIsMinimized(true);
+                                    }
+                                  }}
+                                  className={`py-1 px-2.5 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg inline-flex items-center gap-1 shadow-xs transition ${
+                                    isLightMode
+                                      ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                                      : 'bg-accent hover:bg-accent-light text-brand-deep'
+                                  }`}
+                                >
+                                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                                  <span>הצג במפה</span>
+                                </button>
+
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleCardExpansion(cardKey);
+                                  }}
+                                  className={`py-1 px-2 active:scale-[0.98] font-semibold text-[11px] leading-tight rounded-lg inline-flex items-center gap-1 transition border ${
+                                    isLightMode
+                                      ? 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
+                                      : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border-white/[0.08]'
+                                  }`}
+                                >
+                                  {isExpanded ? (
+                                    <>
+                                      <ChevronUp className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
+                                      <span>סגור פרטים</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ChevronDown className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
+                                      <span>פרטים נוספים</span>
+                                    </>
+                                  )}
+                                </button>
                               </div>
                             </div>
-
-                            {/* Header Action Badges (Age Suitability + Expand Chevron) */}
-                            <div className="flex items-center gap-1.5 flex-shrink-0 pt-0.5">
-                              <span 
-                                className={`inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full border font-bold shadow-xs whitespace-nowrap transition ${ageBadge.color}`}
-                                title={`מתאים ל${ageBadge.label}`}
-                              >
-                                <span className="text-sm leading-none">{ageBadge.icon}</span>
-                                <span>{ageBadge.label}</span>
-                              </span>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleCardExpansion(cardKey);
-                                }}
-                                className={`p-1.5 rounded-lg flex items-center justify-center text-xs transition ${
-                                  isLightMode
-                                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900'
-                                    : 'bg-white/[0.04] hover:bg-white/[0.1] text-zinc-300 hover:text-white'
-                                }`}
-                                title={isExpanded ? 'סגור פרטים' : 'פתח פרטים'}
-                              >
-                                {isExpanded ? (
-                                  <ChevronUp className={`w-4 h-4 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                ) : (
-                                  <ChevronDown className={`w-4 h-4 ${isLightMode ? 'text-slate-400 group-hover:text-teal-600' : 'text-zinc-400 group-hover:text-accent'}`} />
-                                )}
-                              </button>
-                            </div>
                           </div>
 
-                          {/* Reason Chips (always visible - Why this site?) */}
-                          {displayChips.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-2">
-                              {displayChips.slice(0, 4).map((chipText, ci) => (
-                                <span
-                                  key={ci}
-                                  className="reason-chip teal-chip"
-                                >
-                                  {chipText}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Quick Actions (Always visible) */}
-                          <div className="flex items-center gap-2 pt-2">
-                            <button
-                              onClick={() => {
-                                if (onSelectSite) {
-                                  onSelectSite(fullAsset);
-                                }
-                                if (window.innerWidth < 640) {
-                                  setIsMinimized(true);
-                                }
-                              }}
-                              className={`flex-1 py-1.5 px-2.5 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition ${
-                                isLightMode
-                                  ? 'bg-teal-600 hover:bg-teal-700 text-white'
-                                  : 'bg-accent hover:bg-accent-light text-brand-deep'
-                              }`}
-                            >
-                              <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-                              <span>הצג במפה 🗺️</span>
-                            </button>
-
-                            <button
-                              onClick={() => toggleCardExpansion(cardKey)}
-                              className={`py-1.5 px-2.5 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg flex items-center justify-center gap-1 transition border ${
-                                isLightMode
-                                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-                                  : 'bg-brand-deep/80 hover:bg-brand-deep text-zinc-300 hover:text-white border-white/[0.08]'
-                              }`}
-                            >
-                              {isExpanded ? (
-                                <>
-                                  <ChevronUp className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                  <span>סגור פרטים</span>
-                                </>
-                              ) : (
-                                <>
-                                  <ChevronDown className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                  <span>פרטים נוספים</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-
-                          {/* Dedicated What-If Crisis Scenario Button for THIS site */}
-                          {(() => {
-                            const siteWhatIf = prop.whatIf || getSiteHazardScenario(prop);
-                            return (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSendMessage(siteWhatIf.prompt);
-                                }}
-                                disabled={isProcessing}
-                                className={`w-full mt-2 py-1.5 px-2.5 rounded-xl font-bold text-xs flex items-center justify-between gap-1.5 transition-all shadow-xs border active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group/whatif ${
-                                  isLightMode
-                                    ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300 hover:border-amber-400'
-                                    : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30 hover:border-amber-500/50'
-                                }`}
-                                title={`הפעל סימולציית תרחיש חירום What-If עבור ${prop.name}`}
-                              >
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0 text-amber-500 group-hover/whatif:scale-110 transition-transform" />
-                                  <span className="font-semibold text-[11px] truncate">{siteWhatIf.label}</span>
-                                </div>
-                                <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono flex-shrink-0 font-bold ${
-                                  isLightMode ? 'bg-amber-200/80 text-amber-950' : 'bg-amber-500/20 text-amber-200'
-                                }`}>
-                                  תרחיש ⚡
-                                </span>
-                              </button>
-                            );
-                          })()}
-
-                          {/* Expandable Details Container */}
+                          {/* Expandable Details Container (Now-Playing Sheet) */}
                           {isExpanded && (
-                            <div className={`pt-2.5 mt-2 space-y-2 border-t animate-in fade-in duration-200 ${
+                            <div className={`pt-2.5 mt-2.5 space-y-2 border-t animate-in fade-in duration-200 ${
                               isLightMode ? 'border-slate-200' : 'border-white/[0.06]'
                             }`}>
+                              {displayChips.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {displayChips.slice(0, 4).map((chipText, ci) => (
+                                    <span
+                                      key={ci}
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                                        isLightMode
+                                          ? 'bg-teal-50 text-teal-800 border-teal-200'
+                                          : 'bg-accent/10 text-accent border-accent/20'
+                                      }`}
+                                    >
+                                      {chipText}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSendMessage(`האם יש התראה לשיטפון, גשמים מרובים או חום ב${prop.name} ביום הטיול?`);
+                                }}
+                                disabled={isProcessing}
+                                className={`w-full py-1.5 px-2.5 rounded-xl font-bold text-xs flex items-center justify-between gap-1.5 transition-all border active:scale-[0.98] cursor-pointer disabled:opacity-50 ${
+                                  isLightMode
+                                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                                    : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                }`}
+                                title={`בדיקת בטיחות ומזג אוויר קיצוני עבור ${prop.name}`}
+                              >
+                                <span className="flex items-center gap-1.5 text-[11px]">
+                                  <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                                  <span>בדיקת בטיחות ומזג אוויר (What-If)</span>
+                                </span>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                  isLightMode ? 'bg-amber-200/80 text-amber-950' : 'bg-amber-500/20 text-amber-200'
+                                }`}>
+                                  בדוק
+                                </span>
+                              </button>
                               {/* Weather & Climate Pill */}
                               <div className={`grid grid-cols-2 gap-1.5 text-xs p-2 rounded-xl border ${
                                 isLightMode

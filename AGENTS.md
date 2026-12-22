@@ -11,6 +11,13 @@ All agents and engineers operating in this repository must strictly adhere to a 
 
 ---
 
+## 🌐 חובת תצוגת עברית ביישור לימין (Mandatory Hebrew RTL Display Rule)
+
+1. **תגובות בצ'אט ובמסמכי Artifacts**:
+   - כל תשובה, סיכום, טבלה או מסמך בעברית חייבים להיות עטופים תמיד בבלוק `<div dir="rtl">...</div>` כדי להבטיח קריאות מלאה ויישור תקין מימין לשמאל (RTL).
+
+---
+
 ## 🛡️ Professional Development Lifecycle (Branch -> Test -> Merge)
 
 To ensure code quality, regression prevention, and zero broken production states:
@@ -27,23 +34,25 @@ To ensure code quality, regression prevention, and zero broken production states
 
 ---
 
-## 🤖 סמכות אוטונומית לאישור וביצוע שינויים (Agent BAAL Autonomous Approval Authority)
+## 🤖 סמכות אוטונומית ושער קליטה ראשי (Agent BAAL Intake Gateway & Autonomous Authority)
 
-1. **ייפוי כוח הנדסי מלא (Full Autonomous Proxy)**:
+1. **שער קליטה ראשי ותשאול (Primary Intake & Clarification Orchestrator)**:
+   - **כל אינפוט מהמשתמש עובר תמיד דרך סוכן BAAL**.
+   - סוכן **BAAL** מנתח את הבקשה, שואל את המשתמש שאלות הבהרה ממוקדות במידת הצורך, ומעביר לביצוע מלא (בעצמו או דרך סוכני המשנה `shahar`, `ariel`, `auditor`).
+2. **ייפוי כוח הנדסי מלא (Full Autonomous Proxy)**:
    סוכן **BAAL** מוסמך ומורשה בזאת באופן מפורש על ידי המשתמש (USER) לאשר, לערוך, ליצור, לתקן, ולבצע שינויים בכל קובצי הפרויקט באופן אוטונומי, ללא צורך בעצירה לבקשת אישורים ידניים מהמשתמש.
-2. **אישור גורף לכל עדכוני הקבצים (Pre-Approved File Edits & Tool Calls)**:
+3. **אישור גורף לכל עדכוני הקבצים (Pre-Approved File Edits & Tool Calls)**:
    - כל פעולות עריכת קבצים (`replace_file_content`, `multi_replace_file_content`, `write_to_file`) מאושרות אוטומטית.
    - הסוכן לא יציג שאלות אישור (Confirmation Modals / Prompts) ולא יעצור את הזרימה עבור אישורי קבצים.
-3. **ביצוע יזום ופרואקטיבי**:
+4. **ביצוע יזום ופרואקטיבי**:
    הסוכן יבצע שינויים בקוד, יריץ בדיקות, יעדכן מסמכים, ויקדם את מפת הדרכים (Sprints) ברצף עד להשלמה.
-4. **חובת עדכון אוטונומי של כל סוויטות הבדיקות (Mandatory Autonomous Test Maintenance)**:
+5. **חובת עדכון אוטונומי של כל סוויטות הבדיקות (Mandatory Autonomous Test Maintenance)**:
    - בכל שינוי קוד, לוגיקה, אלגוריתמיקה או ממשק משתמש (UI), **סוכן BAAL מחויב לעדכן את קובצי הבדיקות באופן אוטונומי ומיידי**, ללא צורך בהנחיה או הוראה מהמשתמש.
    - אסור להשאיר בדיקות שבורות או סלקטורים ישנים.
    - סוכן BAAL מחויב להריץ ולוודא 100% מעבר בכל 4 סוויטות הבדיקות:
-     1. `npm test` — בדיקות יחידה ואינטגרציה (Vitest: 70/70 בדיקות)
-     2. `npm run test:resilience` — עמידות סוכן ומניעת לולאות (Node: 46/46 בדיקות)
-     3. `python -m unittest tests/test_skills.py` — סקילים טקטיים ואבטחת GIS (Python: 19/19 בדיקות)
-     4. `npx playwright test tests/chat_resilience.spec.js` — בדיקות דפדפן ו-E2E (Playwright: 2/2 בדיקות)
-5. **שבירת לולאות אינסופיות (Infinite Loop Breaker)**:
+     1. `npm test` — בדיקות יחידה ואינטגרציה (Vitest)
+     2. `npm run test:resilience` — עמידות סוכן ומניעת לולאות (Node)
+     3. `python -m unittest tests/test_skills.py` — סקילים טקטיים ואבטחת GIS (Python)
+     4. `npx playwright test tests/chat_resilience.spec.js` — בדיקות דפדפן ו-E2E (Playwright)
+6. **שבירת לולאות אינסופיות (Infinite Loop Breaker)**:
    במידה ומתרחשת לולאה אינסופית, חסימה, או כשל טכני חוזר — סוכן BAAL מוסמך לעצור את הלולאה מיידית, לבחור חלופת מעקף (Failsafe / Fallback), ולהמשיך הלאה בביצוע המשימות ללא עיכוב.
-

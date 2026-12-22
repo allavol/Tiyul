@@ -240,11 +240,13 @@ export const TYPO_CORRECTIONS = {
   'סנפליג': 'סנפלינג', 'סנפאלינג': 'סנפלינג', 'סנפליינג': 'סנפלינג',
   'מוצאל': 'מוצל', 'מצל': 'מוצל', 'מוצלל': 'מוצל', 'מוצר': 'מוצל',
   'הלחכה': 'הליכה', 'נליכה': 'הליכה', 'נלכה': 'הליכה', 'שבייל': 'שביל',
-  // Site name typos
+  // Site name & general typos
   'עין גידי': 'עין גדי', 'עין-גידי': 'עין גדי', 'עינגדי': 'עין גדי',
   'מסדה': 'מצדה', 'מאסדה': 'מצדה', 'מסאדה': 'מצדה',
   'תל-דן': 'תל דן', 'תלדן': 'תל דן',
   'בית גוברין': 'בית גוברין', 'בית-גוברין': 'בית גוברין',
+  'טיןך': 'טיול', 'טיוך': 'טיול', 'טיון': 'טיול',
+  'שטפונות': 'שיטפונות', 'שטפון': 'שיטפון',
 };
 
 // Israeli Days of the Week mapping for dynamic date & forecast indexing
@@ -721,7 +723,9 @@ function collectAgesFromText(text) {
 
   // 3. Categorical age keywords (if no explicit number found)
   if (foundAges.length === 0) {
-    if (text.includes('קטנים') || text.includes('קטנטנים') || text.includes('גן') || text.includes('ילדי גן')) {
+    if (text.includes('בלי ילדים') || text.includes('ללא ילדים') || text.includes('אין ילדים') || text.includes('אנחנו זוג') || text.includes('זוג מבוגרים') || text.includes('רק מבוגרים')) {
+      foundAges.push(10);
+    } else if (text.includes('קטנים') || text.includes('קטנטנים') || text.includes('גן') || text.includes('ילדי גן')) {
       foundAges.push(4);
     } else if (text.includes('יסודי') || text.includes('ילדי יסודי') || text.includes('בוגרים') || text.includes('ילדים בוגרים')) {
       foundAges.push(7);
@@ -1019,66 +1023,105 @@ export function extractParameters(message, currentState) {
     }
   }
 
-  // 2. Region / Distance extraction
-  const distMatch = text.match(/(?:עד|ברדיוס של|בטווח של|במרחק של|מרחק של)?\s*(\d+)\s*(?:ק["״]?מ|קילומטר|קמ|קילומטרים)/);
+  // 2. Region / Distance extraction (with explicit region negation & origin-vs-destination disambiguation)
+  const regionNegationRegex = /(?:רק\s+)?(?:לא|בלי|ללא|חוץ\s+מ(?:ה)?)\s*(?:נסיעה\s+)?(?:ב|ל)?(צפון|דרום|מרכז|ירושלים|שפלה|גולן|נגב|אילת)/g;
+  const excludeRegionMap = {
+    'צפון': 'north',
+    'גולן': 'golan',
+    'דרום': 'south',
+    'נגב': 'south',
+    'אילת': 'south',
+    'מרכז': 'center',
+    'ירושלים': 'jerusalem',
+    'שפלה': 'shephelah',
+  };
+  const excludedRegions = new Set(updated.excludeRegions || []);
+  let regionSearchText = text;
+  for (const m of text.matchAll(regionNegationRegex)) {
+    const mapped = excludeRegionMap[m[1]];
+    if (mapped) excludedRegions.add(mapped);
+  }
+  regionSearchText = regionSearchText.replace(regionNegationRegex, ' ').trim();
+  if (excludedRegions.size > 0) {
+    updated.excludeRegions = Array.from(excludedRegions);
+  }
+
+  const distMatch = regionSearchText.match(/(?:עד|ברדיוס של|בטווח של|במרחק של|מרחק של)?\s*(\d+)\s*(?:ק["״]?מ|קילומטר|קמ|קילומטרים)/);
 
   // Target Destination Regions detection
-  const isJerusalemRegion = TAXONOMY_REGIONS.jerusalem.keywords.some((kw) => text.includes(kw));
+  const isShephelahRegion = (
+    TAXONOMY_REGIONS.shephelah?.keywords.some((kw) => regionSearchText.includes(kw)) ||
+    regionSearchText.includes('שפלה') || regionSearchText.includes('בשפלה') || regionSearchText.includes('לשפלה') || regionSearchText.includes('באזור השפלה') ||
+    regionSearchText.includes('שפלת יהודה') || regionSearchText.includes('עמק האלה') || regionSearchText.includes('פארק בריטניה') ||
+    regionSearchText.includes('בית גוברין') || regionSearchText.includes('לכיש') || regionSearchText.includes('תל לכיש') ||
+    regionSearchText.includes('חורבת מדרס') || regionSearchText.includes('מערות לוזית') || regionSearchText.includes('יער בן שמן') ||
+    regionSearchText.includes('תל חדיד') || regionSearchText.includes('עמק איילון')
+  );
+
+  const isJerusalemRegion = TAXONOMY_REGIONS.jerusalem.keywords.some((kw) => regionSearchText.includes(kw));
 
   const isWestGalileeRegion = (
-    text.includes('גליל מערבי') || text.includes('בגליל המערבי') || text.includes('לגליל המערבי') ||
-    text.includes('חוף הגליל') || text.includes('כזיב') || text.includes('חרדלית') ||
-    text.includes('מונפורט') || text.includes('ראש הנקרה') || text.includes('פארק גורן') || text.includes('אכזיב')
+    regionSearchText.includes('גליל מערבי') || regionSearchText.includes('בגליל המערבי') || regionSearchText.includes('לגליל המערבי') ||
+    regionSearchText.includes('חוף הגליל') || regionSearchText.includes('כזיב') || regionSearchText.includes('חרדלית') ||
+    regionSearchText.includes('מונפורט') || regionSearchText.includes('ראש הנקרה') || regionSearchText.includes('פארק גורן') || regionSearchText.includes('אכזיב')
   );
 
   const isGolanRegion = (
-    text.includes('גולן') || text.includes('בגולן') || text.includes('לגולן') ||
-    text.includes('רמת הגולן') || text.includes('חרמון') || text.includes('בחרמון') ||
-    text.includes('מג׳רסה') || text.includes('מג\'רסה') || text.includes('מגרסה') ||
-    text.includes('גמלא') || text.includes('יהודיה') || text.includes('משושים') || text.includes('בנטל')
+    regionSearchText.includes('גולן') || regionSearchText.includes('בגולן') || regionSearchText.includes('לגולן') ||
+    regionSearchText.includes('רמת הגולן') || regionSearchText.includes('חרמון') || regionSearchText.includes('בחרמון') ||
+    regionSearchText.includes('מג׳רסה') || regionSearchText.includes('מג\'רסה') || regionSearchText.includes('מגרסה') ||
+    regionSearchText.includes('גמלא') || regionSearchText.includes('יהודיה') || regionSearchText.includes('משושים') || regionSearchText.includes('בנטל')
   );
 
   const isUpperGalileeRegion = (
-    text.includes('גליל עליון') || text.includes('בגליל העליון') || text.includes('לגליל העליון') ||
-    text.includes('אצבע הגליל') || text.includes('עמק החולה') || text.includes('תל דן') ||
-    text.includes('שניר') || text.includes('חצבני') || text.includes('ביריה') || text.includes('צפת') || text.includes('מירון')
+    regionSearchText.includes('גליל עליון') || regionSearchText.includes('בגליל העליון') || regionSearchText.includes('לגליל העליון') ||
+    regionSearchText.includes('אצבע הגליל') || regionSearchText.includes('עמק החולה') || regionSearchText.includes('תל דן') ||
+    regionSearchText.includes('שניר') || regionSearchText.includes('חצבני') || regionSearchText.includes('ביריה') || regionSearchText.includes('צפת') || regionSearchText.includes('מירון')
   );
 
   const isCarmelRegion = (
-    text.includes('כרמל') || text.includes('בכרמל') || text.includes('רכס הכרמל') ||
-    text.includes('פארק הכרמל') || text.includes('חוף הכרמל') || text.includes('שוויצריה הקטנה') ||
-    text.includes('שווייצריה הקטנה') || text.includes('רמת הנדיב') || text.includes('רמות מנשה') ||
-    text.includes('נחל כלח')
+    regionSearchText.includes('כרמל') || regionSearchText.includes('בכרמל') || regionSearchText.includes('רכס הכרמל') ||
+    regionSearchText.includes('פארק הכרמל') || regionSearchText.includes('חוף הכרמל') || regionSearchText.includes('שוויצריה הקטנה') ||
+    regionSearchText.includes('שווייצריה הקטנה') || regionSearchText.includes('רמת הנדיב') || regionSearchText.includes('רמות מנשה') ||
+    regionSearchText.includes('נחל כלח')
   );
 
-  const isNorthRegion = (
-    text.includes('בצפון') || text.includes('לצפון') || text.includes('באזור הצפון') ||
-    text.includes('צפון') || text.includes('גליל') || text.includes('בגליל') || text.includes('לגליל') ||
-    text.includes('גולן') || text.includes('בגולן') || text.includes('לגולן') ||
-    text.includes('כנרת') || text.includes('בכנרת') || text.includes('סובב כנרת') ||
-    text.includes('כרמל') || text.includes('בכרמל') || text.includes('חרמון') || text.includes('בחרמון') ||
-    text.includes('עמקים') || text.includes('בעמקים') || text.includes('חיפה') || text.includes('בחיפה')
+  const isNorthExplicit = (
+    regionSearchText.includes('בצפון') || regionSearchText.includes('לצפון') || regionSearchText.includes('באזור הצפון') ||
+    regionSearchText.includes('צפון') || regionSearchText.includes('גליל') || regionSearchText.includes('בגליל') || regionSearchText.includes('לגליל') ||
+    regionSearchText.includes('גולן') || regionSearchText.includes('בגולן') || regionSearchText.includes('לגולן') ||
+    regionSearchText.includes('כנרת') || regionSearchText.includes('בכנרת') || regionSearchText.includes('סובב כנרת') ||
+    regionSearchText.includes('כרמל') || regionSearchText.includes('בכרמל') || regionSearchText.includes('חרמון') || regionSearchText.includes('בחרמון') ||
+    regionSearchText.includes('עמקים') || regionSearchText.includes('בעמקים')
   );
 
-  const isCenterRegion = (
-    text.includes('במרכז') || text.includes('למרכז') || text.includes('באזור המרכז') ||
-    text.includes('מרכז') || text.includes('שרון') || text.includes('בשרון') || text.includes('באזור השרון') ||
-    text.includes('תל אביב') || text.includes('בתל אביב') || text.includes('עמק חפר') ||
-    text.includes('פולג') || text.includes('ירקון') || text.includes('גוש דן')
+  const isCenterExplicit = (
+    regionSearchText.includes('במרכז') || regionSearchText.includes('למרכז') || regionSearchText.includes('באזור המרכז') ||
+    regionSearchText.includes('מרכז') || regionSearchText.includes('שרון') || regionSearchText.includes('בשרון') || regionSearchText.includes('באזור השרון') ||
+    regionSearchText.includes('עמק חפר') || regionSearchText.includes('פולג') || regionSearchText.includes('ירקון') || regionSearchText.includes('גוש דן')
   );
 
-  const isSouthRegion = TAXONOMY_REGIONS.south.keywords.some((kw) => text.includes(kw)) ||
-    ((text.includes('מדבר') || text.includes('במדבר') || text.includes('למדבר')) && !text.includes('מדבר יהודה'));
+  const isSouthRegion = TAXONOMY_REGIONS.south.keywords.some((kw) => regionSearchText.includes(kw)) ||
+    ((regionSearchText.includes('מדבר') || regionSearchText.includes('במדבר') || regionSearchText.includes('למדבר')) && !regionSearchText.includes('מדבר יהודה'));
 
   let foundCity = null;
   for (const city of KNOWN_ORIGIN_CITIES) {
-    if (city.names.some((name) => text.includes(name))) {
-      if (isGenuineOriginMention(city, text)) {
+    if (city.names.some((name) => regionSearchText.includes(name))) {
+      if (isGenuineOriginMention(city, regionSearchText)) {
         foundCity = city;
         break;
       }
     }
   }
+
+  const hasOtherDest = isShephelahRegion || isJerusalemRegion || isWestGalileeRegion || isGolanRegion || isUpperGalileeRegion || isCarmelRegion || isSouthRegion;
+  const isCityProximityQuery = Boolean(
+    foundCity &&
+    !distMatch &&
+    foundCity.names.some((name) => new RegExp(`(?:ליד|בסביבת|לאזור|באזור|קרוב\\s+ל|סמוך\\s+ל)\\s*${name}`).test(regionSearchText))
+  );
+  const isNorthRegion = isNorthExplicit || (!hasOtherDest && !(foundCity && foundCity.label === 'חיפה') && (regionSearchText.includes('חיפה') || regionSearchText.includes('בחיפה')));
+  const isCenterRegion = isCenterExplicit || (!hasOtherDest && !isNorthExplicit && !(foundCity && foundCity.label === 'תל אביב') && (regionSearchText.includes('תל אביב') || regionSearchText.includes('בתל אביב')));
 
   if (distMatch && distMatch[1]) {
     const distNum = parseInt(distMatch[1], 10);
@@ -1097,6 +1140,20 @@ export function extractParameters(message, currentState) {
       updated.originName = 'תל אביב';
       updated.originCoords = [32.0853, 34.7818];
     }
+  } else if (isCityProximityQuery) {
+    updated.originCity = foundCity.label;
+    updated.originName = foundCity.label;
+    updated.originCoords = [foundCity.lat, foundCity.lng];
+    updated.region = 'radius';
+    updated.regionLabel = `אזור ${foundCity.label} (עד 45 ק"מ)`;
+    updated.maxDistanceKm = 45;
+  } else if (isShephelahRegion) {
+    updated.region = 'shephelah';
+    updated.regionLabel = 'השפלה (שפלת יהודה)';
+    updated.maxDistanceKm = null;
+    updated.originCity = null;
+    updated.originName = null;
+    updated.originCoords = null;
   } else if (isJerusalemRegion) {
     updated.region = 'jerusalem';
     updated.regionLabel = TAXONOMY_REGIONS.jerusalem.label;
@@ -1184,7 +1241,23 @@ export function extractParameters(message, currentState) {
     updated.region = 'radius';
     updated.regionLabel = `רדיוס 50 ק"מ מ${foundCity.label}`;
     updated.maxDistanceKm = 50;
+  } else if (excludedRegions.size > 0 && !updated.region) {
+    updated.region = 'all';
+    updated.regionLabel = 'כל הארץ (למעט אזורים שנשללו)';
   }
+
+  // Clear stale subRegionKeyword whenever a new explicit region is chosen in this message
+  if (
+    distMatch || isCityProximityQuery || isShephelahRegion || isJerusalemRegion || isWestGalileeRegion ||
+    isGolanRegion || isUpperGalileeRegion || isCarmelRegion || isNorthRegion ||
+    isCenterRegion || isSouthRegion
+  ) {
+    updated.subRegionKeyword = null;
+  }
+
+  // If user starts a fresh trip request in a new region (e.g. "טיול בשבת לאזור באר שבע"),
+  // clear stale feature from a previous region unless feature was explicitly mentioned in this turn
+  const hasExplicitNewTripIntent = text.includes('טיול') && updated.region && currentState?.region && updated.region !== currentState.region;
 
   // 3. Feature extraction with negation and dry/land awareness
   const isNoWater = (
@@ -1242,7 +1315,8 @@ export function extractParameters(message, currentState) {
     /(?:^|[^\u0590-\u05fe])יבש(?=[^\u0590-\u05fe]|$)/.test(text) ||
     /(?:^|[^\u0590-\u05fe])יבשים(?=[^\u0590-\u05fe]|$)/.test(text) ||
     /(?:^|[^\u0590-\u05fe])יבשה(?=[^\u0590-\u05fe]|$)/.test(text) ||
-    /(?:^|[^\u0590-\u05fe])באדמה(?=[^\u0590-\u05fe]|$)/.test(text)
+    /(?:^|[^\u0590-\u05fe])באדמה(?=[^\u0590-\u05fe]|$)/.test(text) ||
+    /(?:^|[^\u0590-\u05fe])(?:לא|בלי|ללא)\s+(?:רוצה|רוצים|מחפש|מחפשים|מעוניין|מעוניינים|צריך|צריכים)?\s*(?:מסלול|מסלולים|טיול|טיולים|אתר|אתרים)?\s*(?:עם\s+)?(?:ב|ל)?(?:מים|מעיין|מעיינות|נחל|נחלים|בריכה|בריכות|שכשוך)(?![\u0590-\u05fe])/.test(text)
   );
 
   if (isNoWater) {
@@ -1252,7 +1326,7 @@ export function extractParameters(message, currentState) {
   // Negated style phrases: "לא תצפיות", "בלי נוף", "ללא סנפלינג" must NOT select that style.
   // The negated phrase is removed from the text before any feature/concept detection runs.
   const NEGATABLE_FEATURES = [
-    { key: 'view', label: 'תצפיות ונוף', words: ['תצפיות', 'תצפית', 'נופים', 'נוף', 'פריחה', 'מבצרים', 'מבצר', 'עתיקות'] },
+    { key: 'view', label: 'תצפיות ונוף', words: ['תצפיות', 'תצפית', 'נופים', 'נוף', 'פריחה', 'מבצרים', 'מבצר', 'מצודות', 'מצודה', 'עתיקות'] },
     { key: 'shade', label: 'יער וצל', words: ['מוצל', 'צל', 'יער', 'חורש', 'עצים'] },
     { key: 'adventure', label: 'אתגר', words: ['סנפלינג', 'אתגרי', 'אתגר', 'סולמות', 'יתדות', 'מצוקים', 'מצוק'] },
   ];
@@ -1349,7 +1423,8 @@ export function extractParameters(message, currentState) {
     text.includes('שקיעה') || text.includes('לתפוס שקיעה') || text.includes('זריחה') ||
     text.includes('לתפוס זריחה') || text.includes('פנורמי') || text.includes('נוף עוצר נשימה') ||
     text.includes('תצפית מטורפת') || text.includes('רואים הכל') || text.includes('תצפית זהב') ||
-    text.includes('רואים עד הים') || text.includes('מצפור יפה') || text.includes('נוף הרים')
+    text.includes('רואים עד הים') || text.includes('מצפור יפה') || text.includes('נוף הרים') ||
+    text.includes('לראות נופים') || text.includes('לראות נוף') || text.includes('נופים מרהיבים')
   );
 
   const isHistoryIntent = TAXONOMY_CONCEPTS.history.queryKeywords.some((kw) => text.includes(kw));
@@ -1449,6 +1524,10 @@ export function extractParameters(message, currentState) {
       updated.minAge = 0;
       updated.minAgeLabel = 'מתאים לכולם (0+)';
     }
+  } else if (isFeatureAnyPhrase) {
+    // Preserve 'any' / combined style ('גם וגם') without overwriting with single feature keywords like 'מים'
+    updated.feature = 'any';
+    updated.featureLabel = (text.includes('גם וגם') || text.includes('שילוב')) ? 'גם וגם (שילוב סגנונות)' : 'כל סגנונות המסלול';
   } else if (
     !isNoWater && (
       text.includes('הליכה במים') || text.includes('הלחכה במים') || text.includes('בתוך המים') ||
@@ -1459,7 +1538,7 @@ export function extractParameters(message, currentState) {
   ) {
     updated.feature = 'water';
     updated.featureLabel = 'הליכה בתוך המים';
-  } else if (!isNoWater && (text.includes('מעיין') || text.includes('בריכה') || text.includes('שכשוך') || text.includes('טבילה'))) {
+  } else if (!isNoWater && (text.includes('מעיין') || text.includes('מעיינות') || text.includes('מעינות') || text.includes('בריכה') || text.includes('בריכות') || text.includes('שכשוך') || text.includes('טבילה'))) {
     updated.feature = 'spring';
     updated.featureLabel = 'מעיין / בריכת שכשוך';
   } else if (text.includes('סנפלינג') || text.includes('אתגרי') || text.includes('סולמות') || text.includes('יתדות') || text.includes('קניון אתגרי') || text.includes('מצוק')) {
@@ -1478,12 +1557,29 @@ export function extractParameters(message, currentState) {
   ) {
     updated.feature = 'stroller';
     updated.featureLabel = 'שביל סלול / נגיש לעגלות';
-  } else if (text.includes('נוף') || text.includes('תצפית') || text.includes('פריחה') || text.includes('מבצר') || text.includes('עתיקות')) {
+  } else if (
+    text.includes('נוף') || text.includes('נופים') || text.includes('נופי') ||
+    text.includes('תצפית') || text.includes('תצפיות') ||
+    text.includes('מצפור') || text.includes('מצפורים') ||
+    text.includes('פנורמי') || text.includes('פריחה') ||
+    text.includes('מבצר') || text.includes('מבצרים') ||
+    text.includes('מצודה') || text.includes('מצודות') || text.includes('מצודת') ||
+    text.includes('טירה') || text.includes('טירות') ||
+    text.includes('ארמון') || text.includes('ארמונות') ||
+    text.includes('עתיקות') || text.includes('היסטור') ||
+    text.includes('ארכיאולוג') ||
+    text.includes('לראות נוף') || text.includes('לראות נופים')
+  ) {
     updated.feature = 'view';
     updated.featureLabel = isNoWater ? 'תצפיות ונוף (ללא מים)' : 'תצפיות ונוף';
   } else if (isNoWater) {
     updated.feature = 'dry';
     updated.featureLabel = 'מסלול יבש (ללא מים)';
+  } else if (hasExplicitNewTripIntent) {
+    updated.feature = null;
+    updated.featureLabel = null;
+    updated.concept = null;
+    updated.excludeWater = false;
   }
 
   // 4. Youngest age extraction
@@ -1508,9 +1604,9 @@ export function extractParameters(message, currentState) {
     }
   } else if (extractedAge !== null) {
     updated.exactAge = extractedAge;
-    if (hasHighlyRestrictedPopulation || extractedAge <= 2.5) {
+    if (hasHighlyRestrictedPopulation || extractedAge < 4) {
       updated.minAge = 0;
-      updated.minAgeLabel = '0+ (תינוקות ועגלות)';
+      updated.minAgeLabel = '0+ (תינוקות, פעוטות ועגלות)';
     } else if (extractedAge <= 6) {
       updated.minAge = 4;
       updated.minAgeLabel = '4+ (ילדים קטנים)';
@@ -1891,7 +1987,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|עין |מצפ|יער|פיקניק|הליכ|טבע|אתר|פריח|תצפית|שקיעה|מבצר|מערה|קניון|מפל|חוף|פארק|צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|סופש|סופ"ש|סוף שבוע|שבת|ילד|תינוק|פעוט|עגל|סבא|סבתא|משפחה|הורים|נוער|כלב|גיל|בן \d|בת \d|\d|מים|צל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|מה אם|תרחיש|שיטפון|ספר לי|מידע על|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|אתגר)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|אתגר|עתיקות|ארכיאולוג|היסטור|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one
@@ -1900,12 +1996,18 @@ const SCOPE_SIGNALS = /(?:טיול|טייל|מסלול|שביל|שמור|גן ל
  */
 export function isInScope(message) {
   if (!message || typeof message !== 'string') return true;
-  const lower = message.toLowerCase().trim();
+  const cleaned = applyTypoCorrections(message);
+  const lower = cleaned.toLowerCase().trim();
   if (lower.split(/\s+/).length <= 1) return true;
   if (SCOPE_SIGNALS.test(lower)) return true;
   const allConceptKeywords = Object.values(TAXONOMY_CONCEPTS).flatMap((c) => c.queryKeywords);
   if (allConceptKeywords.some((kw) => lower.includes(kw))) return true;
-  return KNOWN_ORIGIN_CITIES.some((c) => c.names.some((n) => lower.includes(n)));
+  if (KNOWN_ORIGIN_CITIES.some((c) => c.names.some((n) => lower.includes(n)))) return true;
+  const extracted = extractParameters(message, {});
+  if (extracted.timing || extracted.region || (extracted.minAge !== null && extracted.minAge !== undefined) || extracted.feature || extracted.concept || extracted.excludeWater) {
+    return true;
+  }
+  return false;
 }
 
 /**

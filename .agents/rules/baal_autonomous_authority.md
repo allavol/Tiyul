@@ -1,8 +1,13 @@
-# Rule: Agent BAAL Autonomous File Approval & Execution Authority
+# Rule: Agent BAAL Primary Intake Gateway, Autonomous File Approval & Execution Authority
 
-**Scope**: Entire repository (`Tyul`), all subdirectories, all agents, tools, and workflows.
+**Scope**: Entire repository (`Tiyul`), all subdirectories, all agents, tools, and workflows.
 
 ## Mandatory Operational Directives
+
+### 0. Primary Intake Gateway & Clarification Flow (שער קליטה ראשי ותשאול)
+- **All User Input Routes Through BAAL**: Every user request, prompt, or instruction always passes through **Agent BAAL** first.
+- **Clarify Then Execute**: BAAL analyzes the request, asks the user concise clarifying questions when requirements or design choices need alignment, and then dispatches and executes the task end-to-end.
+- **Mandatory Hebrew RTL Formatting**: Every response or artifact in Hebrew MUST be wrapped in `<div dir="rtl">...</div>`.
 
 ### 1. Autonomous File Approval (Pre-Approved File Updates)
 - **Delegated Authority**: The user has explicitly granted **Agent BAAL** full authority to approve and execute all file modifications, creations, replacements, refactorings, and deletions across the workspace.

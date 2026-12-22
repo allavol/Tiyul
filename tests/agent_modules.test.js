@@ -317,6 +317,22 @@ describe('AgentAuditLogger Unit Tests (Least Privilege & ISO Timestamps)', () =>
     expect(fullMarkdown).toContain('<details>');
     expect(fullMarkdown).toContain('```json');
   });
+
+  it('clearLog resets turns and generates a fresh session_id on conversation reset', () => {
+    AgentAuditLogger.recordTurn({
+      query: 'טיול בצפון',
+      response: 'מתי תרצו לטייל?',
+      nluState: { region: 'north' },
+      proposals: []
+    });
+    const prevSessionId = AgentAuditLogger.getAuditLog().session_id;
+    expect(AgentAuditLogger.getAuditLog().turns.length).toBeGreaterThan(0);
+
+    AgentAuditLogger.clearLog();
+    const afterLog = AgentAuditLogger.getAuditLog();
+    expect(afterLog.turns.length).toBe(0);
+    expect(afterLog.session_id).not.toBe(prevSessionId);
+  });
 });
 
 describe('Desert Flood Watch & Forecast Unit Tests', () => {

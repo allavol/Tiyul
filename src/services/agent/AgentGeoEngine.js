@@ -134,6 +134,16 @@ export async function geocodeCity(name) {
  */
 export function filterCandidatesByGeo(candidates, state) {
   return candidates.filter((site) => {
+    // 0. Explicit region exclusion check (e.g. "רק לא בדרום", "בלי נסיעה לצפון")
+    if (Array.isArray(state.excludeRegions) && state.excludeRegions.length > 0) {
+      if (state.excludeRegions.includes('south') && site.region_group === 'south') return false;
+      if (state.excludeRegions.includes('north') && (site.region_group === 'north' || site.region_group === 'haifa_carmel')) return false;
+      if (state.excludeRegions.includes('center') && site.region_group === 'center') return false;
+      if (state.excludeRegions.includes('jerusalem') && site.region_group === 'jerusalem') return false;
+      if (state.excludeRegions.includes('shephelah') && site.region_group === 'shephelah') return false;
+      if (state.excludeRegions.includes('golan') && (site.region || '').includes('גולן')) return false;
+    }
+
     // 1. Strict regional boundary check
     if (state.region && state.region !== 'all' && state.region !== 'radius') {
       // Subregions of North MUST strictly belong to north or haifa_carmel
@@ -167,7 +177,8 @@ export function filterCandidatesByGeo(candidates, state) {
       }
       if (state.region === 'north' && site.region_group !== 'north' && site.region_group !== 'haifa_carmel') return false;
       if (state.region === 'center' && site.region_group !== 'center') return false;
-      if (state.region === 'jerusalem' && site.region_group !== 'jerusalem' && site.region !== 'שפלת יהודה') return false;
+      if (state.region === 'shephelah' && site.region_group !== 'shephelah') return false;
+      if (state.region === 'jerusalem' && site.region_group !== 'jerusalem') return false;
       if (state.region === 'south' && site.region_group !== 'south') return false;
     }
 
