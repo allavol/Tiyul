@@ -310,15 +310,24 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     expect(geom.centerDy).toBeLessThanOrEqual(2);
     expect(geom.standardCount).toBeGreaterThan(20);
 
-    // Zoom out repeatedly to confirm tiyuli-zoom-compact toggles cleanly WITHOUT recreating or dropping markers
+    // Zoom out repeatedly until compact zoom class engages (handles initial flyTo animation cleanly)
     const beforeCount = geom.standardCount;
     const zoomOutBtn = page.locator('.leaflet-control-zoom-out');
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       await zoomOutBtn.click();
+      await page.waitForTimeout(250);
+      const isCompact = await page.locator('.leaflet-container.tiyuli-zoom-compact').count();
+      if (isCompact > 0) break;
     }
-    await page.waitForTimeout(400);
-    const afterCount = await page.locator('.tiyuli-pin-standard').count();
-    expect(afterCount).toBe(beforeCount);
-    await expect(page.locator('.leaflet-container')).toHaveClass(/tiyuli-zoom-compact/);
+    await expect(page.locator('.leaflet-container')).toHaveClass(/tiyuli-zoom-compact/, { timeout: 5000 });
+    const compactCheck = await page.evaluate(() => {
+      const icon = document.querySelector('.tiyuli-pin-standard .tiyuli-pin-icon');
+      return {
+        afterCount: document.querySelectorAll('.tiyuli-pin-standard').length,
+        iconOpacity: icon ? getComputedStyle(icon).opacity : '0',
+      };
+    });
+    expect(compactCheck.afterCount).toBe(beforeCount);
+    expect(compactCheck.iconOpacity).toBe('1');
   });
 });
