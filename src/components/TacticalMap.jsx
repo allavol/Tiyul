@@ -78,24 +78,27 @@ export default function TacticalMap({
       zoomControl: false,
     });
 
-    // Fast, clean $0 CartoDB Voyager (Light) / CartoDB Dark Matter (Dark) basemap tiles via Fastly CDN
-    const primaryUrl = isLightMode
-      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-    const primaryTileLayer = L.tileLayer(primaryUrl, {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: ['a', 'b', 'c', 'd'],
+    // Fast, clean, zero-API-key basemap tiles with dynamic Hebrew/English labels (BUG-06: Carto now stamps API KEY REQUIRED)
+    const getTileUrl = (activeLang) =>
+      `https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=${activeLang === 'en' ? 'en' : 'he'}`;
+
+    const primaryTileLayer = L.tileLayer(getTileUrl(lang), {
+      attribution: '&copy; Map Data',
+      subdomains: ['0', '1', '2', '3'],
       maxZoom: 20,
+      className: isLightMode ? '' : 'dark-map-tiles',
     });
 
-    // Tile error detection & automatic failover to OSM ($0 Cost)
+    // Tile error detection & automatic failover to Esri World Street Map ($0 free, no API key)
     let consecutiveTileErrors = 0;
     primaryTileLayer.on('tileerror', () => {
       consecutiveTileErrors++;
       if (consecutiveTileErrors >= 3 && !fallbackTriggeredRef.current) {
         fallbackTriggeredRef.current = true;
         setIsFallbackTiles(true);
-        primaryTileLayer.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+        primaryTileLayer.setUrl(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+        );
       }
     });
 
@@ -145,14 +148,22 @@ export default function TacticalMap({
     };
   }, []);
 
-  // Update map theme & tiles dynamically when isLightMode or lang changes
+  // Update map theme & label language dynamically when isLightMode or lang changes
   useEffect(() => {
     if (tileLayerRef.current) {
-      tileLayerRef.current.setUrl(
-        isLightMode
-          ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-          : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      );
+      if (!fallbackTriggeredRef.current) {
+        tileLayerRef.current.setUrl(
+          `https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=${lang === 'en' ? 'en' : 'he'}`
+        );
+      }
+      const container = tileLayerRef.current.getContainer();
+      if (container) {
+        if (isLightMode) {
+          container.classList.remove('dark-map-tiles');
+        } else {
+          container.classList.add('dark-map-tiles');
+        }
+      }
     }
     if (mapInstanceRef.current) {
       requestAnimationFrame(() => {
@@ -321,11 +332,11 @@ export default function TacticalMap({
       {/* Map Container */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* Fallback tiles indicator banner (Finding H10) */}
+      {/* Fallback tiles indicator banner */}
       {isFallbackTiles && (
         <div className="absolute top-4 left-4 z-[1000] px-3 py-1.5 bg-amber-500/90 text-zinc-950 font-bold text-[11px] rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5 pointer-events-none">
           <span>🌐</span>
-          <span>מפת גיבוי פעילה (CartoDB Dark Matter)</span>
+          <span>{lang === 'en' ? 'Fallback Basemap Active (Esri)' : 'מפת גיבוי פעילה (Esri)'}</span>
         </div>
       )}
 

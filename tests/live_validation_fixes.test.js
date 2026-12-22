@@ -24,11 +24,11 @@ describe('Live Validation Fixes: Auto-Weather Alternatives, Map Zoom, Paid Links
     expect(alts.every((a) => a.id !== einGedi.id)).toBe(true);
   });
 
-  it('zooms in to trail level (zoom 14) and resolves selectedAsset from full assets list in TacticalMap', () => {
+  it('zooms in to trail level (zoom 14), avoids Carto API-key watermark tiles, and resolves selectedAsset from full assets list', () => {
     const mapSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TacticalMap.jsx'), 'utf8');
     expect(mapSrc).toContain('map.flyTo([targetAsset.lat, targetAsset.lng], 14');
     expect(mapSrc).toContain('const selectedAsset = assets.find((a) => a.id === selectedAssetId);');
-    expect(mapSrc).not.toContain('mt{s}.google.com');
+    expect(mapSrc).not.toContain('cartocdn.com');
   });
 
   it('renders a clickable official payment/ticket details link on FloatingMapCard for paid sites', () => {

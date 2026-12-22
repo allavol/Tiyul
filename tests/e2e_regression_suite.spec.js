@@ -11,19 +11,25 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     });
   });
 
-  test('BUG-01 & BUG-02: Fast CartoDB map loads cleanly and What-If on site card NEVER crashes to black screen', async ({ page }) => {
+  test('BUG-01, BUG-02 & BUG-06: Fast zero-API-key map loads cleanly (no Carto watermark) and What-If NEVER crashes', async ({ page }) => {
     test.setTimeout(35000);
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    // Map container must render with real dimensions and CartoDB Voyager tiles (not cluttered OSM)
+    // Map container must render with real dimensions and zero Carto API-key tiles
     const mapContainer = page.locator('.leaflet-container');
     await expect(mapContainer).toBeVisible({ timeout: 10000 });
     const box = await mapContainer.boundingBox();
     expect(box.width).toBeGreaterThan(300);
     expect(box.height).toBeGreaterThan(300);
+
+    // Verify real map tiles loaded cleanly without CartoDB "API KEY REQUIRED" watermark
+    await page.waitForSelector('.leaflet-tile', { timeout: 10000 });
+    const tileUrls = await page.locator('.leaflet-tile').evaluateAll((imgs) => imgs.map((i) => i.src));
+    expect(tileUrls.length).toBeGreaterThan(0);
+    expect(tileUrls.every((u) => !u.includes('cartocdn.com'))).toBe(true);
 
     // Wait for markers and click a visible marker to open FloatingMapCard
     const markers = page.locator('.leaflet-marker-icon');
