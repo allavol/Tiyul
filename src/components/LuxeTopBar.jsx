@@ -1,6 +1,7 @@
 import React from 'react';
-import { MapPin, Tag, Calendar, RotateCcw, Compass, Footprints, Car } from 'lucide-react';
+import { MapPin, Tag, Calendar, RotateCcw, Compass, Footprints, Car, Globe } from 'lucide-react';
 import { KNOWN_CITIES } from '../services/osrmService';
+import { t } from '../i18n/translations';
 
 export default function LuxeTopBar({
   selectedRegion,
@@ -20,6 +21,8 @@ export default function LuxeTopBar({
   totalAssetsCount,
   visibleAssetsCount,
   isLightMode = false,
+  lang = 'he',
+  onToggleLang,
 }) {
   const ctrl = isLightMode
     ? 'bg-zinc-100 border-zinc-300 hover:border-zinc-400'
@@ -31,27 +34,46 @@ export default function LuxeTopBar({
     : 'bg-white/[0.08] hover:bg-white/[0.14] text-white border-white/[0.14] hover:border-white/[0.25]';
 
   return (
-    <header className={`flex flex-col gap-2 w-full px-5 py-2.5 border-b z-[1000] shadow-[0_4px_20px_rgba(0,0,0,0.12)] transition-colors ${
-      isLightMode
-        ? 'bg-white border-zinc-200'
-        : 'bg-brand-rail border-white/[0.08]'
-    }`}>
-
-      {/* ── Top Row: Brand Header ── */}
-      <div className="flex items-center justify-between w-full">
+    <header
+      dir={lang === 'en' ? 'ltr' : 'rtl'}
+      className={`flex flex-col gap-2 w-full px-5 py-2.5 border-b z-[1000] shadow-[0_4px_20px_rgba(0,0,0,0.12)] transition-colors ${
+        isLightMode
+          ? 'bg-white border-zinc-200'
+          : 'bg-brand-rail border-white/[0.08]'
+      }`}
+    >
+      {/* ── Top Row: Brand Header + Language Switcher (HE RTL <-> EN LTR) ── */}
+      <div className="flex items-center justify-between w-full gap-3">
         <div className="flex items-center gap-3">
           <div className="w-[36px] h-[36px] rounded-xl bg-accent flex items-center justify-center text-white shadow-[0_2px_10px_var(--accent-glow)]">
             <Compass size={22} />
           </div>
           <div className="flex items-center gap-2.5">
             <h1 className={`m-0 text-xl font-bold tracking-tight leading-none whitespace-nowrap font-sans ${isLightMode ? 'text-zinc-900' : 'text-white'}`}>
-              לאן נטייל?
+              {t(lang, 'brandTitle')}
             </h1>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-accent/15 text-accent font-bold border border-accent/30 whitespace-nowrap">
-              {totalAssetsCount} אתרים
+              {totalAssetsCount} {t(lang, 'sitesCountSuffix')}
             </span>
           </div>
         </div>
+
+        {onToggleLang && (
+          <button
+            type="button"
+            data-testid="lang-toggle-btn"
+            onClick={onToggleLang}
+            title={t(lang, 'langToggleTitle')}
+            className={`flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-extrabold border transition active:scale-95 cursor-pointer ${
+              isLightMode
+                ? 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
+                : 'bg-accent/15 hover:bg-accent/25 text-accent border-accent/35'
+            }`}
+          >
+            <Globe size={13} />
+            <span>{t(lang, 'langToggleLabel')}</span>
+          </button>
+        )}
       </div>
 
       {/* ── Controls Row ── */}
@@ -65,30 +87,33 @@ export default function LuxeTopBar({
               value={originCity}
               onChange={(e) => onOriginCityChange(e.target.value)}
               className={`bg-transparent text-sm font-bold outline-none cursor-pointer font-sans border-0 p-0 ${selectText}`}
-              title="נקודת מוצא לחישוב זמני נסיעה ועומסי פקקים"
+              title={t(lang, 'originTitle')}
             >
               {Object.keys(KNOWN_CITIES).map((city) => (
                 <option key={city} value={city} className={optionClass}>
-                  🚗 מ{city}
+                  🚗 {t(lang, 'originPrefix')}{city}
                 </option>
               ))}
             </select>
           </div>
         )}
 
-        {/* Region Filter */}
+        {/* Region Filter — all 6 Israeli region groups */}
         <div className={`flex items-center gap-1.5 h-10 px-3 rounded-xl border transition flex-shrink-0 ${ctrl}`}>
           <MapPin size={16} className="text-accent flex-shrink-0" />
           <select
+            data-testid="region-filter-select"
             value={selectedRegion}
             onChange={(e) => onRegionChange(e.target.value)}
             className={`bg-transparent text-sm font-bold outline-none cursor-pointer font-sans border-0 p-0 ${selectText}`}
           >
-            <option value="all" className={optionClass}>כל האזורים</option>
-            <option value="north" className={optionClass}>🌲 צפון וגליל</option>
-            <option value="center" className={optionClass}>🌾 מרכז ושרון</option>
-            <option value="jerusalem" className={optionClass}>🕍 ירושלים והשפלה</option>
-            <option value="south" className={optionClass}>☀️ דרום ונגב</option>
+            <option value="all" className={optionClass}>{t(lang, 'allRegions')}</option>
+            <option value="north" className={optionClass}>{t(lang, 'regionNorth')}</option>
+            <option value="haifa_carmel" className={optionClass}>{t(lang, 'regionHaifaCarmel')}</option>
+            <option value="center" className={optionClass}>{t(lang, 'regionCenter')}</option>
+            <option value="jerusalem" className={optionClass}>{t(lang, 'regionJerusalem')}</option>
+            <option value="shephelah" className={optionClass}>{t(lang, 'regionShephelah')}</option>
+            <option value="south" className={optionClass}>{t(lang, 'regionSouth')}</option>
           </select>
         </div>
 
@@ -100,12 +125,12 @@ export default function LuxeTopBar({
             onChange={(e) => onCategoryChange(e.target.value)}
             className={`bg-transparent text-sm font-bold outline-none cursor-pointer font-sans border-0 p-0 ${selectText}`}
           >
-            <option value="all" className={optionClass}>כל סוגי הטיול</option>
-            <option value="water" className={optionClass}>💧 מים ונחלים</option>
-            <option value="spni" className={optionClass}>🌿 טבע וחי בר</option>
-            <option value="desert" className={optionClass}>🏜️ מדבר ונגב</option>
-            <option value="coast" className={optionClass}>🏖️ חוף וים</option>
-            <option value="safe_haven" className={optionClass}>🛡️ מקלטים בטוחים</option>
+            <option value="all" className={optionClass}>{t(lang, 'allCategories')}</option>
+            <option value="water" className={optionClass}>{t(lang, 'catWater')}</option>
+            <option value="spni" className={optionClass}>{t(lang, 'catNature')}</option>
+            <option value="desert" className={optionClass}>{t(lang, 'catDesert')}</option>
+            <option value="coast" className={optionClass}>{t(lang, 'catCoast')}</option>
+            <option value="safe_haven" className={optionClass}>{t(lang, 'catSafeHaven')}</option>
           </select>
         </div>
 
@@ -117,11 +142,11 @@ export default function LuxeTopBar({
             onChange={(e) => onDifficultyChange(e.target.value)}
             className={`bg-transparent text-sm font-bold outline-none cursor-pointer font-sans border-0 p-0 ${selectText}`}
           >
-            <option value="all" className={optionClass}>כל הרמות</option>
-            <option value="0" className={optionClass}>🟢 קל — עגלות (0+)</option>
-            <option value="4" className={optionClass}>🟡 קל — ילדים (4+)</option>
-            <option value="7" className={optionClass}>🟠 בינוני — לכת (7+)</option>
-            <option value="10" className={optionClass}>🔴 מאתגר — 10+</option>
+            <option value="all" className={optionClass}>{t(lang, 'allLevels')}</option>
+            <option value="0" className={optionClass}>{t(lang, 'lvlStroller')}</option>
+            <option value="4" className={optionClass}>{t(lang, 'lvlKids')}</option>
+            <option value="7" className={optionClass}>{t(lang, 'lvlJuniors')}</option>
+            <option value="10" className={optionClass}>{t(lang, 'lvlChallenge')}</option>
           </select>
         </div>
 
@@ -144,8 +169,8 @@ export default function LuxeTopBar({
             isOutOfHorizon ? 'bg-amber-400 text-black' : 'bg-emerald-600 text-white'
           }`}>
             {isOutOfHorizon
-              ? '⚠️ מחוץ לתחזית'
-              : `✓ ${daysAhead === 0 ? 'היום' : `+${daysAhead} ימים`}`}
+              ? t(lang, 'outOfHorizon')
+              : `✓ ${daysAhead === 0 ? t(lang, 'today') : `${t(lang, 'daysAheadPrefix')}${daysAhead}${t(lang, 'daysAheadSuffix')}`}`}
           </span>
         </div>
 
@@ -153,11 +178,11 @@ export default function LuxeTopBar({
         <button
           onClick={onClear}
           disabled={isProcessing}
-          title="איפוס פילטרים וחיפוש"
+          title={t(lang, 'resetTitle')}
           className={`flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-sm font-bold cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 border ${resetBtn}`}
         >
           <RotateCcw size={15} />
-          <span>איפוס</span>
+          <span>{t(lang, 'reset')}</span>
         </button>
       </div>
     </header>

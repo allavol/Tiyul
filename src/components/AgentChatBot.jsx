@@ -33,6 +33,7 @@ import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotServ
 import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
+import { t, DEMO_QUICK_OPTIONS, getAssetDisplayName } from '../i18n/translations';
 
 const ThinkingIndicator = () => {
   const [phaseIndex, setPhaseIndex] = useState(0);
@@ -98,7 +99,9 @@ export default function AgentChatBot({
   onOpenObservability = null,
   isLightMode = true,
   isPanelMode = false,   // when true: always visible, fills parent container, no floating positioning
+  lang = 'he',
 }) {
+  const isEn = lang === 'en';
   const CHAT_STORAGE_KEY = 'tiyul_agent_chat_messages_v2';
   const SESSION_STORAGE_KEY = 'tiyul_agent_session_state_v2';
   const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour session expiration window
@@ -107,13 +110,8 @@ export default function AgentChatBot({
     {
       id: 'welcome',
       sender: 'bot',
-      text: 'שלום וברוכים הבאים! 🧭 אני סוכן הטיולים החכם שלכם.\n\nספרו לי: לאן תרצו לטייל ומתי? (למשל: "רוצים לטייל מחר בצפון עם ילדים קטנים בני 3, מחפשים מים").',
-      options: [
-        { label: 'תפתיע אותי!', value: 'תפתיע אותי עם מסלול טיול מומלץ ומותאם להיום' },
-        { label: 'טיול מים בצפון למחר (גיל 4+)', value: 'אני רוצה לטייל מחר בצפון עם ילדים קטנים בני 4, מחפשים מסלול מים' },
-        { label: 'טיול עגלות מוצל בשרון (0+)', value: 'מחפשים מסלול נגיש לעגלות מוצל בשרון לתינוק 0+' },
-        { label: 'טיול נוף ומבצרים בירושלים (6+)', value: 'מחפשים טיול נוף ועתיקות בירושלים לילד בן 6' },
-      ],
+      text: t(lang, 'chatWelcome'),
+      options: DEMO_QUICK_OPTIONS[isEn ? 'en' : 'he'],
       proposals: [],
       toolActivity: null,
     }
@@ -237,6 +235,17 @@ export default function AgentChatBot({
     const timer = setTimeout(startLazy, 2500);
     return () => clearTimeout(timer);
   }, [isOpen, isPanelMode]);
+
+  // Sync welcome bubble language & quick demo prompts whenever UI language toggles (F04)
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === 'welcome'
+          ? { ...m, text: t(lang, 'chatWelcome'), options: DEMO_QUICK_OPTIONS[lang === 'en' ? 'en' : 'he'] }
+          : m
+      )
+    );
+  }, [lang]);
 
   // Sync messages to localStorage with timestamp for 24h expiration
   useEffect(() => {
@@ -441,30 +450,30 @@ export default function AgentChatBot({
             </div>
             <div className="flex items-center gap-2 min-w-0 flex-wrap">
               <h3 className={`font-black text-base sm:text-lg tracking-tight font-sans ${isLightMode ? 'text-slate-900' : 'text-white'}`}>
-                סוכן הטיולים
+                {t(lang, 'chatTitle')}
               </h3>
               {semanticStatus === 'ready' && (
                 <span
-                  title="מנוע סמנטי מקומי פעיל ($0)"
+                  title="Local browser semantic engine active ($0)"
                   className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
                     isLightMode
                       ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                       : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
                   }`}
                 >
-                  🧠 סמנטיקה פעילה
+                  {t(lang, 'semanticReady')}
                 </span>
               )}
               {semanticStatus === 'loading' && (
                 <span
-                  title="טוען מודל סמנטי מקומי לדפדפן..."
+                  title="Loading local browser semantic model..."
                   className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
                     isLightMode
                       ? 'text-amber-700 bg-amber-50 border-amber-200'
                       : 'text-amber-400 bg-amber-500/10 border-amber-500/25'
                   }`}
                 >
-                  ⏳ טוען מנוע סמנטי...
+                  {t(lang, 'semanticLoading')}
                 </span>
               )}
             </div>
@@ -473,7 +482,7 @@ export default function AgentChatBot({
           <div className="flex items-center gap-1 relative">
             <button
               onClick={handleReset}
-              title="איפוס שיחה"
+              title={t(lang, 'chatResetTitle')}
               className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
                 isLightMode
                   ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-teal-700'
@@ -516,7 +525,7 @@ export default function AgentChatBot({
                   }`}
                 >
                   {exportedAudit ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Download className="w-3.5 h-3.5" />}
-                  <span>הורד יומן ולידציה (JSON)</span>
+                  <span>{t(lang, 'chatDownloadJson')}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -534,7 +543,7 @@ export default function AgentChatBot({
                   }`}
                 >
                   <Bug className="w-3.5 h-3.5 text-amber-500" />
-                  <span>דיווח ובקרת איכות</span>
+                  <span>{t(lang, 'chatQualityReport')}</span>
                 </button>
               </div>
             )}
@@ -963,9 +972,9 @@ export default function AgentChatBot({
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="כתבו בקשה חופשית... (למשל: טיול מים מחר בצפון לגיל 4)"
+              placeholder={t(lang, 'chatPlaceholder')}
               disabled={isProcessing}
-              className={`flex-1 bg-transparent text-xs py-1.5 text-right font-body focus:outline-none ${
+              className={`flex-1 bg-transparent text-xs py-1.5 ${isEn ? 'text-left' : 'text-right'} font-body focus:outline-none ${
                 isLightMode ? 'text-slate-900 placeholder-slate-400' : 'text-zinc-100 placeholder-zinc-600'
               }`}
             />
@@ -984,7 +993,7 @@ export default function AgentChatBot({
           <div className={`flex items-center justify-center text-[10px] mt-2 px-1 ${
             isLightMode ? 'text-slate-500' : 'text-zinc-500'
           }`}>
-            <span>🌿 נתונים רשמיים מרשות הטבע והגנים (רט״ג) • פרטיות מלאה</span>
+            <span>{t(lang, 'chatFooter')}</span>
           </div>
         </div>
 

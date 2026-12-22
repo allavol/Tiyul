@@ -3,6 +3,7 @@ import L from 'leaflet';
 import FloatingMapCard from './FloatingMapCard';
 import NationalRadarCard from './NationalRadarCard';
 import { isWaterAsset, getCategoryIconChar } from '../utils/weatherUtils';
+import { t } from '../i18n/translations';
 
 export default function TacticalMap({
   assets = [],
@@ -15,6 +16,7 @@ export default function TacticalMap({
   showNationalRadar = false,
   onCloseNationalRadar,
   isLightMode = false,
+  lang = 'he',
   recommendedAssetIds = null,
   onAskAgentAboutSite = null,
   onClearRecommendations = null,
@@ -340,35 +342,35 @@ export default function TacticalMap({
             }`}
           >
             <span>✨</span>
-            <span>הצעות ({recommendedAssetIds.length})</span>
+            <span>{t(lang, 'mapProposals')} ({recommendedAssetIds.length})</span>
           </button>
         )}
         <button 
           onClick={() => setActiveFilter('all')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${activeFilter === 'all' ? 'bg-accent text-white shadow-[0_0_10px_rgba(45,212,191,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
-          הכל
+          {t(lang, 'mapAll')}
         </button>
         <button 
           onClick={() => setActiveFilter('water')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'water' ? 'bg-blue-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>💧</span>
-          <span>מים</span>
+          <span>{t(lang, 'mapWater')}</span>
         </button>
         <button 
           onClick={() => setActiveFilter('stroller')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'stroller' ? 'bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>👶</span>
-          <span>עגלות</span>
+          <span>{t(lang, 'mapStroller')}</span>
         </button>
         <button 
           onClick={() => setActiveFilter('safe')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'safe' ? 'bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>🛡️</span>
-          <span>בטוח כעת</span>
+          <span>{t(lang, 'mapSafeNow')}</span>
         </button>
       </div>
 
@@ -382,6 +384,7 @@ export default function TacticalMap({
           onSelectAlternative={(alt) => onSelectAsset(alt.id)}
           onAskAgentAboutSite={onAskAgentAboutSite}
           isLightMode={isLightMode}
+          lang={lang}
         />
       )}
 

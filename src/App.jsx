@@ -10,6 +10,7 @@ import OnboardingModal from './components/OnboardingModal';
 import { AgentService } from './services/AgentService';
 import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
+import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
 
 export default function App() {
   // Initialize assets from assets_db.json
@@ -38,6 +39,17 @@ export default function App() {
   const [recommendedAssetIds, setRecommendedAssetIds] = useState(null); // null when showing all, or array of IDs
   const [chatBotQueryTrigger, setChatBotQueryTrigger] = useState(null);
   const [isLightMode, setIsLightMode] = useState(true);
+  // ── UI Language (Hebrew RTL default <-> English LTR for LinkedIn evaluators) ──
+  const [lang, setLang] = useState(() => getInitialLang());
+
+  useEffect(() => {
+    applyDocumentLang(lang);
+    setStoredLang(lang);
+  }, [lang]);
+
+  const handleToggleLang = () => {
+    setLang((prev) => (prev === 'he' ? 'en' : 'he'));
+  };
   // ── Origin / Departure City ──
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
 
@@ -338,6 +350,8 @@ export default function App() {
         totalAssetsCount={initialAssetsData.length}
         visibleAssetsCount={filteredAssets.length}
         isLightMode={isLightMode}
+        lang={lang}
+        onToggleLang={handleToggleLang}
       />
 
       {/* ── Main Content Area ── */}
@@ -354,6 +368,7 @@ export default function App() {
             onClose={() => {}}
             isLightMode={isLightMode}
             isPanelMode={true}
+            lang={lang}
             onProposalsUpdate={(proposals) => {
               if (proposals && proposals.length > 0) {
                 setRecommendedAssetIds(proposals.map((p) => p.id));
@@ -370,9 +385,9 @@ export default function App() {
           />
 
           {/* ── Crisis Scenario Strip (desktop AI panel bottom) ── */}
-          <div className={`flex-shrink-0 px-4 py-3 border-t ${isLightMode ? 'border-zinc-200 bg-zinc-50' : 'border-white/[0.06] bg-brand-deep/60'}`} dir="rtl">
+          <div className={`flex-shrink-0 px-4 py-3 border-t ${isLightMode ? 'border-zinc-200 bg-zinc-50' : 'border-white/[0.06] bg-brand-deep/60'}`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
             <p className={`text-[9px] font-bold uppercase tracking-widest mb-2 ${isLightMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              בדוק תרחיש בטיחות
+              {t(lang, 'safetyCheckTitle')}
             </p>
             <div className="flex gap-2">
               <button
@@ -383,10 +398,10 @@ export default function App() {
                     ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
                     : 'bg-blue-500/10 text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
                 }`}
-                title="סמלץ גשם כבד — הסוכן יחסום אתרי שיטפון וינתב למקלט הקרוב"
+                title={t(lang, 'simFloodTitle')}
               >
                 <CloudRain size={13} />
-                <span>גשם / שיטפון</span>
+                <span>{t(lang, 'simFlood')}</span>
               </button>
               <button
                 onClick={handleSimulateHeatwave}
@@ -396,10 +411,10 @@ export default function App() {
                     ? 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100'
                     : 'bg-orange-500/10 text-orange-300 border-orange-500/30 hover:bg-orange-500/20'
                 }`}
-                title="סמלץ שרב קיצוני — הסוכן יחסום אתרים חשופים וינתב למקלט מוצל"
+                title={t(lang, 'simHeatTitle')}
               >
                 <Flame size={13} />
-                <span>שרב קיצוני</span>
+                <span>{t(lang, 'simHeat')}</span>
               </button>
               {agentStatus === 'ALERT_REROUTED' && (
                 <button
@@ -468,6 +483,7 @@ export default function App() {
               showNationalRadar={showNationalRadar}
               onCloseNationalRadar={() => setShowNationalRadar(false)}
               isLightMode={isLightMode}
+              lang={lang}
               recommendedAssetIds={recommendedAssetIds}
               onAskAgentAboutSite={handleAskAgentAboutSite}
               onClearRecommendations={() => setRecommendedAssetIds(null)}
@@ -532,7 +548,7 @@ export default function App() {
           <div className="absolute top-4 left-4 z-[1000] hidden md:flex items-center gap-2 pointer-events-auto">
             <button
               onClick={() => setIsAgentModalOpen(true)}
-              title="מוח - החלטות וספי בטיחות"
+              title={t(lang, 'safetyCenterTitle')}
               className={`h-9 px-3 rounded-xl glass-panel flex items-center gap-1.5 border shadow-lg transition active:scale-95 text-xs font-bold ${
                 isLightMode
                   ? 'text-teal-800 border-teal-300 bg-white/80 hover:bg-teal-50/80'
@@ -540,7 +556,7 @@ export default function App() {
               }`}
             >
               <ShieldAlert className="w-4 h-4 text-accent animate-pulse" />
-              <span>ניתוח סיכונים</span>
+              <span>{t(lang, 'safetyCenterBtn')}</span>
             </button>
             <button
               onClick={() => setIsLightMode(!isLightMode)}
@@ -561,6 +577,7 @@ export default function App() {
       {showOnboarding && (
         <OnboardingModal
           isLightMode={isLightMode}
+          lang={lang}
           onDismiss={handleDismissOnboarding}
           onCTA={handleOnboardingCTA}
         />
@@ -586,6 +603,7 @@ export default function App() {
           isOpen={isChatBotOpen}
           onClose={() => setIsChatBotOpen(false)}
           isLightMode={isLightMode}
+          lang={lang}
           onProposalsUpdate={(proposals) => {
             if (proposals && proposals.length > 0) {
               setRecommendedAssetIds(proposals.map((p) => p.id));

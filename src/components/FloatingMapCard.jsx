@@ -11,6 +11,7 @@ import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, get
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
 import { getSiteHazardScenario } from '../services/AgentBotService';
+import { t, getAssetDisplayName } from '../i18n/translations';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -31,6 +32,7 @@ export default function FloatingMapCard({
   selectedDayIndex = 0,
   onSelectAlternative,
   isLightMode = false,
+  lang = 'he',
   onAskAgentAboutSite,
 }) {
   if (!asset) return null;
@@ -201,7 +203,7 @@ export default function FloatingMapCard({
   return (
     <div 
       className={`fixed top-20 left-3 right-3 sm:absolute sm:top-20 sm:left-5 sm:right-auto sm:w-[380px] z-[1300] backdrop-blur-xl p-3.5 rounded-3xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 ${theme.cardBg}`}
-      style={{ direction: 'rtl' }}
+      style={{ direction: lang === 'en' ? 'ltr' : 'rtl' }}
     >
       {/* ── 1. Top Header: Clean Title & Isolated Close X (Option B) ──────── */}
       <div className="flex items-start justify-between gap-2.5 pb-2 border-b mb-2" style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
@@ -217,7 +219,7 @@ export default function FloatingMapCard({
 
           <div className="min-w-0 flex-1">
             <h3 className={`text-base font-black truncate leading-tight font-display ${theme.titleColor}`}>
-              {asset.name}
+              {getAssetDisplayName(asset, lang)}
             </h3>
 
             {/* Subtitle row: Region and Travel Time (Single clean line with city picker) */}
@@ -551,7 +553,7 @@ export default function FloatingMapCard({
               strokeLinecap="round" 
             />
           </svg>
-          <span className="truncate font-black">נווט ב-Waze</span>
+          <span className="truncate font-black">{t(lang, 'wazeCta')}</span>
         </a>
 
         {/* What-If Simulation Button */}
@@ -565,10 +567,10 @@ export default function FloatingMapCard({
                   ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300'
                   : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
               }`}
-              title={`בדיקת בטיחות ומזג אוויר קיצוני (What-If) עבור ${asset.name}`}
+              title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
             >
               <ShieldAlert size={14} className="text-amber-500 shrink-0" />
-              <span className="truncate">בדיקת What-If</span>
+              <span className="truncate">{t(lang, 'whatIfBtn')}</span>
             </button>
           );
         })()}
@@ -583,12 +585,12 @@ export default function FloatingMapCard({
               className="w-full flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold py-1.5 rounded-xl border border-emerald-500/30 transition text-xs shadow-sm"
             >
               <Sparkles size={13} />
-              <span>הצג {alternatives.length} חלופות בטוחות באזור</span>
+              <span>{t(lang, 'safeAltsPrefix')} {alternatives.length} {t(lang, 'safeAltsSuffix')}</span>
             </button>
           ) : (
             <div className={`p-2 rounded-2xl border space-y-1.5 ${theme.boxBg}`}>
               <h5 className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                חלופות מאובטחות
+                {t(lang, 'safeAltsHeader')}
               </h5>
               {alternatives.map((alt) => (
                 <div 
@@ -620,7 +622,7 @@ export default function FloatingMapCard({
 
       {/* ── 8. Compact Safety Disclaimer (Subtle 1-Line Text) ──────────────── */}
       <div className={`text-[9.5px] leading-relaxed text-center pt-1.5 pb-0.5 border-t ${theme.subTextColor}`} style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
-        הנתונים מבוססים על מודלים ואומדנים. חובה לוודא אישור פתיחה והתרעות באתר רט״ג טרם היציאה.
+        {t(lang, 'cardDisclaimer')}
       </div>
 
       {/* ── 9. Live Source & Attribution Footer ────────────────────────────── */}

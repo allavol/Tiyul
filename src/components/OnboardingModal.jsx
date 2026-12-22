@@ -1,28 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { X, Compass, MapPin } from 'lucide-react';
 import { getOriginCity, setOriginCity } from '../services/osrmService';
+import { t, ONBOARDING_SAMPLES } from '../i18n/translations';
 
-const SAMPLE_STEPS = [
-  { sender: 'user',  text: 'טיול עם ילד בן 4 ותינוק עם עגלה, מחר בצפון 🌿' },
-  { sender: 'bot',   text: 'מצוין! מצאתי 3 מסלולים מתאימים לגיל 0+ ו-4+ בצפון. מזג האוויר מחר: 24°C שמשי — תנאים אידיאליים לטיול עם עגלה 👇' },
-  { sender: 'bot',   text: '1. שמורת תל דן — גליל עליון · עגלה-ידידותי · נחל זורם\n2. נחל עמוד — גליל תחתון · מסלול מים · גיל 4+\n3. יער ביריה — צפת · צל מלא · 0+' },
-];
-
-export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }) {
+export default function OnboardingModal({ isLightMode = true, lang = 'he', onDismiss, onCTA }) {
+  const sampleSteps = ONBOARDING_SAMPLES[lang === 'en' ? 'en' : 'he'] || ONBOARDING_SAMPLES.he;
   const [visibleSteps, setVisibleSteps] = useState(0);
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
+  const isEn = lang === 'en';
 
-  // Animate sample conversation one bubble at a time
   useEffect(() => {
-    if (visibleSteps >= SAMPLE_STEPS.length) return;
-    const t = setTimeout(() => setVisibleSteps((n) => n + 1), visibleSteps === 0 ? 600 : 1200);
-    return () => clearTimeout(t);
-  }, [visibleSteps]);
+    if (visibleSteps >= sampleSteps.length) return;
+    const timer = setTimeout(() => setVisibleSteps((n) => n + 1), visibleSteps === 0 ? 500 : 1000);
+    return () => clearTimeout(timer);
+  }, [visibleSteps, sampleSteps.length]);
 
   return (
     <div
       className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
-      dir="rtl"
+      dir={isEn ? 'ltr' : 'rtl'}
       onClick={(e) => { if (e.target === e.currentTarget) onDismiss(); }}
     >
       <div className={`relative w-full max-w-[420px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border ${
@@ -33,12 +29,12 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
         {/* Dismiss X */}
         <button
           onClick={onDismiss}
-          className={`absolute top-3 left-3 w-8 h-8 rounded-xl flex items-center justify-center transition z-10 ${
+          className={`absolute top-3 ${isEn ? 'right-3' : 'left-3'} w-8 h-8 rounded-xl flex items-center justify-center transition z-10 ${
             isLightMode
               ? 'bg-slate-100 hover:bg-slate-200 text-slate-500'
               : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-zinc-200'
           }`}
-          aria-label="סגור"
+          aria-label={t(lang, 'close')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -50,9 +46,9 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black tracking-tight">שלום! 👋 אני סוכן הטיולים החכם שלך</h2>
+              <h2 className="text-base font-black tracking-tight">{t(lang, 'obTitle')}</h2>
               <p className={`text-xs mt-0.5 ${isLightMode ? 'text-slate-500' : 'text-zinc-400'}`}>
-                מחפש טיול? ספר לי — אני אמצא את המקום המושלם
+                {t(lang, 'obSub')}
               </p>
             </div>
           </div>
@@ -61,10 +57,10 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
         {/* Animated sample conversation */}
         <div className={`p-4 flex flex-col gap-2.5 min-h-[180px] ${isLightMode ? 'bg-slate-50/60' : 'bg-brand-deep/40'}`}>
           <p className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${isLightMode ? 'text-slate-400' : 'text-zinc-500'}`}>
-            לדוגמה:
+            {t(lang, 'obExample')}
           </p>
 
-          {SAMPLE_STEPS.slice(0, visibleSteps).map((step, i) => (
+          {sampleSteps.slice(0, visibleSteps).map((step, i) => (
             <div
               key={i}
               className={`flex ${step.sender === 'user' ? 'justify-start' : 'justify-end'} animate-slide-up`}
@@ -83,8 +79,7 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
             </div>
           ))}
 
-          {/* Typing indicator while animating */}
-          {visibleSteps < SAMPLE_STEPS.length && (
+          {visibleSteps < sampleSteps.length && (
             <div className="flex justify-end">
               <div className={`flex items-center gap-1 px-3 py-2 rounded-2xl rounded-tl-sm text-xs ${
                 isLightMode ? 'bg-white border border-slate-200' : 'bg-brand-surface border border-white/[0.06]'
@@ -97,17 +92,17 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
           )}
         </div>
 
-        {/* Origin City Picker ("מאיפה אתם נוסעים?") */}
+        {/* Origin City Picker */}
         <div className={`px-4 py-2.5 border-t flex flex-col gap-1.5 ${
           isLightMode ? 'border-slate-100 bg-slate-50/70' : 'border-white/[0.04] bg-brand-deep/30'
         }`}>
           <div className="flex items-center justify-between">
             <span className={`text-[11px] font-bold flex items-center gap-1 ${isLightMode ? 'text-slate-700' : 'text-zinc-300'}`}>
               <MapPin className="w-3 h-3 text-teal-500" />
-              מאיפה אתם נוסעים?
+              {t(lang, 'obOriginQ')}
             </span>
             <span className={`text-[10px] ${isLightMode ? 'text-slate-400' : 'text-zinc-500'}`}>
-              לחישוב זמני נסיעה
+              {t(lang, 'obOriginHint')}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -146,7 +141,7 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
             }`}
           >
             <Compass className="w-4 h-4" />
-            בוא נמצא טיול 🧭
+            {t(lang, 'obCta')}
           </button>
           <button
             onClick={onDismiss}
@@ -154,7 +149,7 @@ export default function OnboardingModal({ isLightMode = true, onDismiss, onCTA }
               isLightMode ? 'text-slate-400 hover:text-slate-600' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            כבר יודע, תראה לי את המפה
+            {t(lang, 'obDismiss')}
           </button>
         </div>
       </div>
