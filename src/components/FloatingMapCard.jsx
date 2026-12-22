@@ -13,6 +13,7 @@ import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } fr
 import { getSiteHazardScenario } from '../services/AgentBotService';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { t, getAssetDisplayName } from '../i18n/translations';
+import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -46,6 +47,12 @@ export default function FloatingMapCard({
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
   const [showAlternatives, setShowAlternatives] = useState(false);
   const [alternatives, setAlternatives] = useState([]);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  // Reset image error state whenever user selects a different site
+  useEffect(() => {
+    setImgFailed(false);
+  }, [asset?.id]);
 
   // Fetch travel time incorporating origin city and target hour traffic
   useEffect(() => {
@@ -293,18 +300,46 @@ export default function FloatingMapCard({
         </div>
       </div>
 
-      {/* ── 1.5 Hero Photo ───────────────────────────────────────────────────── */}
-      {asset.photo_url && (
-        <div className="w-full h-36 rounded-2xl overflow-hidden mb-2.5 bg-slate-900 flex-shrink-0">
-          <img
-            src={asset.photo_url}
-            alt={asset.name_en || asset.name}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
-          />
-        </div>
-      )}
+      {/* ── 1.5 Hero Visual Cover (129/129: Verified Photo or Curated Region Hero — F07) ── */}
+      {(() => {
+        const photoUrl = getSitePhotoUrl(asset);
+        const hero = getRegionHeroTheme(asset);
+        if (photoUrl && !imgFailed) {
+          return (
+            <div className="w-full h-36 rounded-2xl overflow-hidden mb-2.5 bg-slate-900 flex-shrink-0 relative">
+              <img
+                src={photoUrl}
+                alt={getAssetDisplayName(asset, lang)}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                onError={() => setImgFailed(true)}
+              />
+            </div>
+          );
+        }
+        return (
+          <div
+            data-testid="region-hero-fallback"
+            className="w-full h-24 rounded-2xl overflow-hidden mb-2.5 flex-shrink-0 relative flex items-end p-3 text-white shadow-inner"
+            style={{ background: hero.gradient }}
+          >
+            <svg
+              viewBox="0 0 400 110"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
+              aria-hidden="true"
+            >
+              <path d={hero.silhouette} fill="#0f172a" />
+            </svg>
+            <div className="relative z-10 flex items-center gap-2">
+              <span className="text-lg leading-none">{hero.icon}</span>
+              <span className="text-[11px] font-bold tracking-tight drop-shadow-sm">
+                {lang === 'en' ? hero.labelEn : hero.labelHe}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── 2. Upper Metrics: Spotify-Style Horizontal Chips (Option B) ─────── */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5">

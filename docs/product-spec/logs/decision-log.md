@@ -26,5 +26,6 @@
 | **D-018** | 2026-12-22 | **Use a lightweight, non-intrusive opt-in/accept pill on first visit for GA4 consent (`localStorage` persisted).** | Demonstrates GDPR & Israeli Privacy Protection Law rigor to recruiters without blocking the map/demo experience (resolves `Q-009`, `A-007`). | Auto-load GA4 with passive footer disclosure only. |
 | **D-019** | 2026-12-22 | **Lazy-load the `@huggingface/transformers` semantic Web Worker on first chat open.** | Keeps initial page load fast for LinkedIn mobile/desktop visitors while deterministic NLU responds instantaneously (resolves `Q-007`). | Eager load on startup; manual opt-in toggle. |
 | **D-020** | 2026-12-22 | **Render verified photo when available (54 sites) + curated region-themed visual/gradient header for the remaining 75 sites.** | Guarantees 100% polished visual site cards with zero broken images and $0 cost for MVP (validates `A-006`). | Text-only cards; bulk-scraping 75 new URLs in MVP. |
+| **D-021** | 2026-12-22 | **Strict Feature-Branch Validation Gate before `main`:** All new submissions go to a dedicated feature branch (never directly to `main`), and merge to `main` ONLY after explicit user validation. | Explicit user governance instruction ("מעכשיו את כל הסבימיטים החדשים תבצע לברנץ חדש. רק אחרי ולידציה הם יכולים להיכנס ל MAIN"). | Direct commits/pushes to `main`. |
 
 </div>
