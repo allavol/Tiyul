@@ -5,20 +5,27 @@ on:
     branches: [ main, 'feature/**', 'fix/**' ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   test-and-build:
-    name: Verify Python Skills & Frontend Build
+    name: Verify Python Skills, Agent Suites & Frontend Build
     runs-on: ubuntu-latest
 
     steps:
       - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
-      # 1. Setup & Test Python Skills
+      # 1. Setup & Test Python Skills + Sayari Geo-Fence
       - name: 🐍 Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -28,21 +35,24 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_*.py"
 
-      # 2. Setup & Build Frontend
+      # 2. Setup & Test Frontend + AI Agent Suites
       - name: ⬢ Set up Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
           cache: 'npm'
 
       - name: 📦 Install Dependencies
         run: npm ci
 
-      - name: 🧪 Run Vitest Suite (Unit, NLU & Telemetry)
+      - name: 🧪 Run Vitest Suite (Unit, NLU, Golden 77 & Red-Team)
         run: npm test
 
       - name: 🛡️ Run Agent Bot Resilience & Loop Prevention
         run: npm run test:resilience
+
+      - name: 🕵️ Run Bodki 8-Persona Human QA Simulation
+        run: npm run test:bodki
 
       - name: 🏗️ Verify Frontend Build (Vite)
         env:
@@ -50,10 +60,25 @@ jobs:
           VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
         run: npm run build
 
-      # 3. Deploy to GitHub Pages on push to main
-      - name: 🚀 Deploy to GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: peaceiris/actions-gh-pages@v4
+      - name: 🌐 Configure GitHub Pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/configure-pages@v5
+
+      - name: 📦 Upload GitHub Pages Artifact
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          path: ./dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
