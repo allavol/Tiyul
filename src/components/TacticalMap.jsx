@@ -18,6 +18,8 @@ export default function TacticalMap({
   isLightMode = false,
   lang = 'he',
   recommendedAssetIds = null,
+  favoriteIds = [],
+  onToggleFavorite = null,
   onAskAgentAboutSite = null,
   onClearRecommendations = null,
 }) {
@@ -47,6 +49,9 @@ export default function TacticalMap({
       if (activeFilter === 'proposals') {
         return recommendedAssetIds ? recommendedAssetIds.includes(asset.id) : true;
       }
+      if (activeFilter === 'favorites') {
+        return favoriteIds.includes(asset.id);
+      }
       if (activeFilter === 'all') return true;
       if (activeFilter === 'water') return isWaterAsset(asset);
       if (activeFilter === 'stroller') return asset.stroller_accessible || asset.min_age === 0;
@@ -57,7 +62,7 @@ export default function TacticalMap({
       }
       return true;
     });
-  }, [assets, activeFilter, recommendedAssetIds]);
+  }, [assets, activeFilter, recommendedAssetIds, favoriteIds]);
 
   const [isFallbackTiles, setIsFallbackTiles] = useState(false);
   const fallbackTriggeredRef = useRef(false);
@@ -409,6 +414,21 @@ export default function TacticalMap({
             <span>{t(lang, 'mapProposals')} ({recommendedAssetIds.length})</span>
           </button>
         )}
+        {favoriteIds.length > 0 && (
+          <button
+            data-testid="map-favorites-filter"
+            onClick={() => setActiveFilter('favorites')}
+            className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold transition-colors flex items-center gap-1 tabular-nums ${
+              activeFilter === 'favorites'
+                ? isLightMode ? 'bg-[#1F5E4B] bg-cypress text-pure-white' : 'bg-[#3FB58E] text-[#0B1612]'
+                : isLightMode ? 'text-rose-700 bg-rose-50 hover:bg-rose-100' : 'text-rose-300 bg-rose-500/15 hover:bg-rose-500/25'
+            }`}
+            style={activeFilter === 'favorites' && isLightMode ? { color: '#FFFFFF' } : undefined}
+          >
+            <span>❤️</span>
+            <span>{lang === 'en' ? `Saved (${favoriteIds.length})` : `מועדפים (${favoriteIds.length})`}</span>
+          </button>
+        )}
         {['all', 'water', 'stroller', 'safe'].map((filterKey) => {
           const labelMap = {
             all: t(lang, 'mapAll'),
@@ -443,6 +463,8 @@ export default function TacticalMap({
           onClose={onCloseCard}
           onSelectAlternative={(alt) => onSelectAsset(alt.id)}
           onAskAgentAboutSite={onAskAgentAboutSite}
+          isFavorite={favoriteIds.includes(selectedAsset.id)}
+          onToggleFavorite={onToggleFavorite}
           isLightMode={isLightMode}
           lang={lang}
         />

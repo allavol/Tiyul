@@ -10,6 +10,7 @@ import OnboardingModal from './components/OnboardingModal';
 import ConsentPill from './components/ConsentPill';
 import { AgentService } from './services/AgentService';
 import { AnalyticsService } from './services/AnalyticsService';
+import { loadFavoriteIds, toggleFavoriteId, getInitialSiteIdFromUrl } from './services/FavoritesService';
 import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
 import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
@@ -29,7 +30,21 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedAgeFilter, setSelectedAgeFilter] = useState('all'); // 'all' | '0' | '4' | '7' | '10'
   const [activeRoute, setActiveRoute] = useState(null);
-  const [selectedAssetId, setSelectedAssetId] = useState(null);
+  const [selectedAssetId, setSelectedAssetId] = useState(() => {
+    const deepId = getInitialSiteIdFromUrl();
+    if (deepId && initialAssetsData.some((a) => a.id === deepId)) return deepId;
+    return null;
+  });
+  const [favoriteIds, setFavoriteIds] = useState(() => loadFavoriteIds());
+
+  const handleToggleFavorite = (siteId) => {
+    setFavoriteIds((prev) => {
+      const wasFav = prev.includes(siteId);
+      const next = toggleFavoriteId(prev, siteId);
+      AnalyticsService.track('favorite_toggle', { site_id: siteId, action: wasFav ? 'remove' : 'add', total_favorites: next.length, lang });
+      return next;
+    });
+  };
   const [isProcessing, setIsProcessing] = useState(false);
   const [agentStatus, setAgentStatus] = useState('ONLINE'); // 'ONLINE' | 'PROCESSING' | 'ALERT_REROUTED'
   const [agentLastDecision, setAgentLastDecision] = useState(`כל ${initialAssetsData.length} השמורות והמסלולים נסרקו ונמצאו בטוחים לפעילות ללא סיכוני מזג אוויר.`);
@@ -408,6 +423,8 @@ export default function App() {
               setSelectedAssetId(site.id);
             }}
             assets={assets}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={handleToggleFavorite}
             queryTrigger={chatBotQueryTrigger}
             onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
           />
@@ -473,6 +490,8 @@ export default function App() {
               isLightMode={isLightMode}
               lang={lang}
               recommendedAssetIds={recommendedAssetIds}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
               onAskAgentAboutSite={handleAskAgentAboutSite}
               onClearRecommendations={() => setRecommendedAssetIds(null)}
             />
@@ -578,6 +597,8 @@ export default function App() {
             setSelectedAssetId(site.id);
           }}
           assets={assets}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={handleToggleFavorite}
           queryTrigger={chatBotQueryTrigger}
           onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
         />

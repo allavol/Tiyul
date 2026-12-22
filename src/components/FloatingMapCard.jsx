@@ -6,12 +6,15 @@ import {
   ShieldCheck,
   ShieldAlert,
   Radio,
+  Heart,
+  Share2,
 } from 'lucide-react';
 import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, getSafeAlternatives, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
 import { getSiteHazardScenario } from '../services/AgentBotService';
 import { AnalyticsService } from '../services/AnalyticsService';
+import { buildWhatsAppShareUrl } from '../services/FavoritesService';
 import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import assetsData from '../../assets_db.json';
@@ -33,6 +36,8 @@ export default function FloatingMapCard({
   activeScenario = 'NORMAL',
   selectedDayIndex = 0,
   onSelectAlternative,
+  isFavorite = false,
+  onToggleFavorite = null,
   isLightMode = false,
   lang = 'he',
   onAskAgentAboutSite,
@@ -296,8 +301,27 @@ export default function FloatingMapCard({
           </div>
         </div>
 
-        {/* Left side: Isolated Clean Close X (Zero Collision) */}
-        <div className="shrink-0 pt-0.5">
+        {/* Left side: Favorite Heart + Isolated Clean Close X */}
+        <div className="shrink-0 pt-0.5 flex items-center gap-1.5">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              data-testid="favorite-toggle-btn"
+              onClick={() => onToggleFavorite(asset.id)}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? (lang === 'en' ? 'Remove from favorites' : 'הסר ממועדפים') : (lang === 'en' ? 'Save to favorites' : 'שמור למועדפים')}
+              title={isFavorite ? (lang === 'en' ? 'Remove from favorites' : 'הסר ממועדפים') : (lang === 'en' ? 'Save to favorites' : 'שמור למועדפים')}
+              className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+                isFavorite
+                  ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-500/20 dark:border-rose-500/40 dark:text-rose-300'
+                  : isLightMode
+                    ? 'bg-[#F6F7F5] hover:bg-rose-50 text-[#535E58] hover:text-rose-600 border-[#D8DFD9]'
+                    : 'bg-[#1E2521] hover:bg-rose-500/15 text-[#95A19A] hover:text-rose-300 border-[#2B352F]'
+              }`}
+            >
+              <Heart size={14} className={isFavorite ? 'fill-current' : ''} />
+            </button>
+          )}
           <button
             onClick={onClose}
             className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 ${
@@ -305,7 +329,7 @@ export default function FloatingMapCard({
                 ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200' 
                 : 'bg-slate-800/80 hover:bg-slate-700 text-zinc-300 border-white/10'
             }`}
-            title="סגור"
+            title={lang === 'en' ? 'Close' : 'סגור'}
             aria-label="סגור חלון"
           >
             <X size={15} />
@@ -400,10 +424,17 @@ export default function FloatingMapCard({
         {asset.type?.includes('מים') && (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">
             <span>💧</span>
-            <span>מעיינות ומים</span>
+            <span>{lang === 'en' ? 'Springs & Water' : 'מעיינות ומים'}</span>
           </span>
         )}
       </div>
+
+      {/* English/Hebrew Factual Trail Summary (F12) */}
+      {(lang === 'en' ? asset.description_en : asset.description) && (
+        <p className={`text-[11px] leading-relaxed mb-2.5 px-2.5 py-2 rounded-xl border ${theme.boxBg} ${theme.subTextColor}`}>
+          {lang === 'en' ? asset.description_en : asset.description}
+        </p>
+      )}
 
       {/* ── 3. Water Advisory Banner (if active) ───────────────────────────── */}
       {waterAdvisory && (
@@ -644,6 +675,23 @@ export default function FloatingMapCard({
           );
         })()}
       </div>
+
+      {/* One-Tap WhatsApp Family Itinerary Share (F13 / #14) */}
+      <a
+        href={buildWhatsAppShareUrl(asset, lang, { temp: `${displayTemp}°C` })}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="whatsapp-share-btn"
+        onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: asset.id, source: 'floating_card', lang })}
+        className={`w-full mb-2.5 py-2 px-3 rounded-xl font-bold text-xs border flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          isLightMode
+            ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C9DED5]'
+            : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
+        }`}
+      >
+        <Share2 size={13} className="shrink-0" />
+        <span>{lang === 'en' ? 'Share Trail Plan on WhatsApp' : 'שתפו מסלול מוכן בוואטסאפ'}</span>
+      </a>
 
       {/* ── 7. Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) ── */}
       {!isSafe && alternatives.length > 0 && (
