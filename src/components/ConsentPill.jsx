@@ -35,27 +35,34 @@ export default function ConsentPill({ lang = 'he', isLightMode = true }) {
       dir={isEn ? 'ltr' : 'rtl'}
       className={`fixed bottom-4 ${isEn ? 'right-4' : 'left-4'} z-[1600] max-w-sm rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-xl flex items-center gap-3 animate-fade-in ${
         isLightMode
-          ? 'bg-white/95 border-slate-200 text-slate-700'
-          : 'bg-brand-card/95 border-white/15 text-zinc-200'
+          ? 'bg-white/96 border-[#D8DFD9] text-[#181D1A]'
+          : 'bg-[#171C19]/96 border-[#2B352F] text-[#ECEFEA]'
       }`}
     >
-      <BarChart3 className="w-4 h-4 text-accent shrink-0" />
+      <BarChart3 className={`w-4 h-4 shrink-0 ${isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'}`} />
       <p className="text-[11px] leading-snug flex-1 m-0">
         {t(lang, 'consentText')}
       </p>
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
+          data-testid="consent-accept-btn"
           onClick={handleAccept}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-accent text-white hover:opacity-90 transition cursor-pointer"
+          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+            isLightMode
+              ? 'bg-[#1F5E4B] hover:bg-[#174839] bg-cypress text-pure-white'
+              : 'bg-[#3FB58E] hover:bg-[#4EC59D] text-[#0B1612]'
+          }`}
+          style={isLightMode ? { color: '#FFFFFF' } : undefined}
         >
           {t(lang, 'consentAccept')}
         </button>
         <button
           type="button"
+          data-testid="consent-decline-btn"
           onClick={handleDecline}
           className={`px-2 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-            isLightMode ? 'text-slate-500 hover:bg-slate-100' : 'text-zinc-400 hover:bg-white/10'
+            isLightMode ? 'text-[#535E58] hover:bg-[#F1F3F0]' : 'text-[#95A19A] hover:bg-[#1E2521]'
           }`}
         >
           {t(lang, 'consentDecline')}

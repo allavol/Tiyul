@@ -388,6 +388,7 @@ export default function FloatingMapCard({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="paid-entry-link"
+            onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
             title={lang === 'en' ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
             className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-amber-900 bg-amber-500/20 hover:bg-amber-500/30 dark:text-amber-200 border-amber-500/40 underline underline-offset-2 transition cursor-pointer"
           >
