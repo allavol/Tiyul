@@ -52,4 +52,18 @@ describe('Option 2 (אבן וברוש): Limestone & Single Deep Cypress Palette 
     expect(appSrc).not.toContain('<span>מוח</span>');
     expect(appSrc).not.toContain('animate-ping');
   });
+
+  it('BUG-10 (#29) & BUG-11 (#30): auto-closes old map cards on new search, renders labeled recommended pins, and marks paid sites with bookmark badge', () => {
+    expect(appSrc).toContain('nextIds.includes(prevId) ? prevId : null');
+    expect(mapSrc).toContain('data-recommended-pin="true"');
+    expect(chatSrc).toContain('data-testid="proposal-paid-badge"');
+    expect(chatSrc).toContain('data-testid="proposal-paid-link"');
+
+    const assetsDb = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'assets_db.json'), 'utf8'));
+    for (const paidId of [101, 102, 103, 105, 858]) {
+      const site = assetsDb.find((a) => a.id === paidId);
+      expect(site).toBeDefined();
+      expect(site.entry_fee).toContain('בתשלום');
+    }
+  });
 });

@@ -683,6 +683,15 @@ export default function AgentChatBot({
                         : reasonChips.map((c) => c.label);
 
                       const photoUrl = fullAsset?.photo_url || prop.photo_url;
+                      const rawEntryFee = prop.entry_fee || fullAsset?.entry_fee || '';
+                      const isPaidEntry = Boolean(
+                        rawEntryFee &&
+                        !rawEntryFee.includes('חינם') &&
+                        !rawEntryFee.toLowerCase().includes('free')
+                      );
+                      const paymentUrl = isPaidEntry
+                        ? (prop.payment_url || fullAsset?.payment_url || fullAsset?.booking_url || fullAsset?.website || `https://www.parks.org.il/?s=${encodeURIComponent(prop.name || fullAsset?.name || '')}`)
+                        : null;
 
                       return (
                         <div
@@ -737,13 +746,27 @@ export default function AgentChatBot({
                                 )}
                               </div>
 
-                              <div className={`flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[11px] mt-0.5 tabular-nums ${
+                              <div className={`flex items-center flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] mt-0.5 tabular-nums ${
                                 isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'
                               }`}>
                                 <span className={`font-semibold truncate ${isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'}`}>
                                   {prop._distKm ? `${Math.round(prop._distKm)} ${isEn ? 'km' : 'ק"מ'}` : translateRegionGroup(prop.region_group, lang, prop.region)}
                                 </span>
                                 <span className="whitespace-nowrap">{translateAgeLabel(prop.min_age, lang, ageBadge.label)}</span>
+                                {isPaidEntry && (
+                                  <span
+                                    data-testid="proposal-paid-badge"
+                                    title={rawEntryFee}
+                                    className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap ${
+                                      isLightMode
+                                        ? 'bg-[#FEF4E6] text-[#9A550B] border-[#ECCB9E]'
+                                        : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                                    }`}
+                                  >
+                                    <span>🔖</span>
+                                    <span>{isEn ? 'Paid' : 'בתשלום'}</span>
+                                  </span>
+                                )}
                               </div>
 
                               {/* Compact Single-Row Actions */}
@@ -801,8 +824,25 @@ export default function AgentChatBot({
                             <div className={`pt-2.5 mt-2.5 space-y-2 border-t animate-in fade-in duration-200 ${
                               isLightMode ? 'border-slate-200' : 'border-white/[0.06]'
                             }`}>
-                              {displayChips.length > 0 && (
+                              {(displayChips.length > 0 || isPaidEntry) && (
                                 <div className="flex flex-wrap gap-1.5">
+                                  {isPaidEntry && (
+                                    <a
+                                      href={paymentUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-testid="proposal-paid-link"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border underline underline-offset-2 transition ${
+                                        isLightMode
+                                          ? 'bg-[#FEF4E6] hover:bg-[#FDE7C8] text-[#9A550B] border-[#ECCB9E]'
+                                          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35'
+                                      }`}
+                                    >
+                                      <span>🔖</span>
+                                      <span>{isEn ? 'Paid Entry · Tickets ↗' : 'כניסה בתשלום · פרטי תשלום ↗'}</span>
+                                    </a>
+                                  )}
                                   {displayChips.slice(0, 4).map((chipText, ci) => (
                                     <span
                                       key={ci}

@@ -244,8 +244,30 @@ export default function TacticalMap({
         `;
         iconSize = [14, 14];
         iconAnchor = [7, 7];
+      } else if (isRecommended) {
+        // BUG-10 (#29): High-visibility recommended proposal pin with clean site name pill so results stand out sharply
+        const isPaidSite = Boolean(asset.entry_fee && !asset.entry_fee.includes('חינם') && !asset.entry_fee.toLowerCase().includes('free'));
+        const paidTag = isPaidSite ? ' <span style="color:#9A550B;font-size:10px;">💳</span>' : '';
+        iconHtml = `
+          <div data-recommended-pin="true" title="${displayName}" style="display:flex;align-items:center;gap:5px;cursor:pointer;pointer-events:auto;white-space:nowrap;">
+            <div style="
+              width:30px;height:30px;border-radius:50%;
+              background:${cypress};border:2.5px solid #FFFFFF;
+              box-shadow:0 0 0 4px ${isLightMode ? 'rgba(31,94,75,0.20)' : 'rgba(63,181,142,0.25)'}, 0 4px 12px rgba(24,29,26,0.24);
+              display:flex;align-items:center;justify-content:center;font-size:13px;color:#FFFFFF;flex-shrink:0;
+            ">${iconChar}</div>
+            <span style="
+              background:${pinBg};color:${pinText};border:1.5px solid ${cypress};
+              padding:3px 9px;border-radius:9999px;font-size:11.5px;font-weight:800;
+              font-family:'Heebo',sans-serif;box-shadow:0 4px 12px rgba(24,29,26,0.18);
+              max-width:165px;overflow:hidden;text-overflow:ellipsis;
+            ">${displayName}${paidTag}</span>
+          </div>
+        `;
+        iconSize = [195, 32];
+        iconAnchor = [15, 16];
       } else {
-        // Zoomed-in or curated proposal: airy white circular pin with subtle Deep Cypress ring
+        // Zoomed-in: airy white circular pin with subtle Deep Cypress ring
         iconHtml = `
           <div title="${displayName}" style="
             width:28px;height:28px;border-radius:50%;
@@ -293,7 +315,12 @@ export default function TacticalMap({
       map.flyTo([sites[0].lat, sites[0].lng], 12, { duration: 1.0 });
     } else if (sites.length > 1) {
       const bounds = L.latLngBounds(sites.map((a) => [a.lat, a.lng]));
-      map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 11, duration: 1.0 });
+      map.flyToBounds(bounds, {
+        paddingTopLeft: [65, 80],
+        paddingBottomRight: [65, 55],
+        maxZoom: 11,
+        duration: 0.9,
+      });
     }
   }, [recommendedAssetIds, assets, mapReady]);
 

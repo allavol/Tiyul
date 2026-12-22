@@ -201,4 +201,35 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     const asideText = await page.locator('aside').first().innerText();
     expect(asideText).not.toContain('מה גיל המטייל הצעיר ביותר');
   });
+
+  test('BUG-10 (#29) & BUG-11 (#30): new search auto-closes previous site card, renders labeled recommended pins, and shows paid bookmark badge', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Start clean
+    await page.locator('button[title*="איפוס"], button[aria-label*="איפוס"], button:has(svg.lucide-rotate-ccw)').nth(1).click();
+
+    const input = page.locator('input[type="text"]').first();
+    const sendBtn = page.locator('button:has(svg.lucide-send)').first();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+
+    // 1. Direct paid site query opens FloatingMapCard for Masada AND displays paid bookmark badge on proposal card
+    await input.fill('ספר לי על גן לאומי מצדה');
+    await sendBtn.click();
+
+    await expect(page.locator('[data-testid="paid-entry-link"]').first()).toBeVisible({ timeout: 12000 });
+    await expect(page.locator('[data-testid="proposal-paid-badge"]').first()).toBeVisible({ timeout: 8000 });
+
+    // Expand proposal details and verify clickable paid link chip inside chat card
+    await page.locator('button:has-text("פרטים נוספים")').first().click();
+    await expect(page.locator('[data-testid="proposal-paid-link"]').first()).toBeVisible({ timeout: 5000 });
+
+    // 2. Run a brand-new multi-site search in the Golan — old Masada FloatingMapCard MUST auto-close!
+    await input.fill('טיול מים בצפון למחר עם ילד בן 6');
+    await sendBtn.click();
+
+    // Wait for new proposals and verify Masada card is gone + labeled recommended pins appear on map
+    await expect(page.locator('[data-recommended-pin="true"]').first()).toBeVisible({ timeout: 12000 });
+    await expect(page.locator('button[aria-label="סגור חלון"]')).toHaveCount(0);
+  });
 });

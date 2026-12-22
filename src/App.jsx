@@ -395,9 +395,13 @@ export default function App() {
             lang={lang}
             onProposalsUpdate={(proposals) => {
               if (proposals && proposals.length > 0) {
-                setRecommendedAssetIds(proposals.map((p) => p.id));
+                const nextIds = proposals.map((p) => p.id);
+                setRecommendedAssetIds(nextIds);
+                // BUG-10 (#29): Close any previously opened site card not in the new search results
+                setSelectedAssetId((prevId) => (prevId && nextIds.includes(prevId) ? prevId : null));
               } else {
                 setRecommendedAssetIds(null);
+                setSelectedAssetId(null);
               }
             }}
             onSelectSite={(site) => {
@@ -562,9 +566,12 @@ export default function App() {
           lang={lang}
           onProposalsUpdate={(proposals) => {
             if (proposals && proposals.length > 0) {
-              setRecommendedAssetIds(proposals.map((p) => p.id));
+              const nextIds = proposals.map((p) => p.id);
+              setRecommendedAssetIds(nextIds);
+              setSelectedAssetId((prevId) => (prevId && nextIds.includes(prevId) ? prevId : null));
             } else {
               setRecommendedAssetIds(null);
+              setSelectedAssetId(null);
             }
           }}
           onSelectSite={(site) => {
