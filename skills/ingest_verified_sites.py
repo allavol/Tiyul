@@ -31,6 +31,166 @@ VALID_AUTHORITY_PREFIXES = (
     "AGRI-TRAIL-", "ITC-TRAIL-", "IAA-SITE-", "MUNI-PARK-"
 )
 
+CANONICAL_REGION_GROUPS = ("north", "haifa_carmel", "center", "jerusalem", "shephelah", "south")
+VALID_DIFFICULTIES = ("קל", "קל עד בינוני", "בינוני", "מאתגר")
+
+# Strict Exclusion Polygons (lat, lng) — rejects Gaza Strip and ALL of the West Bank (Areas A, B, and C)
+WEST_BANK_ALL_AREAS_POLYGON = [
+    (32.49, 35.15),
+    (32.51, 35.33),
+    (32.40, 35.56),
+    (31.78, 35.56),
+    (31.495, 35.48),
+    (31.49, 35.28),
+    (31.36, 35.16),
+    (31.38, 34.89),
+    (31.61, 34.96),
+    (31.70, 35.07),
+    (31.73, 35.23),
+    (31.82, 35.23),
+    (31.83, 35.03),
+    (31.93, 35.03),
+    (32.08, 34.99),
+    (32.26, 35.01),
+]
+
+GAZA_STRIP_POLYGON = [
+    (31.22, 34.20),
+    (31.22, 34.48),
+    (31.59, 34.57),
+    (31.59, 34.20),
+]
+
+EXCLUDED_TERRITORY_KEYWORDS = (
+    "שטח אש", "מוצב", "מעבר גבול", "בסיס צבאי",
+    "שטח a", "שטח b", "שטח c", "אזור a", "אזור b", "אזור c",
+    "יהודה ושומרון", "יו\"ש", "יו״ש", "הגדה המערבית",
+    "גוש עציון", "שומרון", "בנימין", "בקעת הירדן",
+    "אריאל", "מעלה אדומים", "ואדי קלט", "נחל פרת", "עין פרת",
+    "קומראן", "הרודיון", "הר גריזים", "שילה",
+    "רמאללה", "שכם", "ג'נין", "טול כרם", "קלקיליה", "חברון", "בית לחם", "יריחו",
+    "עזה", "חאן יונס", "רפיח", "פטרה", "סיני", "עקבה", "לבנון", "סוריה",
+    "west bank", "area a", "area b", "area c", "judea and samaria",
+    "gaza", "ramallah", "nablus", "hebron", "bethlehem", "jericho",
+    "jenin", "tulkarm", "qalqilya", "gush etzion", "ariel", "ma'ale adumim",
+    "wadi qelt", "qumran", "herodium", "firing zone", "military zone",
+    "petra", "sinai", "jordan", "lebanon", "syria", "egypt"
+)
+
+
+def point_in_polygon(lat: float, lng: float, polygon: List[Tuple[float, float]]) -> bool:
+    """Standard ray-casting point-in-polygon check."""
+    inside = False
+    n = len(polygon)
+    j = n - 1
+    for i in range(n):
+        yi, xi = polygon[i]
+        yj, xj = polygon[j]
+        intersects = ((yi > lat) != (yj > lat)) and (
+            lng < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi
+        )
+        if intersects:
+            inside = not inside
+        j = i
+    return inside
+
+
+def check_safe_israel_geofence(
+    lat: float,
+    lng: float,
+    candidate: Dict[str, Any],
+    blocklist: Dict[str, Any] = None,
+) -> Tuple[bool, List[str]]:
+    """
+    Strict Sovereign-Israel Safe-Hiking Geo-Fence (Agent Sayari):
+    Rejects Gaza, ALL West Bank territories (Areas A, B, and C), Jordan, Sinai/Egypt,
+    Lebanon, Syria, military firing zones, foreign OSM tags, and blocklisted entries.
+    """
+    reasons: List[str] = []
+
+    # 1. Gaza Strip exclusion
+    if point_in_polygon(lat, lng, GAZA_STRIP_POLYGON):
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) inside Gaza Strip exclusion zone")
+
+    # 2. West Bank (Areas A, B, AND C) complete exclusion
+    if point_in_polygon(lat, lng, WEST_BANK_ALL_AREAS_POLYGON):
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) inside West Bank (Areas A/B/C) exclusion zone")
+
+    # 3. Cross-border eastern/southern/northern checks (Jordan, Sinai, Lebanon, Syria)
+    if lat < 32.72 and lng > 35.57:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) east of Jordan River border")
+    if lat < 31.10 and lng > 35.42:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) inside Jordan (southern Dead Sea / Arava)")
+    if lat < 30.20 and lng > 35.22:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) inside Jordan (Arava / Petra corridor)")
+    if lat < 29.65 and lng > 35.02:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) inside Jordan (Aqaba)")
+    if lat > 33.09 and lng < 35.50:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) north of Lebanon border")
+    if lat > 33.33 or lng > 35.88:
+        reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) outside northern/Golan border")
+
+    # Sinai / Egypt diagonal border line from Rafah (31.22, 34.26) to Taba (29.49, 34.90)
+    if lat < 31.22:
+        border_lng = 34.90 - ((lat - 29.49) / (31.22 - 29.49)) * (34.90 - 34.26)
+        if lng < border_lng - 0.02:
+            reasons.append(f"Geo-fence violation: coordinates ({lat}, {lng}) west of Israel-Egypt Sinai border")
+
+    # 4. OSM country / military tag exclusion
+    osm_tags = candidate.get("osm_tags") or {}
+    country_code = str(osm_tags.get("addr:country") or osm_tags.get("country_code") or "").strip().upper()
+    if country_code and country_code != "IL":
+        reasons.append(f"OSM country tag '{country_code}' is not IL")
+    if osm_tags.get("military") or osm_tags.get("landuse") == "military":
+        reasons.append("OSM military / firing-zone tag detected")
+
+    # 5. Text & keyword exclusion (Areas A/B/C, West Bank, Gaza, firing zones, foreign countries)
+    text_blob = " ".join([
+        str(candidate.get("name", "")),
+        str(candidate.get("name_en", "")),
+        str(candidate.get("region", "")),
+        str(candidate.get("description", "")),
+        " ".join(candidate.get("type", []) or []),
+    ]).lower()
+
+    extra_keywords = (blocklist or {}).get("blocked_keywords", [])
+    all_keywords = list(EXCLUDED_TERRITORY_KEYWORDS) + [str(k).lower() for k in extra_keywords]
+    for kw in all_keywords:
+        if kw and kw in text_blob:
+            reasons.append(f"Excluded territory / restricted keyword detected: '{kw}'")
+            break
+
+    # 6. Persistent PR rejection blocklist check
+    if blocklist:
+        auth_id = str(candidate.get("authority_id") or "")
+        if auth_id and auth_id in (blocklist.get("blocked_authority_ids") or []):
+            reasons.append(f"BLOCKLISTED authority_id: {auth_id}")
+        cand_name = str(candidate.get("name") or "").strip()
+        if cand_name and cand_name in (blocklist.get("blocked_names") or []):
+            reasons.append(f"BLOCKLISTED site name: {cand_name}")
+
+    return len(reasons) == 0, reasons
+
+
+def validate_enriched_schema(candidate: Dict[str, Any]) -> Tuple[bool, List[str]]:
+    """Validates mandatory Sayari discovery schema fields before staging."""
+    errors: List[str] = []
+    if not str(candidate.get("name") or "").strip():
+        errors.append("Missing Hebrew name")
+    if not str(candidate.get("name_en") or "").strip():
+        errors.append("Missing English name_en")
+    if candidate.get("region_group") not in CANONICAL_REGION_GROUPS:
+        errors.append(f"Invalid region_group '{candidate.get('region_group')}'; must be in {CANONICAL_REGION_GROUPS}")
+    if candidate.get("min_age") not in (0, 4, 7, 10):
+        errors.append(f"Invalid min_age '{candidate.get('min_age')}'; must be one of (0, 4, 7, 10)")
+    if candidate.get("difficulty") not in VALID_DIFFICULTIES:
+        errors.append(f"Invalid difficulty '{candidate.get('difficulty')}'; must be in {VALID_DIFFICULTIES}")
+    if not isinstance(candidate.get("vulnerabilities"), list) or len(candidate.get("vulnerabilities")) == 0:
+        errors.append("Missing non-empty vulnerabilities list")
+    if not str(candidate.get("source_url") or "").startswith("http"):
+        errors.append("Missing valid attribution source_url")
+    return len(errors) == 0, errors
+
 
 def haversine_distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Calculate Haversine distance in meters between two coordinates."""
@@ -67,9 +227,15 @@ def name_similarity(name1: str, name2: str) -> float:
     return intersection / union
 
 
-def verify_site_guardrails(candidate: Dict[str, Any], existing_assets: List[Dict[str, Any]]) -> Tuple[bool, List[str], Dict[str, Any]]:
+def verify_site_guardrails(
+    candidate: Dict[str, Any],
+    existing_assets: List[Dict[str, Any]],
+    blocklist: Dict[str, Any] = None,
+    require_enriched_schema: bool = False,
+) -> Tuple[bool, List[str], Dict[str, Any]]:
     """
-    Validates a candidate site against all 5 Zero-Hallucination & Deduplication gates.
+    Validates a candidate site against all Zero-Hallucination, Safe-Israel Geo-Fence
+    (rejecting Gaza, Areas A/B/C West Bank, firing zones & cross-border), and Deduplication gates.
     Returns: (is_valid, rejection_reasons, duplicate_match_info)
     """
     reasons = []
@@ -79,21 +245,32 @@ def verify_site_guardrails(candidate: Dict[str, Any], existing_assets: List[Dict
     if not auth_id or not any(str(auth_id).startswith(prefix) for prefix in VALID_AUTHORITY_PREFIXES):
         reasons.append(f"Authority ID missing or invalid prefix. Must start with {VALID_AUTHORITY_PREFIXES}")
 
-    # 2. Bounding Box Gate
+    # 2. Bounding Box & Strict Sovereign-Israel Safe Geo-Fence Gate (Areas A/B/C, Gaza, Cross-Border)
     lat = candidate.get("lat")
     lng = candidate.get("lng")
+    parsed_lat = None
+    parsed_lng = None
     if lat is None or lng is None:
         reasons.append("Missing geospatial latitude/longitude coordinates")
     else:
         try:
-            lat = float(lat)
-            lng = float(lng)
-            if not (ISRAEL_BBOX["min_lat"] <= lat <= ISRAEL_BBOX["max_lat"]):
-                reasons.append(f"Latitude {lat} outside Israeli boundaries [{ISRAEL_BBOX['min_lat']}, {ISRAEL_BBOX['max_lat']}]")
-            if not (ISRAEL_BBOX["min_lng"] <= lng <= ISRAEL_BBOX["max_lng"]):
-                reasons.append(f"Longitude {lng} outside Israeli boundaries [{ISRAEL_BBOX['min_lng']}, {ISRAEL_BBOX['max_lng']}]")
+            parsed_lat = float(lat)
+            parsed_lng = float(lng)
+            if not (ISRAEL_BBOX["min_lat"] <= parsed_lat <= ISRAEL_BBOX["max_lat"]):
+                reasons.append(f"Latitude {parsed_lat} outside Israeli boundaries [{ISRAEL_BBOX['min_lat']}, {ISRAEL_BBOX['max_lat']}]")
+            if not (ISRAEL_BBOX["min_lng"] <= parsed_lng <= ISRAEL_BBOX["max_lng"]):
+                reasons.append(f"Longitude {parsed_lng} outside Israeli boundaries [{ISRAEL_BBOX['min_lng']}, {ISRAEL_BBOX['max_lng']}]")
+            geo_ok, geo_reasons = check_safe_israel_geofence(parsed_lat, parsed_lng, candidate, blocklist=blocklist)
+            if not geo_ok:
+                reasons.extend(geo_reasons)
         except ValueError:
             reasons.append(f"Coordinates ({lat}, {lng}) cannot be parsed as floats")
+
+    # 2.5 Optional strict enriched schema check (enforced by Agent Sayari)
+    if require_enriched_schema:
+        schema_ok, schema_errors = validate_enriched_schema(candidate)
+        if not schema_ok:
+            reasons.extend(schema_errors)
 
     # 3. Geometry Validation for trails
     site_category = candidate.get("category", "")
@@ -105,12 +282,12 @@ def verify_site_guardrails(candidate: Dict[str, Any], existing_assets: List[Dict
 
     # 4. Spatial & Fuzzy Deduplication Gate
     duplicate_match = None
-    if lat is not None and lng is not None and isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+    if parsed_lat is not None and parsed_lng is not None:
         for existing in existing_assets:
             ex_lat = existing.get("lat")
             ex_lng = existing.get("lng")
             if ex_lat is not None and ex_lng is not None:
-                dist_m = haversine_distance_m(lat, lng, float(ex_lat), float(ex_lng))
+                dist_m = haversine_distance_m(parsed_lat, parsed_lng, float(ex_lat), float(ex_lng))
                 name_sim = name_similarity(candidate.get("name", ""), existing.get("name", ""))
 
                 # Case A: Spatial collision < 150m
