@@ -206,11 +206,11 @@
 }
 
 .tiyuli-zoom-compact .tiyuli-pin-standard .tiyuli-pin-dot {
-  transform: scale(0.62);
+  transform: scale(0.76);
 }
 
 .tiyuli-zoom-compact .tiyuli-pin-standard .tiyuli-pin-icon {
-  opacity: 0;
+  opacity: 1;
 }
 
 .tiyuli-pin-wrap:hover .tiyuli-pin-dot {
@@ -218,11 +218,7 @@
 }
 
 .tiyuli-zoom-compact .tiyuli-pin-standard:hover .tiyuli-pin-dot {
-  transform: scale(0.95);
-}
-
-.tiyuli-zoom-compact .tiyuli-pin-standard:hover .tiyuli-pin-icon {
-  opacity: 1;
+  transform: scale(1.0);
 }
 
 .tiyuli-pin-label {
