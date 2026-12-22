@@ -2,26 +2,26 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-describe('F14 (#26): Trail Blaze & Limestone Palette (Light/Dark) + UX 1 Single-Row Header & Chanel Rule', () => {
+describe('Option 2 (אבן וברוש): Limestone & Single Deep Cypress Palette (Light/Dark) + Breathable Pins & Chanel Rule', () => {
   const indexCss = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
   const tailwindCfg = fs.readFileSync(path.resolve(process.cwd(), 'tailwind.config.js'), 'utf8');
   const topBarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/LuxeTopBar.jsx'), 'utf8');
   const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.jsx'), 'utf8');
   const chatSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/AgentChatBot.jsx'), 'utf8');
+  const mapSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TacticalMap.jsx'), 'utf8');
 
-  it('defines Trail Blaze & Limestone Light and Dark CSS tokens and removes legacy Surfline teal defaults', () => {
-    // Light mode tokens
-    expect(indexCss).toContain('#F7F8F5');
-    expect(indexCss).toContain('#1B4D3E');
-    expect(indexCss).toContain('#1D5B9B');
-    expect(indexCss).toContain('#131A16');
+  it('defines Limestone & Single Deep Cypress Light and Dark CSS tokens and removes legacy Surfline teal defaults', () => {
+    // Light mode tokens (Limestone & Single Deep Cypress)
+    expect(indexCss).toContain('#F6F7F5');
+    expect(indexCss).toContain('#1F5E4B');
+    expect(indexCss).toContain('#181D1A');
+    expect(indexCss).toContain('.light-map-tiles');
     // Dark mode tokens
-    expect(indexCss).toContain('#111715');
-    expect(indexCss).toContain('#18211E');
-    expect(indexCss).toContain('#4CAF82');
-    expect(indexCss).toContain('#5EA3E8');
-    // Authentic Israeli trail-blaze mark + accessibility
+    expect(indexCss).toContain('#111513');
+    expect(indexCss).toContain('#171C19');
+    expect(indexCss).toContain('#3FB58E');
+    // Accessibility & reduced motion
     expect(indexCss).toContain('.trail-blaze-mark');
     expect(indexCss).toContain('prefers-reduced-motion');
     expect(indexCss).toContain(':focus-visible');
@@ -35,17 +35,21 @@ describe('F14 (#26): Trail Blaze & Limestone Palette (Light/Dark) + UX 1 Single-
     expect(tailwindCfg).toContain("'Heebo'");
   });
 
-  it('integrates Safety Center, Theme Toggle, and Language Switcher into UX 1 Single-Row Header', () => {
+  it('integrates Safety Center, Theme Toggle, Language Switcher, and crisp white-on-cypress Today badge in UX 1 Header', () => {
     expect(topBarSrc).toContain('data-testid="ux1-command-header"');
     expect(topBarSrc).toContain('trail-blaze-mark');
     expect(topBarSrc).toContain('data-testid="header-safety-btn"');
     expect(topBarSrc).toContain('data-testid="header-theme-toggle"');
     expect(topBarSrc).toContain('data-testid="lang-toggle-btn"');
+    expect(topBarSrc).toContain('text-pure-white');
   });
 
-  it('enforces Chanel Rule: removes "מוח" jargon, removes idle animate-ping, and removes middot chrome in chat proposals', () => {
+  it('replaces noisy black 100✓ map pins and loud emerald chat pills with breathable Limestone & Cypress styling', () => {
+    expect(mapSrc).not.toContain("<span>${isAlert ? 'ALERT' : '100'}</span>");
+    expect(mapSrc).not.toContain('#222228');
+    expect(chatSrc).not.toContain('bg-emerald-600');
+    expect(chatSrc).not.toContain('<span>·</span>');
     expect(appSrc).not.toContain('<span>מוח</span>');
     expect(appSrc).not.toContain('animate-ping');
-    expect(chatSrc).not.toContain('<span>·</span>');
   });
 });

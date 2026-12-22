@@ -202,23 +202,23 @@ export default function FloatingMapCard({
   // Format hour label
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
 
-  // Dynamic Theme Palette Tokens — F14 Trail Blaze & Limestone
+  // Dynamic Theme Palette Tokens — Option 2: Limestone & Single Deep Cypress (אבן וברוש)
   const theme = {
     cardBg: isLightMode
-      ? 'bg-white/98 text-[#131A16] border-[#DCE2D8] shadow-[0_16px_40px_rgba(19,26,22,0.12)]'
-      : 'bg-[#18211E]/98 text-[#EEF2EF] border-[#2C3B35] shadow-[0_20px_50px_rgba(0,0,0,0.55)]',
+      ? 'bg-white/98 text-[#181D1A] border-[#D8DFD9] shadow-[0_16px_40px_rgba(24,29,26,0.12)]'
+      : 'bg-[#171C19]/98 text-[#ECEFEA] border-[#2B352F] shadow-[0_20px_50px_rgba(0,0,0,0.55)]',
     boxBg: isLightMode
-      ? 'bg-[#F7F8F5] border-[#DCE2D8]'
-      : 'bg-[#111715]/80 border-[#2C3B35]',
-    titleColor: isLightMode ? 'text-[#131A16]' : 'text-[#EEF2EF]',
-    subTextColor: isLightMode ? 'text-[#4A5A51]' : 'text-[#A2B3AA]',
-    accentText: isLightMode ? 'text-[#1B4D3E]' : 'text-[#4CAF82]',
+      ? 'bg-[#F6F7F5] border-[#D8DFD9]'
+      : 'bg-[#111513]/85 border-[#2B352F]',
+    titleColor: isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]',
+    subTextColor: isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]',
+    accentText: isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]',
     activeDayBorder: isLightMode
-      ? 'bg-[#E4F0EB] border-[#1B4D3E] text-[#131A16]'
-      : 'bg-[#4CAF82]/15 border-[#4CAF82] text-[#EEF2EF]',
+      ? 'bg-[#E8F2EE] border-[#1F5E4B] text-[#181D1A]'
+      : 'bg-[#182D26] border-[#3FB58E] text-[#ECEFEA]',
     inactiveDayBg: isLightMode
-      ? 'bg-white hover:bg-[#EFF2EC] text-[#4A5A51] border-[#DCE2D8]'
-      : 'bg-[#202C28]/70 hover:bg-[#202C28] text-[#A2B3AA] border-[#2C3B35]',
+      ? 'bg-white hover:bg-[#F1F3F0] text-[#535E58] border-[#D8DFD9]'
+      : 'bg-[#1E2521]/70 hover:bg-[#1E2521] text-[#95A19A] border-[#2B352F]',
   };
 
   return (

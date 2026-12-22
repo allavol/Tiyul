@@ -146,4 +146,38 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
 
     await expect(page.locator('button:has-text("Show on Map")').first()).toBeVisible({ timeout: 12000 });
   });
+
+  test('BUG-08 (#27): Full 4-turn quick-reply flow in ?lang=en has ZERO Hebrew text anywhere in chat', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/?lang=en', { waitUntil: 'domcontentloaded' });
+
+    // Click reset so we start with the 5 region options
+    await page.locator('button[title*="איפוס"], button[aria-label*="איפוס"], button:has(svg.lucide-rotate-ccw)').nth(1).click();
+
+    // 1. Choose Shephelah (Judean Lowlands)
+    const shephelahBtn = page.locator('button:has-text("Judean Lowlands")').first();
+    await expect(shephelahBtn).toBeVisible({ timeout: 8000 });
+    await shephelahBtn.click();
+
+    // 2. Choose In 2 Days (was Hebrew "מחרתיים")
+    const inTwoDaysBtn = page.locator('button:has-text("In 2 Days")').first();
+    await expect(inTwoDaysBtn).toBeVisible({ timeout: 8000 });
+    await inTwoDaysBtn.click();
+
+    // 3. Choose 4+ (Young Kids)
+    const age4Btn = page.locator('button:has-text("4+ (Young Kids)")').first();
+    await expect(age4Btn).toBeVisible({ timeout: 8000 });
+    await age4Btn.click();
+
+    // 4. Choose Any Trail Style
+    const anyStyleBtn = page.locator('button:has-text("Any Trail Style")').first();
+    await expect(anyStyleBtn).toBeVisible({ timeout: 8000 });
+    await anyStyleBtn.click();
+
+    await expect(page.locator('button:has-text("Show on Map")').first()).toBeVisible({ timeout: 12000 });
+
+    // Verify ZERO Hebrew characters anywhere inside the chat panel!
+    const chatText = await page.locator('aside').first().innerText();
+    expect(chatText).not.toMatch(/[\u0590-\u05FF]/);
+  });
 });

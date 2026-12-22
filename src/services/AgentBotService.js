@@ -761,7 +761,9 @@ export class AgentBotService {
         const proposal = {
           id: matchedSite.id,
           name: matchedSite.name,
+          name_en: matchedSite.name_en || null,
           region: matchedSite.region,
+          region_group: matchedSite.region_group || null,
           authority_id: matchedSite.authority_id,
           lat: matchedSite.lat,
           lng: matchedSite.lng,
@@ -1397,7 +1399,9 @@ export class AgentBotService {
       proposals.push({
         id: site.id,
         name: site.name,
+        name_en: site.name_en || null,
         region: site.region,
+        region_group: site.region_group || null,
         authority_id: site.authority_id,
         lat: site.lat,
         lng: site.lng,
