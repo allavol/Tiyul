@@ -126,11 +126,11 @@ export default function FloatingMapCard({
   const ageBadge = getAgeBadge(asset.min_age, isLightMode);
   const categoryIcon = getCategoryIconChar(asset);
 
-  // Fetch live Tomorrow.io weather when viewing "today"
+  // Fetch live Open-Meteo / Tomorrow.io forecast for ANY selected trip day (0..3)
   useEffect(() => {
     let isMounted = true;
-    if (activeDay === 0 && activeScenario === 'NORMAL') {
-      WeatherService.fetchLiveWeather(asset)
+    if (activeScenario === 'NORMAL') {
+      WeatherService.fetchLiveWeather(asset, activeDay)
         .then((data) => {
           if (isMounted && data) setLiveWeather(data);
         })
@@ -141,11 +141,11 @@ export default function FloatingMapCard({
     return () => { isMounted = false; };
   }, [asset?.id, activeDay, activeScenario]);
 
-  // Base weather calculation
-  const effectiveWeather = (liveWeather && activeDay === 0 && activeScenario === 'NORMAL')
+  // Base weather calculation (uses live forecast on any chosen day when available)
+  const effectiveWeather = (liveWeather && activeScenario === 'NORMAL')
     ? {
         ...fallbackWeather,
-        tempVal: parseInt(liveWeather.temp, 10) || fallbackWeather.tempVal,
+        tempVal: liveWeather.tempMax || parseInt(liveWeather.temp, 10) || fallbackWeather.tempVal,
         isTempSafe: liveWeather.isTempSafe,
         isRainSafe: liveWeather.isRainSafe,
         isLive: liveWeather.isLive ?? true,
@@ -172,19 +172,32 @@ export default function FloatingMapCard({
   const isSafe = isPeriodTempSafe && effectiveWeather.isRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
   const isWarning = waterAdvisory && waterAdvisory.level === 'warning';
 
-  // Compute alternatives if unsafe
+  // Compute nearest weather-safe alternatives automatically whenever extreme weather is forecasted on the trip day
+  const extremeWeatherScenario = !effectiveWeather.isRainSafe
+    ? 'FLOOD'
+    : (!isPeriodTempSafe || !effectiveWeather.isTempSafe)
+      ? 'HEATWAVE'
+      : activeScenario;
+
   useEffect(() => {
     if (!isSafe && asset) {
-      setAlternatives(getSafeAlternatives(asset, assetsData, activeScenario, activeDay, 3));
+      setAlternatives(getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 3));
+      // Automatically surface the nearest weather-safe alternative without requiring a manual click
+      setShowAlternatives(true);
     } else {
       setAlternatives([]);
       setShowAlternatives(false);
     }
-  }, [isSafe, asset, activeScenario, activeDay]);
+  }, [isSafe, asset, extremeWeatherScenario, activeDay]);
 
-  // Entry fee label
+  // Entry fee label + official payment/booking link for paid sites
   const isFree = !asset.entry_fee || asset.entry_fee.includes('חינם') || asset.entry_fee.toLowerCase().includes('free');
-  const entryFeeLabel = isFree ? 'חינם' : 'בתשלום';
+  const entryFeeLabel = isFree
+    ? (lang === 'en' ? 'Free' : 'חינם')
+    : (lang === 'en' ? 'Paid Entry' : 'בתשלום');
+  const paymentUrl = !isFree
+    ? (asset.payment_url || asset.booking_url || asset.website || `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`)
+    : null;
 
   // Format hour label
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
@@ -364,14 +377,24 @@ export default function FloatingMapCard({
           <span>{asset.trail_length_km ? `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})` : asset.difficulty || 'מסלול קל'}</span>
         </span>
 
-        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${
-          isFree 
-            ? 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-300 border-emerald-500/30' 
-            : 'text-amber-800 bg-amber-500/15 dark:text-amber-300 border-amber-500/30'
-        }`}>
-          <span>🎟️</span>
-          <span>{entryFeeLabel}</span>
-        </span>
+        {isFree ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-emerald-700 bg-emerald-500/10 dark:text-emerald-300 border-emerald-500/30">
+            <span>🎟️</span>
+            <span>{entryFeeLabel}</span>
+          </span>
+        ) : (
+          <a
+            href={paymentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="paid-entry-link"
+            title={lang === 'en' ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
+            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-amber-900 bg-amber-500/20 hover:bg-amber-500/30 dark:text-amber-200 border-amber-500/40 underline underline-offset-2 transition cursor-pointer"
+          >
+            <span>💳</span>
+            <span>{lang === 'en' ? 'Paid — Fees & Tickets ↗' : 'בתשלום · פרטי תשלום ↗'}</span>
+          </a>
+        )}
 
         {asset.type?.includes('מים') && (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">
@@ -621,47 +644,58 @@ export default function FloatingMapCard({
         })()}
       </div>
 
-      {/* ── 7. Safe Alternatives Drawer (if conditions are unsafe) ─────────── */}
+      {/* ── 7. Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) ── */}
       {!isSafe && alternatives.length > 0 && (
-        <div className="mb-2">
-          {!showAlternatives ? (
-            <button 
-              onClick={() => setShowAlternatives(true)}
-              className="w-full flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold py-1.5 rounded-xl border border-emerald-500/30 transition text-xs shadow-sm"
-            >
-              <Sparkles size={13} />
-              <span>{t(lang, 'safeAltsPrefix')} {alternatives.length} {t(lang, 'safeAltsSuffix')}</span>
-            </button>
-          ) : (
-            <div className={`p-2 rounded-2xl border space-y-1.5 ${theme.boxBg}`}>
-              <h5 className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                {t(lang, 'safeAltsHeader')}
+        <div className="mb-2" data-testid="auto-safe-alternatives">
+          <div className={`p-2.5 rounded-2xl border space-y-1.5 ${
+            isLightMode
+              ? 'bg-emerald-50/80 border-emerald-300'
+              : 'bg-emerald-950/30 border-emerald-500/30'
+          }`}>
+            <div className="flex items-center justify-between gap-2">
+              <h5 className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                <Sparkles size={13} />
+                <span>
+                  {lang === 'en'
+                    ? 'Extreme weather forecast — Nearest safe alternative:'
+                    : 'זוהה מזג אוויר קיצוני ביום הטיול — החלופה הבטוחה הקרובה ביותר:'}
+                </span>
               </h5>
-              {alternatives.map((alt) => (
-                <div 
-                  key={alt.id}
-                  onClick={() => onSelectAlternative && onSelectAlternative(alt)}
-                  className={`flex items-center justify-between p-1.5 rounded-lg border cursor-pointer transition ${
-                    isLightMode 
-                      ? 'bg-white hover:bg-emerald-50 border-slate-200' 
+            </div>
+            {alternatives.map((alt, idx) => (
+              <div
+                key={alt.id}
+                onClick={() => onSelectAlternative && onSelectAlternative(alt)}
+                className={`flex items-center justify-between p-2 rounded-xl border cursor-pointer transition ${
+                  idx === 0
+                    ? isLightMode
+                      ? 'bg-white hover:bg-emerald-100/70 border-emerald-400 shadow-xs'
+                      : 'bg-slate-900/90 hover:bg-emerald-900/40 border-emerald-400/50'
+                    : isLightMode
+                      ? 'bg-white/80 hover:bg-emerald-50 border-slate-200'
                       : 'bg-slate-950/60 hover:bg-slate-900 border-white/[0.04]'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm shrink-0">{getCategoryIconChar(alt)}</span>
-                    <div className="flex flex-col min-w-0">
-                      <span className={`text-[10.5px] font-bold truncate ${theme.titleColor}`}>{alt.name}</span>
-                      <span className={`text-[8.5px] truncate ${theme.subTextColor}`}>{alt.region}</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end shrink-0">
-                    <span className={`text-[9.5px] font-mono ${theme.subTextColor}`}>{alt.distanceKm.toFixed(1)} ק"מ</span>
-                    <span className="text-[7.5px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1 py-0.2 rounded font-bold">בטוח ✓</span>
+                }`}
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm shrink-0">{getCategoryIconChar(alt)}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className={`text-[11px] font-bold truncate ${theme.titleColor}`}>
+                      {getAssetDisplayName(alt, lang)}
+                    </span>
+                    <span className={`text-[9px] truncate ${theme.subTextColor}`}>{alt.region}</span>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+                <div className="flex flex-col items-end shrink-0">
+                  <span className={`text-[9.5px] font-mono ${theme.subTextColor}`}>
+                    {alt.distanceKm.toFixed(1)} {lang === 'en' ? 'km' : 'ק"מ'}
+                  </span>
+                  <span className="text-[8px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded font-bold">
+                    {idx === 0 ? (lang === 'en' ? 'Closest Safe ✓' : 'הכי קרוב ובטוח ✓') : (lang === 'en' ? 'Safe ✓' : 'בטוח ✓')}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

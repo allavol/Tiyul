@@ -79,9 +79,11 @@ export class WeatherService {
    * @returns {Promise<Array|null>} daily array of forecast items
    */
   static async fetchOpenMeteoForecast(lat, lng) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto`;
-      const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
       if (!response.ok) return null;
       const data = await response.json();
       const daily = data?.daily;
@@ -104,6 +106,8 @@ export class WeatherService {
     } catch (err) {
       console.warn('Open-Meteo live fetch failed, using fallback:', err.message);
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -111,9 +115,11 @@ export class WeatherService {
    * Fetch from Tomorrow.io if custom key is present
    */
   static async fetchTomorrowForecast(lat, lng, apiKey) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
     try {
       const url = `https://api.tomorrow.io/v4/weather/forecast?location=${lat},${lng}&timesteps=1d&apikey=${apiKey}&units=metric`;
-      const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
       if (!response.ok) return null;
       const json = await response.json();
       const dailyList = json?.timelines?.daily || [];
@@ -135,6 +141,8 @@ export class WeatherService {
     } catch (err) {
       console.warn('Tomorrow.io fetch failed:', err.message);
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 

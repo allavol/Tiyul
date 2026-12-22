@@ -34,7 +34,16 @@ import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
-import { t, DEMO_QUICK_OPTIONS, getAssetDisplayName } from '../i18n/translations';
+import {
+  t,
+  DEMO_QUICK_OPTIONS,
+  getAssetDisplayName,
+  translateAgeLabel,
+  translateRegionGroup,
+  translateOptionLabel,
+  translateContextPill,
+  formatBotTextForLang,
+} from '../i18n/translations';
 
 const ThinkingIndicator = () => {
   const [phaseIndex, setPhaseIndex] = useState(0);
@@ -211,31 +220,17 @@ export default function AgentChatBot({
   const [semanticStatus, setSemanticStatus] = useState('idle');
   const semanticInitTriggeredRef = useRef(false);
 
-  // Subscribe to semantic worker status without eagerly downloading model on cold boot (F08 / D-019)
+  // Subscribe to semantic worker status without eagerly downloading 27MB model on cold boot (F08 / D-019)
   useEffect(() => {
     return AgentSemanticService.subscribe(setSemanticStatus);
   }, []);
 
-  // Lazy-load semantic Web Worker only when chat is opened (or after idle on desktop panel)
-  useEffect(() => {
+  // Lazy-init semantic Web Worker ONLY on first actual user message (zero cold-load overhead)
+  const ensureSemanticWorkerStarted = () => {
     if (semanticInitTriggeredRef.current) return;
-    if (!isOpen && !isPanelMode) return;
-
-    const startLazy = () => {
-      if (semanticInitTriggeredRef.current) return;
-      semanticInitTriggeredRef.current = true;
-      AgentSemanticService.init();
-    };
-
-    if (isOpen && !isPanelMode) {
-      startLazy();
-      return;
-    }
-
-    // Desktop side panel: defer slightly so initial map paint stays instantaneous
-    const timer = setTimeout(startLazy, 2500);
-    return () => clearTimeout(timer);
-  }, [isOpen, isPanelMode]);
+    semanticInitTriggeredRef.current = true;
+    AgentSemanticService.init();
+  };
 
   // Sync welcome bubble language & quick demo prompts whenever UI language toggles (F04)
   useEffect(() => {
@@ -281,10 +276,9 @@ export default function AgentChatBot({
     }
   }, [messages, isOpen, isProcessing]);
 
-  // Handle external query trigger (e.g. from FloatingMapCard "שאל את הסוכן")
+  // Handle external query trigger (e.g. from FloatingMapCard "שאל את הסוכן" / "What-If")
   useEffect(() => {
     if (queryTrigger && isOpen) {
-      setIsMinimized(false);
       handleSendMessage(queryTrigger);
       onClearQueryTrigger?.();
     }
@@ -307,6 +301,9 @@ export default function AgentChatBot({
   const handleSendMessage = async (textToSend) => {
     const text = (textToSend || inputVal).trim();
     if (!text || isProcessing) return;
+
+    // Warm semantic worker lazily in background on first user interaction (never blocks cold boot)
+    ensureSemanticWorkerStarted();
 
     // 1. Append User Message
     const userMsg = {
@@ -585,10 +582,10 @@ export default function AgentChatBot({
             }`}
           >
             {[
-              sessionState.regionLabel ? { key: 'region', icon: '📍', label: sessionState.regionLabel } : null,
-              sessionState.timingLabel ? { key: 'timing', icon: '📅', label: sessionState.timingLabel } : null,
-              sessionState.minAgeLabel ? { key: 'minAge', icon: '👶', label: sessionState.minAgeLabel } : null,
-              sessionState.featureLabel ? { key: 'feature', icon: '✨', label: sessionState.featureLabel } : null,
+              sessionState.regionLabel ? { key: 'region', icon: '📍', label: translateContextPill('region', sessionState, lang) } : null,
+              sessionState.timingLabel ? { key: 'timing', icon: '📅', label: translateContextPill('timing', sessionState, lang) } : null,
+              sessionState.minAgeLabel ? { key: 'minAge', icon: '👶', label: translateContextPill('minAge', sessionState, lang) } : null,
+              sessionState.featureLabel ? { key: 'feature', icon: '✨', label: translateContextPill('feature', sessionState, lang) } : null,
             ]
               .filter(Boolean)
               .map((pill) => (
@@ -633,7 +630,7 @@ export default function AgentChatBot({
                   }`}
                 >
                   <div className="whitespace-pre-line text-sm">
-                    {renderFormattedText(msg.text)}
+                    {renderFormattedText(isBot ? formatBotTextForLang(msg, lang) : msg.text)}
                   </div>
 
                   {/* Tool Execution Subtle Metadata (Shazam Zero-Noise) */}
@@ -695,7 +692,10 @@ export default function AgentChatBot({
                           <div className="flex items-center gap-2.5">
                             {photoUrl && (
                               <div
-                                onClick={() => toggleCardExpansion(cardKey)}
+                                onClick={() => {
+                                  if (onSelectSite) onSelectSite(fullAsset);
+                                  toggleCardExpansion(cardKey);
+                                }}
                                 className={`w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 cursor-pointer ${
                                   isLightMode ? 'bg-slate-100' : 'bg-zinc-800'
                                 }`}
@@ -711,7 +711,10 @@ export default function AgentChatBot({
                             )}
 
                             <div
-                              onClick={() => toggleCardExpansion(cardKey)}
+                              onClick={() => {
+                                if (onSelectSite) onSelectSite(fullAsset);
+                                toggleCardExpansion(cardKey);
+                              }}
                               className="min-w-0 flex-1 cursor-pointer"
                             >
                               <div className="flex items-center gap-1.5">
@@ -719,7 +722,7 @@ export default function AgentChatBot({
                                 <h4 className={`text-sm font-bold transition-colors font-display truncate ${
                                   isLightMode ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-accent'
                                 }`}>
-                                  {prop.name}
+                                  {getAssetDisplayName(prop, lang)}
                                 </h4>
                               </div>
 
@@ -727,10 +730,10 @@ export default function AgentChatBot({
                                 isLightMode ? 'text-slate-500' : 'text-zinc-400'
                               }`}>
                                 <span className={`font-medium truncate ${isLightMode ? 'text-teal-700' : 'text-accent/90'}`}>
-                                  📍 {prop._distKm ? `${Math.round(prop._distKm)} ק"מ` : prop.region}
+                                  📍 {prop._distKm ? `${Math.round(prop._distKm)} ${isEn ? 'km' : 'ק"מ'}` : translateRegionGroup(prop.region_group, lang, prop.region)}
                                 </span>
                                 <span>·</span>
-                                <span className="whitespace-nowrap">{ageBadge.icon} {ageBadge.label}</span>
+                                <span className="whitespace-nowrap">{ageBadge.icon} {translateAgeLabel(prop.min_age, lang, ageBadge.label)}</span>
                                 {prop.weather?.temp && (
                                   <>
                                     <span>·</span>
@@ -747,8 +750,8 @@ export default function AgentChatBot({
                                     if (onSelectSite) {
                                       onSelectSite(fullAsset);
                                     }
-                                    if (window.innerWidth < 640) {
-                                      setIsMinimized(true);
+                                    if (window.innerWidth < 640 && onClose) {
+                                      onClose();
                                     }
                                   }}
                                   className={`py-1 px-2.5 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg inline-flex items-center gap-1 shadow-xs transition ${
@@ -758,7 +761,7 @@ export default function AgentChatBot({
                                   }`}
                                 >
                                   <MapPin className="w-3 h-3 flex-shrink-0" />
-                                  <span>הצג במפה</span>
+                                  <span>{isEn ? 'Show on Map' : 'הצג במפה'}</span>
                                 </button>
 
                                 <button
@@ -775,12 +778,12 @@ export default function AgentChatBot({
                                   {isExpanded ? (
                                     <>
                                       <ChevronUp className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                      <span>סגור פרטים</span>
+                                      <span>{isEn ? 'Hide' : 'סגור פרטים'}</span>
                                     </>
                                   ) : (
                                     <>
                                       <ChevronDown className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                      <span>פרטים נוספים</span>
+                                      <span>{isEn ? 'Details' : 'פרטים נוספים'}</span>
                                     </>
                                   )}
                                 </button>
@@ -825,12 +828,12 @@ export default function AgentChatBot({
                               >
                                 <span className="flex items-center gap-1.5 text-[11px]">
                                   <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
-                                  <span>בדיקת בטיחות ומזג אוויר (What-If)</span>
+                                  <span>{isEn ? 'Safety & Weather Check (What-If)' : 'בדיקת בטיחות ומזג אוויר (What-If)'}</span>
                                 </span>
                                 <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
                                   isLightMode ? 'bg-amber-200/80 text-amber-950' : 'bg-amber-500/20 text-amber-200'
                                 }`}>
-                                  בדוק
+                                  {isEn ? 'Run' : 'בדוק'}
                                 </span>
                               </button>
                               {/* Weather & Climate Pill */}
@@ -860,7 +863,9 @@ export default function AgentChatBot({
                                   ? 'text-slate-700 bg-teal-50/70 border-teal-200/80'
                                   : 'text-zinc-300 bg-accent/[0.05] border-accent/10'
                               }`}>
-                                💡 {prop.matchRationale}
+                                💡 {isEn
+                                  ? `Verified safe for age ${prop.min_age ?? 0}+ · ${prop.stroller_accessible ? 'Stroller accessible' : 'Nature trail'} · Weather: ${prop.weather?.temp || 'Mild'}`
+                                  : prop.matchRationale}
                               </p>
 
                               {/* Water Advisory if any */}
@@ -888,7 +893,7 @@ export default function AgentChatBot({
                                   }`}
                                 >
                                   <Navigation className={`w-3 h-3 flex-shrink-0 ${isLightMode ? 'text-blue-600' : 'text-blue-400'}`} />
-                                  <span className="truncate">נווט ב-Waze</span>
+                                  <span className="truncate">{isEn ? 'Navigate (Waze)' : 'נווט ב-Waze'}</span>
                                 </a>
 
                                 <button
@@ -902,12 +907,12 @@ export default function AgentChatBot({
                                   {copiedId === prop.id ? (
                                     <>
                                       <Check className="w-3 h-3 text-emerald-600" />
-                                      <span className="text-emerald-600 truncate">הועתק ללוח!</span>
+                                      <span className="text-emerald-600 truncate">{isEn ? 'Copied!' : 'הועתק ללוח!'}</span>
                                     </>
                                   ) : (
                                     <>
                                       <Copy className={`w-3 h-3 ${isLightMode ? 'text-teal-600' : 'text-accent'}`} />
-                                      <span className="truncate">העתק פרטים</span>
+                                      <span className="truncate">{isEn ? 'Copy Details' : 'העתק פרטים'}</span>
                                     </>
                                   )}
                                 </button>
@@ -941,14 +946,15 @@ export default function AgentChatBot({
                       })
                       .map((opt, idx) => {
                         const cleanLabel = (opt.label || '').replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E0}-\u{1F1FF}\u{FE00}-\u{FE0F}]/gu, '').trim();
+                        const displayLabel = isEn ? translateOptionLabel(cleanLabel || opt.label, 'en') : (cleanLabel || opt.label);
                         return (
                           <button
                             key={idx}
                             onClick={() => handleSendMessage(opt.value)}
                             disabled={isProcessing}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-sans font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] border border-emerald-500/50 shadow-sm transition-all cursor-pointer text-right disabled:opacity-50 disabled:cursor-not-allowed"
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-sans font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] border border-emerald-500/50 shadow-sm transition-all cursor-pointer ${isEn ? 'text-left' : 'text-right'} disabled:opacity-50 disabled:cursor-not-allowed`}
                           >
-                            {cleanLabel || opt.label}
+                            {displayLabel}
                           </button>
                         );
                       })}

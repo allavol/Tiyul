@@ -398,54 +398,6 @@ export default function App() {
             queryTrigger={chatBotQueryTrigger}
             onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
           />
-
-          {/* ── Crisis Scenario Strip (desktop AI panel bottom) ── */}
-          <div className={`flex-shrink-0 px-4 py-3 border-t ${isLightMode ? 'border-zinc-200 bg-zinc-50' : 'border-white/[0.06] bg-brand-deep/60'}`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
-            <p className={`text-[9px] font-bold uppercase tracking-widest mb-2 ${isLightMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              {t(lang, 'safetyCheckTitle')}
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={handleSimulateFlood}
-                disabled={isProcessing || agentStatus === 'ALERT_REROUTED'}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[11px] font-bold transition border active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isLightMode
-                    ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
-                    : 'bg-blue-500/10 text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
-                }`}
-                title={t(lang, 'simFloodTitle')}
-              >
-                <CloudRain size={13} />
-                <span>{t(lang, 'simFlood')}</span>
-              </button>
-              <button
-                onClick={handleSimulateHeatwave}
-                disabled={isProcessing || agentStatus === 'ALERT_REROUTED'}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[11px] font-bold transition border active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isLightMode
-                    ? 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100'
-                    : 'bg-orange-500/10 text-orange-300 border-orange-500/30 hover:bg-orange-500/20'
-                }`}
-                title={t(lang, 'simHeatTitle')}
-              >
-                <Flame size={13} />
-                <span>{t(lang, 'simHeat')}</span>
-              </button>
-              {agentStatus === 'ALERT_REROUTED' && (
-                <button
-                  onClick={handleClear}
-                  className={`flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl text-[11px] font-bold transition border active:scale-95 ${
-                    isLightMode
-                      ? 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200'
-                      : 'bg-white/[0.06] text-zinc-400 border-white/[0.1] hover:bg-white/[0.12]'
-                  }`}
-                  title="איפוס מצב החירום"
-                >
-                  <RotateCcw size={13} />
-                </button>
-              )}
-            </div>
-          </div>
         </aside>
 
         {/* ── Map Panel ── */}
@@ -606,18 +558,16 @@ export default function App() {
         />
       )}
 
-      {/* Popup: Agent Intelligence & Operations Modal */}
+      {/* Popup: Consumer-Friendly AI Safety Center Modal (F09) */}
       <AgentOperationsModal
         isOpen={isAgentModalOpen}
         onClose={() => setIsAgentModalOpen(false)}
         agentStatus={agentStatus}
         agentLastDecision={agentLastDecision}
-        onSimulateFlood={handleSimulateFlood}
-        onSimulateHeatwave={handleSimulateHeatwave}
-        onSimulatePollution={handleSimulatePollution}
-        onSimulateStroller={handleSimulateStroller}
         onClear={handleClear}
         isProcessing={isProcessing}
+        isLightMode={isLightMode}
+        lang={lang}
       />
 
       {/* Mobile-only: Conversational AI Hiking Bot Drawer */}

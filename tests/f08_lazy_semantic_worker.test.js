@@ -12,13 +12,11 @@ describe('F08: Lazy Semantic Web Worker (#13)', () => {
     expect(elapsed).toBeLessThan(50);
   });
 
-  it('defers AgentSemanticService.init() in AgentChatBot until chat is opened (not eager mount)', () => {
+  it('defers AgentSemanticService.init() in AgentChatBot until first user interaction (zero cold-boot overhead)', () => {
     const chatPath = path.resolve(process.cwd(), 'src/components/AgentChatBot.jsx');
     const src = fs.readFileSync(chatPath, 'utf8');
-    // Must not call AgentSemanticService.init() unconditionally in the empty-deps mount effect
     expect(src).not.toMatch(/useEffect\(\(\)\s*=>\s*\{\s*const unsub = AgentSemanticService\.subscribe\(setSemanticStatus\);\s*AgentSemanticService\.init\(\);/);
-    // Must guard init on isOpen / isPanelMode
-    expect(src).toContain('if (!isOpen && !isPanelMode) return;');
+    expect(src).toContain('ensureSemanticWorkerStarted');
     expect(src).toContain('semanticInitTriggeredRef');
   });
 });

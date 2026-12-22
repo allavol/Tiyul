@@ -54,5 +54,6 @@ To ensure code quality, regression prevention, and zero broken production states
      2. `npm run test:resilience` — עמידות סוכן ומניעת לולאות (Node)
      3. `python -m unittest tests/test_skills.py` — סקילים טקטיים ואבטחת GIS (Python)
      4. `npx playwright test tests/chat_resilience.spec.js` — בדיקות דפדפן ו-E2E (Playwright)
+   - **כלל אפס-רגרסיות (`D-022`)**: כל באג שמתגלה בולידציה חיה נרשם מיידית כ-GitHub Bug Issue ב-`allavol/Tiyul` ונוספת עבורו בדיקת רגרסיה קבועה (Unit + Playwright E2E) בסוויטות הבדיקה!
 6. **שבירת לולאות אינסופיות (Infinite Loop Breaker)**:
    במידה ומתרחשת לולאה אינסופית, חסימה, או כשל טכני חוזר — סוכן BAAL מוסמך לעצור את הלולאה מיידית, לבחור חלופת מעקף (Failsafe / Fallback), ולהמשיך הלאה בביצוע המשימות ללא עיכוב.

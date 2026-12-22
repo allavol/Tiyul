@@ -78,27 +78,24 @@ export default function TacticalMap({
       zoomControl: false,
     });
 
-    // Map Basemap with Hebrew labels and zero watermarks
-    const primaryTileLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=he', {
-      attribution: '&copy; Google Maps',
-      subdomains: ['0', '1', '2', '3'],
+    // Fast, clean $0 CartoDB Voyager (Light) / CartoDB Dark Matter (Dark) basemap tiles via Fastly CDN
+    const primaryUrl = isLightMode
+      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+    const primaryTileLayer = L.tileLayer(primaryUrl, {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: ['a', 'b', 'c', 'd'],
       maxZoom: 20,
-      className: isLightMode ? '' : 'dark-map-tiles',
     });
 
-    // Finding H10: Tile error detection & automatic failover to CartoDB tiles
+    // Tile error detection & automatic failover to OSM ($0 Cost)
     let consecutiveTileErrors = 0;
     primaryTileLayer.on('tileerror', () => {
       consecutiveTileErrors++;
       if (consecutiveTileErrors >= 3 && !fallbackTriggeredRef.current) {
         fallbackTriggeredRef.current = true;
         setIsFallbackTiles(true);
-        console.warn('Primary Google tiles unavailable. Switching to CartoDB Dark Matter fallback tiles ($0 Cost).');
-        primaryTileLayer.setUrl(
-          isLightMode
-            ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        );
+        primaryTileLayer.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
       }
     });
 
@@ -148,19 +145,21 @@ export default function TacticalMap({
     };
   }, []);
 
-  // Update map theme dynamically when isLightMode changes
+  // Update map theme & tiles dynamically when isLightMode or lang changes
   useEffect(() => {
     if (tileLayerRef.current) {
-      const container = tileLayerRef.current.getContainer();
-      if (container) {
-        if (isLightMode) {
-          container.classList.remove('dark-map-tiles');
-        } else {
-          container.classList.add('dark-map-tiles');
-        }
-      }
+      tileLayerRef.current.setUrl(
+        isLightMode
+          ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+          : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      );
     }
-  }, [isLightMode]);
+    if (mapInstanceRef.current) {
+      requestAnimationFrame(() => {
+        mapInstanceRef.current?.invalidateSize({ animate: false });
+      });
+    }
+  }, [isLightMode, lang]);
 
   // Update Badge Pins — Surfline Teal Circular Data Points
   useEffect(() => {
@@ -263,7 +262,7 @@ export default function TacticalMap({
     }
   }, [recommendedAssetIds, assets, mapReady]);
 
-  // Handle flyTo when a single asset is selected
+  // Handle flyTo + zoom-in when a single asset is selected
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -272,8 +271,8 @@ export default function TacticalMap({
       prevSelectedIdRef.current = selectedAssetId;
       const targetAsset = assets.find((a) => a.id === selectedAssetId);
       if (targetAsset && typeof targetAsset.lat === 'number' && typeof targetAsset.lng === 'number') {
-        map.flyTo([targetAsset.lat, targetAsset.lng], 10, {
-          duration: 0.8,
+        map.flyTo([targetAsset.lat, targetAsset.lng], 14, {
+          duration: 0.9,
         });
       }
     } else if (!selectedAssetId) {
@@ -315,7 +314,7 @@ export default function TacticalMap({
     }
   }, [activeRoute, assets]);
 
-  const selectedAsset = filteredAssets.find((a) => a.id === selectedAssetId);
+  const selectedAsset = assets.find((a) => a.id === selectedAssetId);
 
   return (
     <div className="w-full h-full relative">

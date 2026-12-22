@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapPin, Tag, Calendar, RotateCcw, Compass, Footprints, Car, Globe } from 'lucide-react';
 import { KNOWN_CITIES } from '../services/osrmService';
-import { t } from '../i18n/translations';
+import { t, getCityDisplayName } from '../i18n/translations';
 
 export default function LuxeTopBar({
   selectedRegion,
@@ -91,7 +91,7 @@ export default function LuxeTopBar({
             >
               {Object.keys(KNOWN_CITIES).map((city) => (
                 <option key={city} value={city} className={optionClass}>
-                  🚗 {t(lang, 'originPrefix')}{city}
+                  🚗 {t(lang, 'originPrefix')}{getCityDisplayName(city, lang)}
                 </option>
               ))}
             </select>

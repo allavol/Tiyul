@@ -247,3 +247,129 @@ export function getAssetDisplayName(asset, lang = 'he') {
   }
   return asset.name || asset.name_en || '';
 }
+
+const CITY_EN_MAP = {
+  'תל אביב': 'Tel Aviv',
+  'ירושלים': 'Jerusalem',
+  'חיפה': 'Haifa',
+  'באר שבע': 'Beer Sheva',
+  'אילת': 'Eilat',
+  'נתניה': 'Netanya',
+  'ראשון לציון': 'Rishon LeZion',
+  'פתח תקווה': 'Petah Tikva',
+  'אשדוד': 'Ashdod',
+  'מודיעין': 'Modiin',
+  'טבריה': 'Tiberias',
+  'צפת': 'Safed',
+  'מצפה רמון': 'Mitzpe Ramon',
+  'מרכז / שרון': 'Center / Sharon',
+};
+
+export function getCityDisplayName(city, lang = 'he') {
+  if (!city) return '';
+  if (lang !== 'en') return city;
+  return CITY_EN_MAP[city] || city;
+}
+
+const REGION_GROUP_EN = {
+  north: 'North & Galilee',
+  haifa_carmel: 'Haifa & Carmel',
+  center: 'Center & Sharon',
+  jerusalem: 'Jerusalem Hills',
+  shephelah: 'Judean Lowlands',
+  south: 'South & Negev',
+  golan: 'Golan Heights',
+  upper_galilee: 'Upper Galilee',
+  west_galilee: 'Western Galilee',
+  carmel: 'Mount Carmel',
+  radius: 'Nearby Area',
+  all: 'All Israel',
+};
+
+export function translateRegionGroup(regionKey, lang = 'he', fallback = '') {
+  if (lang !== 'en') return fallback || regionKey || '';
+  return REGION_GROUP_EN[regionKey] || fallback || 'Israel';
+}
+
+export function translateAgeLabel(minAge, lang = 'he', fallback = '') {
+  if (lang !== 'en') return fallback || `גיל ${minAge ?? 0}+`;
+  const age = Number(minAge ?? 0);
+  if (age <= 0) return '0+ (Strollers)';
+  if (age <= 4) return '4+ (Young Kids)';
+  if (age <= 7) return '7+ (Juniors)';
+  return `${age}+ (Adventure)`;
+}
+
+const OPTION_EN_MAP = {
+  'שנה אזור': 'Change Region',
+  'שנה גיל מטיילים': "Change Kids' Age",
+  'בדוק תאריך אחר': 'Check Another Date',
+  'בדיקת בטיחות ומזג אוויר לכל המסלולים': 'Safety & Weather Check for All Picks',
+  'התחל מחדש': 'Start Over',
+  'הכל מתאים': 'Any Style',
+  'צפון': 'North',
+  'מרכז': 'Center',
+  'ירושלים': 'Jerusalem',
+  'דרום': 'South',
+};
+
+export function translateOptionLabel(label, lang = 'he') {
+  if (lang !== 'en' || !label) return label || '';
+  const stripped = label.replace(/^[^\u0590-\u05FFA-Za-z0-9]+/, '').trim();
+  for (const [he, en] of Object.entries(OPTION_EN_MAP)) {
+    if (stripped.includes(he)) return en;
+  }
+  return stripped || label;
+}
+
+const FEATURE_EN_MAP = {
+  water: 'Streams & Water',
+  shade: 'Shaded Forest',
+  stroller: 'Stroller Accessible',
+  view: 'Scenic Views',
+  history: 'Heritage & Ruins',
+  challenge: 'Adventure Trail',
+  any: 'Best Overall Picks',
+};
+
+export function translateContextPill(key, state, lang = 'he') {
+  if (lang !== 'en') {
+    if (key === 'region') return state.regionLabel;
+    if (key === 'timing') return state.timingLabel;
+    if (key === 'minAge') return state.minAgeLabel;
+    if (key === 'feature') return state.featureLabel;
+    return '';
+  }
+  if (key === 'region') {
+    if (state.subRegionKeyword === 'crater') return 'Makhtesh Ramon & Craters';
+    return translateRegionGroup(state.region, 'en', 'Israel');
+  }
+  if (key === 'timing') {
+    if (state.timing === 'today') return 'Today';
+    if (state.timing === 'tomorrow') return 'Tomorrow';
+    if (state.timing === 'weekend') return 'Weekend';
+    return 'Selected Date';
+  }
+  if (key === 'minAge') return translateAgeLabel(state.minAge, 'en');
+  if (key === 'feature') return FEATURE_EN_MAP[state.feature] || 'Curated Nature';
+  return '';
+}
+
+export function formatBotTextForLang(msg, lang = 'he') {
+  if (lang !== 'en' || !msg) return msg?.text || '';
+  if (msg.id === 'welcome') return TRANSLATIONS.en.chatWelcome;
+  // Already English
+  if (!/[\u0590-\u05FF]/.test(msg.text || '')) return msg.text || '';
+  if (Array.isArray(msg.proposals) && msg.proposals.length > 0) {
+    const names = msg.proposals.map((p) => getAssetDisplayName(p, 'en')).join(' · ');
+    return `Found ${msg.proposals.length} safety-verified Israeli trail${msg.proposals.length > 1 ? 's' : ''} matching your filters (weather, age & guardrails checked):\n${names}\n\nTap any trail below to zoom in on the map and inspect live hourly weather & What-If safety.`;
+  }
+  if (msg.text.includes('100') && msg.text.includes('101')) {
+    return '🚨 Emergency Field Protocol 🚨\n100 — Police & Search/Rescue | 101 — MDA Medical | 102 — Fire & Rescue | 112 — Cellular Emergency.\nStay together, move to high ground if flash flooding occurs, and share GPS with emergency services.';
+  }
+  if (msg.text.includes('מחוץ לגבולות') || msg.text.includes('בישראל בלבד')) {
+    return 'I specialize exclusively in verified nature reserves, national parks, and hiking trails within safe Israeli borders. Pick a region in Israel to get started!';
+  }
+  return 'Tell me your preferred region in Israel (North, Center, Jerusalem, South / Makhtesh Ramon), kids\' ages, and trip day — or pick a quick option below.';
+}
+
