@@ -202,62 +202,62 @@ export default function FloatingMapCard({
   // Format hour label
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
 
-  // Dynamic Theme Palette Tokens
+  // Dynamic Theme Palette Tokens — F14 Trail Blaze & Limestone
   const theme = {
-    cardBg: isLightMode 
-      ? 'bg-white/95 text-slate-800 border-slate-200/90 shadow-[0_20px_60px_rgba(15,23,42,0.18)]' 
-      : 'bg-[#0f172a]/95 text-zinc-100 border-slate-700/60 shadow-[0_20px_60px_rgba(0,0,0,0.55)]',
-    boxBg: isLightMode 
-      ? 'bg-slate-50 border-slate-200/80' 
-      : 'bg-slate-900/80 border-slate-800/80',
-    titleColor: isLightMode ? 'text-slate-900' : 'text-white',
-    subTextColor: isLightMode ? 'text-slate-500' : 'text-zinc-400',
-    accentText: isLightMode ? 'text-teal-700' : 'text-teal-400',
-    activeDayBorder: isLightMode 
-      ? 'bg-teal-50 border-teal-500 text-teal-900 shadow-sm' 
-      : 'bg-teal-950/40 border-teal-400 text-white shadow-[0_0_12px_rgba(45,212,191,0.25)]',
-    inactiveDayBg: isLightMode 
-      ? 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200' 
-      : 'bg-slate-900/60 hover:bg-slate-800/80 text-zinc-400 border-white/[0.06]',
+    cardBg: isLightMode
+      ? 'bg-white/98 text-[#131A16] border-[#DCE2D8] shadow-[0_16px_40px_rgba(19,26,22,0.12)]'
+      : 'bg-[#18211E]/98 text-[#EEF2EF] border-[#2C3B35] shadow-[0_20px_50px_rgba(0,0,0,0.55)]',
+    boxBg: isLightMode
+      ? 'bg-[#F7F8F5] border-[#DCE2D8]'
+      : 'bg-[#111715]/80 border-[#2C3B35]',
+    titleColor: isLightMode ? 'text-[#131A16]' : 'text-[#EEF2EF]',
+    subTextColor: isLightMode ? 'text-[#4A5A51]' : 'text-[#A2B3AA]',
+    accentText: isLightMode ? 'text-[#1B4D3E]' : 'text-[#4CAF82]',
+    activeDayBorder: isLightMode
+      ? 'bg-[#E4F0EB] border-[#1B4D3E] text-[#131A16]'
+      : 'bg-[#4CAF82]/15 border-[#4CAF82] text-[#EEF2EF]',
+    inactiveDayBg: isLightMode
+      ? 'bg-white hover:bg-[#EFF2EC] text-[#4A5A51] border-[#DCE2D8]'
+      : 'bg-[#202C28]/70 hover:bg-[#202C28] text-[#A2B3AA] border-[#2C3B35]',
   };
 
   return (
     <div 
-      className={`fixed top-20 left-3 right-3 sm:absolute sm:top-20 sm:left-5 sm:right-auto sm:w-[380px] z-[1300] backdrop-blur-xl p-3.5 rounded-3xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 ${theme.cardBg}`}
+      className={`fixed top-20 left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl p-3.5 rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
       style={{ direction: lang === 'en' ? 'ltr' : 'rtl' }}
     >
-      {/* ── 1. Top Header: Clean Title & Isolated Close X (Option B) ──────── */}
-      <div className="flex items-start justify-between gap-2.5 pb-2 border-b mb-2" style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
+      {/* ── 1. Top Header: Clean Title & Isolated Close X (Trail Dossier) ──── */}
+      <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b mb-2.5" style={{ borderColor: isLightMode ? '#DCE2D8' : '#2C3B35' }}>
         
         {/* Right side: Site Avatar & Title & Subtitle */}
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 border shadow-xs mt-0.5" style={{
-            background: isLightMode ? '#f0fdf4' : 'rgba(45,212,191,0.15)',
-            borderColor: isLightMode ? '#bbf7d0' : 'rgba(45,212,191,0.3)',
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border mt-0.5" style={{
+            background: isLightMode ? '#E4F0EB' : 'rgba(76,175,130,0.16)',
+            borderColor: isLightMode ? '#A7D7BE' : 'rgba(76,175,130,0.34)',
           }}>
             <span>{categoryIcon}</span>
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className={`text-base font-black truncate leading-tight font-display ${theme.titleColor}`}>
+            <h3 className={`text-base font-extrabold truncate leading-tight font-display tracking-tight ${theme.titleColor}`}>
               {getAssetDisplayName(asset, lang)}
             </h3>
 
-            {/* Subtitle row: Region and Travel Time (Single clean line with city picker) */}
-            <div className="flex items-center gap-1.5 mt-1 flex-wrap text-[11px]">
-              <span className={`font-semibold ${theme.accentText}`}>
+            {/* Subtitle row: Region and Travel Time (clean spacing, no middot noise) */}
+            <div className="flex items-center gap-2.5 mt-1 flex-wrap text-[11px] tabular-nums">
+              <span className={`font-bold ${theme.accentText}`}>
                 {asset.region}
               </span>
-              <span className="text-slate-300 dark:text-zinc-600">•</span>
               {driveInfo && (
                 <div className="relative inline-block">
                   <button
                     onClick={() => setShowCityPicker((prev) => !prev)}
-                    className="font-medium text-slate-600 dark:text-zinc-300 hover:text-teal-600 dark:hover:text-teal-400 transition flex items-center gap-1 cursor-pointer"
+                    className={`font-semibold transition flex items-center gap-1 cursor-pointer ${
+                      isLightMode ? 'text-[#1D5B9B] hover:text-[#1B4D3E]' : 'text-[#5EA3E8] hover:text-[#4CAF82]'
+                    }`}
                     title={`נסיעה מ${originCity}. לחצו לשינוי נקודת מוצא`}
                   >
-                    <span>🚗 כ-{driveInfo.durationMins} דק׳ מ{originCity}</span>
-                    <span className="text-[9px] opacity-70">✏️</span>
+                    <span>~{driveInfo.durationMins} דק׳ מ{originCity}</span>
                   </button>
 
                   {/* Inline Origin City Picker Popup */}

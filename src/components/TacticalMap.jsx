@@ -312,9 +312,10 @@ export default function TacticalMap({
         ];
 
         const polyline = L.polyline(latlngs, {
-          color: '#2DD4BF', // Teal accent routing line
+          color: '#1D5B9B', // Trail Blaze Cobalt routing line
           weight: 4,
           opacity: 0.95,
+          dashArray: '8 6',
           lineCap: 'round',
           lineJoin: 'round',
         }).addTo(map);
@@ -334,53 +335,70 @@ export default function TacticalMap({
 
       {/* Fallback tiles indicator banner */}
       {isFallbackTiles && (
-        <div className="absolute top-4 left-4 z-[1000] px-3 py-1.5 bg-amber-500/90 text-zinc-950 font-bold text-[11px] rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5 pointer-events-none">
-          <span>🌐</span>
-          <span>{lang === 'en' ? 'Fallback Basemap Active (Esri)' : 'מפת גיבוי פעילה (Esri)'}</span>
+        <div className="absolute top-3 left-3 z-[1000] px-2.5 py-1 bg-[#FFF3E0] text-[#9A4A00] border border-[#F3C48A] font-bold text-[11px] rounded-lg shadow-sm flex items-center gap-1.5 pointer-events-none">
+          <span>{lang === 'en' ? 'Fallback map active (Esri)' : 'מפת גיבוי פעילה (Esri)'}</span>
         </div>
       )}
 
-      {/* Floating Filter Pills — strictly single row on mobile with horizontal scroll */}
-      <div className="absolute top-4 sm:top-8 left-1/2 transform -translate-x-1/2 z-[1000] flex flex-nowrap items-center gap-1.5 sm:gap-2 bg-brand-deep/90 backdrop-blur-md px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/[0.08] shadow-lg pointer-events-auto max-w-[95vw] sm:max-w-max overflow-x-auto no-scrollbar">
+      {/* Quiet Map Layer Switcher — Trail Blaze palette, unobtrusive */}
+      <div className={`absolute top-3 left-1/2 transform -translate-x-1/2 z-[1000] flex flex-nowrap items-center gap-1 px-2 py-1.5 rounded-xl border shadow-md pointer-events-auto max-w-[95vw] sm:max-w-max overflow-x-auto no-scrollbar ${
+        isLightMode
+          ? 'bg-white/95 border-[#DCE2D8]'
+          : 'bg-[#18211E]/95 border-[#2C3B35]'
+      }`}>
         {recommendedAssetIds && recommendedAssetIds.length > 0 && (
-          <button 
+          <button
             onClick={() => setActiveFilter('proposals')}
-            className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 tabular-nums ${
               activeFilter === 'proposals'
-                ? 'bg-amber-500 text-white shadow-[0_0_12px_rgba(245,158,11,0.5)]'
-                : 'text-amber-400 hover:text-white bg-amber-500/10'
+                ? 'bg-[#C25E00] text-white'
+                : isLightMode
+                  ? 'text-[#9A4A00] bg-[#FFF3E0] hover:bg-[#FDE6C4]'
+                  : 'text-amber-300 bg-amber-500/15 hover:bg-amber-500/25'
             }`}
           >
-            <span>✨</span>
             <span>{t(lang, 'mapProposals')} ({recommendedAssetIds.length})</span>
           </button>
         )}
-        <button 
+        <button
           onClick={() => setActiveFilter('all')}
-          className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${activeFilter === 'all' ? 'bg-accent text-white shadow-[0_0_10px_rgba(45,212,191,0.5)]' : 'text-zinc-400 hover:text-white'}`}
+          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+            activeFilter === 'all'
+              ? isLightMode ? 'bg-[#1B4D3E] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
+              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
+          }`}
         >
           {t(lang, 'mapAll')}
         </button>
-        <button 
+        <button
           onClick={() => setActiveFilter('water')}
-          className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'water' ? 'bg-blue-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'text-zinc-400 hover:text-white'}`}
+          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+            activeFilter === 'water'
+              ? isLightMode ? 'bg-[#1D5B9B] text-white' : 'bg-[#5EA3E8] text-[#0B1611]'
+              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
+          }`}
         >
-          <span>💧</span>
-          <span>{t(lang, 'mapWater')}</span>
+          {t(lang, 'mapWater')}
         </button>
-        <button 
+        <button
           onClick={() => setActiveFilter('stroller')}
-          className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'stroller' ? 'bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'text-zinc-400 hover:text-white'}`}
+          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+            activeFilter === 'stroller'
+              ? isLightMode ? 'bg-[#1B4D3E] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
+              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
+          }`}
         >
-          <span>👶</span>
-          <span>{t(lang, 'mapStroller')}</span>
+          {t(lang, 'mapStroller')}
         </button>
-        <button 
+        <button
           onClick={() => setActiveFilter('safe')}
-          className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'safe' ? 'bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.5)]' : 'text-zinc-400 hover:text-white'}`}
+          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+            activeFilter === 'safe'
+              ? isLightMode ? 'bg-[#145A38] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
+              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
+          }`}
         >
-          <span>🛡️</span>
-          <span>{t(lang, 'mapSafeNow')}</span>
+          {t(lang, 'mapSafeNow')}
         </button>
       </div>
 

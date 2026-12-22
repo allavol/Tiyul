@@ -346,7 +346,7 @@ export default function App() {
   return (
     <div className={`fixed inset-0 flex flex-col bg-brand-deep text-[var(--text-primary)] overflow-hidden font-body select-none ${isLightMode ? 'light' : ''}`}>
 
-      {/* ── Top Bar (full width) ── */}
+      {/* ── Top Bar (UX 1 Single-Row Command Strip) ── */}
       <LuxeTopBar
         selectedRegion={selectedRegion}
         onRegionChange={setSelectedRegion}
@@ -367,16 +367,25 @@ export default function App() {
         isLightMode={isLightMode}
         lang={lang}
         onToggleLang={handleToggleLang}
+        onToggleTheme={() => {
+          setIsLightMode((prev) => {
+            const next = !prev;
+            AnalyticsService.track('theme_toggle', { theme: next ? 'light' : 'dark', lang });
+            return next;
+          });
+        }}
+        onOpenSafetyModal={() => setIsAgentModalOpen(true)}
+        agentStatus={agentStatus}
       />
 
       {/* ── Main Content Area ── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
 
         {/* ── AI Panel: visible on desktop (md+), hidden on mobile ── */}
-        <aside className={`hidden md:flex md:w-[400px] lg:w-[440px] flex-shrink-0 flex-col border-l overflow-hidden z-[1000] relative ${
+        <aside className={`hidden md:flex md:w-[390px] lg:w-[420px] flex-shrink-0 flex-col border-l overflow-hidden z-[1000] relative ${
           isLightMode
-            ? 'border-slate-300/90 shadow-[-10px_0_24px_rgba(0,0,0,0.16)] bg-white'
-            : 'border-white/[0.12] shadow-[-14px_0_36px_rgba(0,0,0,0.65)] bg-brand-card'
+            ? 'border-[#DCE2D8] shadow-[-6px_0_20px_rgba(19,26,22,0.06)] bg-white'
+            : 'border-[#2C3B35] shadow-[-10px_0_28px_rgba(0,0,0,0.45)] bg-brand-card'
         }`}>
           <AgentChatBot
             isOpen={true}
@@ -465,84 +474,57 @@ export default function App() {
             />
           </MapErrorBoundary>
 
-          {/* ── Mobile-only floating controls (bottom-right on map) ── */}
+          {/* ── Mobile-only floating controls (bottom on map — Chanel Rule: zero idle ping/pulse) ── */}
           <div className="absolute bottom-4 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 z-[1000] flex items-center justify-between sm:justify-end gap-2.5 pointer-events-auto md:hidden">
             {/* Mobile chat trigger */}
             <button
               onClick={() => setIsChatBotOpen(true)}
-              title="פתח את סוכן הטיולים החכם"
-              aria-label="פתח סוכן טיולים חכם"
-              className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 font-black text-sm border backdrop-blur-2xl transition-all group active:scale-95 ${
+              title={lang === 'en' ? 'Open Hiking Companion' : 'פתח את סוכן הטיולים'}
+              aria-label={lang === 'en' ? 'Open Hiking Companion' : 'פתח את סוכן הטיולים'}
+              className={`px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 font-extrabold text-sm border transition-all active:scale-95 ${
                 isLightMode
-                  ? 'bg-white text-teal-900 border-teal-200/60 shadow-teal-900/5 hover:bg-teal-50/50'
-                  : 'bg-gradient-to-r from-teal-600 via-accent-dim to-teal-700 text-white border-accent/50 hover:from-teal-500 hover:to-accent'
+                  ? 'bg-[#1B4D3E] text-white border-[#143B2F]'
+                  : 'bg-[#4CAF82] text-[#0B1611] border-[#3D9B70]'
               }`}
             >
-              <span className={`w-2.5 h-2.5 rounded-full animate-ping ${isLightMode ? 'bg-teal-500' : 'bg-accent-light'}`} />
-              <Compass className={`w-5 h-5 group-hover:rotate-45 transition-transform ${isLightMode ? 'text-teal-600' : ''}`} />
-              <div className="text-right leading-tight">
-                <div>סוכן הטיולים 🧭</div>
-                <div className={`text-xs font-normal ${isLightMode ? 'text-teal-600' : 'text-teal-200'}`}>תכנון מסלולים מותאם אישית</div>
+              <Compass className="w-5 h-5 shrink-0" />
+              <div className={lang === 'en' ? 'text-left leading-tight' : 'text-right leading-tight'}>
+                <div>{t(lang, 'agentTitle')}</div>
+                <div className="text-[11px] font-medium opacity-90">
+                  {lang === 'en' ? 'Personalized trail advisor' : 'תכנון מסלולים מותאם אישית'}
+                </div>
               </div>
             </button>
 
-            {/* Agent Brain */}
+            {/* Safety Center (consumer copy — no military/brain jargon) */}
             <button
               onClick={() => setIsAgentModalOpen(true)}
-              title="מוח - החלטות וספי בטיחות"
-              aria-label="פתח חלון מוח וספי בטיחות"
-              className={`h-[52px] px-4 rounded-2xl glass-panel flex items-center gap-2 border shadow-2xl transition active:scale-95 text-xs font-bold ${
-                isLightMode
-                  ? 'text-teal-800 border-teal-300 bg-white/80 hover:bg-teal-50/80 shadow-teal-900/10'
-                  : 'text-accent border-accent/40 bg-brand-deep/80 hover:bg-white/10 hover:border-accent'
+              title={t(lang, 'safetyCenterTitle')}
+              aria-label={t(lang, 'safetyCenterTitle')}
+              className={`h-[48px] px-3.5 rounded-2xl glass-panel flex items-center gap-1.5 border shadow-lg transition active:scale-95 text-xs font-bold ${
+                agentStatus === 'ALERT_REROUTED'
+                  ? 'text-[#B71C1C] border-[#F3B2B2] bg-[#FDECEC] animate-pulse'
+                  : isLightMode
+                    ? 'text-[#145A38] border-[#A7D7BE] bg-white/95'
+                    : 'text-[#7CE0B0] border-[#4CAF82]/35 bg-[#18211E]/95'
               }`}
             >
-              <div className="relative">
-                <ShieldAlert className="w-5 h-5 text-accent animate-pulse" />
-                <span className={`absolute -top-1 -right-1 w-2 h-2 rounded-full animate-ping ${isLightMode ? 'bg-teal-500' : 'bg-accent'}`} />
-              </div>
-              <span>מוח</span>
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>{lang === 'en' ? 'Safety' : 'בטיחות'}</span>
             </button>
 
             {/* Theme Toggle */}
             <button
               onClick={() => setIsLightMode(!isLightMode)}
-              title="החלף מצב תצוגה"
-              aria-label="החלף מצב תצוגה כהה/בהיר"
-              className={`h-[52px] w-[52px] rounded-2xl glass-panel flex items-center justify-center border shadow-2xl transition active:scale-95 ${
+              title={lang === 'en' ? 'Toggle Light / Dark mode' : 'החלף מצב בהיר / כהה'}
+              aria-label={lang === 'en' ? 'Toggle Light / Dark mode' : 'החלף מצב בהיר / כהה'}
+              className={`h-[48px] w-[48px] rounded-2xl glass-panel flex items-center justify-center border shadow-lg transition active:scale-95 ${
                 isLightMode
-                  ? 'border-teal-200/60 hover:bg-teal-50/50 shadow-teal-900/5'
-                  : 'border-accent/30 hover:bg-white/10'
+                  ? 'border-[#DCE2D8] bg-white/95'
+                  : 'border-[#2C3B35] bg-[#18211E]/95'
               }`}
             >
-              {isLightMode ? <Moon className="w-5 h-5 text-indigo-500" /> : <Sun className="w-5 h-5 text-amber-400" />}
-            </button>
-          </div>
-
-          {/* ── Desktop-only theme toggle + brain (top-left corner of map) ── */}
-          <div className="absolute top-4 left-4 z-[1000] hidden md:flex items-center gap-2 pointer-events-auto">
-            <button
-              onClick={() => setIsAgentModalOpen(true)}
-              title={t(lang, 'safetyCenterTitle')}
-              className={`h-9 px-3 rounded-xl glass-panel flex items-center gap-1.5 border shadow-lg transition active:scale-95 text-xs font-bold ${
-                isLightMode
-                  ? 'text-teal-800 border-teal-300 bg-white/80 hover:bg-teal-50/80'
-                  : 'text-accent border-accent/40 bg-brand-deep/80 hover:bg-white/10 hover:border-accent'
-              }`}
-            >
-              <ShieldAlert className="w-4 h-4 text-accent animate-pulse" />
-              <span>{t(lang, 'safetyCenterBtn')}</span>
-            </button>
-            <button
-              onClick={() => setIsLightMode(!isLightMode)}
-              title="החלף מצב תצוגה"
-              className={`h-9 w-9 rounded-xl glass-panel flex items-center justify-center border shadow-lg transition active:scale-95 ${
-                isLightMode
-                  ? 'border-teal-200/60 hover:bg-teal-50/50'
-                  : 'border-accent/30 hover:bg-white/10'
-              }`}
-            >
-              {isLightMode ? <Moon className="w-4 h-4 text-indigo-500" /> : <Sun className="w-4 h-4 text-amber-400" />}
+              {isLightMode ? <Moon className="w-4 h-4 text-[#1D5B9B]" /> : <Sun className="w-4 h-4 text-amber-400" />}
             </button>
           </div>
         </div>
