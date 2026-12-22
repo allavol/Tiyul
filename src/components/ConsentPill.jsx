@@ -33,7 +33,7 @@ export default function ConsentPill({ lang = 'he', isLightMode = true }) {
     <div
       data-testid="analytics-consent-pill"
       dir={isEn ? 'ltr' : 'rtl'}
-      className={`fixed bottom-4 ${isEn ? 'right-4' : 'left-4'} z-[1600] max-w-sm rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-xl flex items-center gap-3 animate-fade-in ${
+      className={`fixed bottom-20 left-3 right-3 sm:bottom-4 ${isEn ? 'sm:left-auto sm:right-4' : 'sm:right-auto sm:left-4'} z-[1600] sm:max-w-sm rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-xl flex items-center gap-3 animate-fade-in ${
         isLightMode
           ? 'bg-white/96 border-[#D8DFD9] text-[#181D1A]'
           : 'bg-[#171C19]/96 border-[#2B352F] text-[#ECEFEA]'

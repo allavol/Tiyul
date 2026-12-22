@@ -18,6 +18,8 @@ export default function TacticalMap({
   isLightMode = false,
   lang = 'he',
   recommendedAssetIds = null,
+  whatIfAlert = null,
+  onReturnFromWhatIf = null,
   favoriteIds = [],
   onToggleFavorite = null,
   onAskAgentAboutSite = null,
@@ -67,7 +69,6 @@ export default function TacticalMap({
   const [isFallbackTiles, setIsFallbackTiles] = useState(false);
   const fallbackTriggeredRef = useRef(false);
   const [mapReady, setMapReady] = useState(0);
-  const [currentZoom, setCurrentZoom] = useState(8);
 
   // Initialize Map
   useEffect(() => {
@@ -117,7 +118,12 @@ export default function TacticalMap({
 
     // Zoom control at bottom-left
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
-    map.on('zoomend', () => setCurrentZoom(map.getZoom()));
+    const syncZoomClass = () => {
+      const el = map.getContainer();
+      if (el) el.classList.toggle('tiyuli-zoom-compact', map.getZoom() < 10);
+    };
+    syncZoomClass();
+    map.on('zoomend', syncZoomClass);
 
     // Store map instance and signal readiness so marker effects run immediately
     mapInstanceRef.current = map;
@@ -194,108 +200,83 @@ export default function TacticalMap({
     const cypress = isLightMode ? '#1F5E4B' : '#3FB58E';
     const pinBg = isLightMode ? '#FFFFFF' : '#171C19';
     const pinText = isLightMode ? '#181D1A' : '#ECEFEA';
-    const isDenseOverview = currentZoom < 10 && (!recommendedAssetIds || recommendedAssetIds.length === 0) && filteredAssets.length > 20;
+    const labelDirClass = lang === 'en' ? 'dir-ltr' : 'dir-rtl';
 
+    // Dead-center fixed iconSize/iconAnchor [28,28] / [14,14] for EVERY pin
+    // so markers NEVER drift or jump during zoom-in/zoom-out in RTL or LTR.
     filteredAssets.forEach((asset) => {
       const isAlert = asset.status === 'CRITICAL' || asset.status === 'REROUTED';
       const isSelected = selectedAssetId === asset.id;
       const isRecommended = recommendedAssetIds && recommendedAssetIds.includes(asset.id);
       const iconChar = getCategoryIconChar(asset);
       const displayName = getAssetDisplayName(asset, lang);
+      const safeTitle = String(displayName).replace(/"/g, '&quot;');
 
       let iconHtml;
-      let iconSize;
-      let iconAnchor;
 
       if (isSelected) {
         const fill = isAlert ? '#C2302B' : cypress;
+        const halo = isAlert ? 'rgba(194,48,43,0.22)' : (isLightMode ? 'rgba(31,94,75,0.22)' : 'rgba(63,181,142,0.26)');
         iconHtml = `
-          <div style="display:flex;align-items:center;gap:6px;cursor:pointer;pointer-events:auto;white-space:nowrap;">
-            <div style="
-              width:32px;height:32px;border-radius:50%;
-              background:${fill};border:2.5px solid #FFFFFF;
-              box-shadow:0 0 0 5px ${isAlert ? 'rgba(194,48,43,0.22)' : 'rgba(31,94,75,0.22)'}, 0 6px 16px rgba(24,29,26,0.22);
-              display:flex;align-items:center;justify-content:center;font-size:14px;color:#FFFFFF;
-            ">${iconChar}</div>
-            <span style="
-              background:${pinBg};color:${pinText};border:1px solid ${isLightMode ? '#D8DFD9' : '#2B352F'};
-              padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:700;
-              font-family:'Heebo',sans-serif;box-shadow:0 4px 12px rgba(24,29,26,0.14);
-              max-width:165px;overflow:hidden;text-overflow:ellipsis;
+          <div class="tiyuli-pin-wrap tiyuli-pin-selected" data-pin-state="selected" data-asset-id="${asset.id}" title="${safeTitle}">
+            <div class="tiyuli-pin-dot" style="
+              background:${fill};border:2.5px solid #FFFFFF;transform:scale(1.16);
+              box-shadow:0 0 0 5px ${halo}, 0 6px 16px rgba(24,29,26,0.24);
+              color:#FFFFFF;
+            "><span class="tiyuli-pin-icon">${iconChar}</span></div>
+            <span class="tiyuli-pin-label ${labelDirClass}" style="
+              background:${pinBg};color:${pinText};border:1.5px solid ${fill};
             ">${displayName}</span>
           </div>
         `;
-        iconSize = [190, 34];
-        iconAnchor = [16, 17];
       } else if (isAlert) {
         iconHtml = `
-          <div style="
-            width:26px;height:26px;border-radius:50%;background:#C2302B;border:2px solid #FFFFFF;
-            box-shadow:0 3px 10px rgba(194,48,43,0.35);display:flex;align-items:center;justify-content:center;
-            font-size:12px;color:#FFFFFF;cursor:pointer;pointer-events:auto;
-          ">!</div>
+          <div class="tiyuli-pin-wrap tiyuli-pin-alert" data-pin-state="alert" data-asset-id="${asset.id}" title="${safeTitle}">
+            <div class="tiyuli-pin-dot" style="
+              background:#C2302B;border:2px solid #FFFFFF;
+              box-shadow:0 3px 10px rgba(194,48,43,0.35);color:#FFFFFF;
+              font-weight:900;font-size:13px;
+            ">!</div>
+          </div>
         `;
-        iconSize = [26, 26];
-        iconAnchor = [13, 13];
-      } else if (isDenseOverview && !isRecommended) {
-        // Lightweight breathable cypress micro-dot with crisp white halo (no black clutter!)
-        iconHtml = `
-          <div title="${displayName}" style="
-            width:13px;height:13px;border-radius:50%;
-            background:${cypress};border:2px solid #FFFFFF;
-            box-shadow:0 1px 4px rgba(24,29,26,0.28);
-            cursor:pointer;pointer-events:auto;transition:transform 0.15s ease;
-          "></div>
-        `;
-        iconSize = [14, 14];
-        iconAnchor = [7, 7];
       } else if (isRecommended) {
-        // BUG-10 (#29): High-visibility recommended proposal pin with clean site name pill so results stand out sharply
         const isPaidSite = Boolean(asset.entry_fee && !asset.entry_fee.includes('חינם') && !asset.entry_fee.toLowerCase().includes('free'));
         const paidTag = isPaidSite ? ' <span style="color:#9A550B;font-size:10px;">💳</span>' : '';
+        const halo = isLightMode ? 'rgba(31,94,75,0.20)' : 'rgba(63,181,142,0.25)';
         iconHtml = `
-          <div data-recommended-pin="true" title="${displayName}" style="display:flex;align-items:center;gap:5px;cursor:pointer;pointer-events:auto;white-space:nowrap;">
-            <div style="
-              width:30px;height:30px;border-radius:50%;
-              background:${cypress};border:2.5px solid #FFFFFF;
-              box-shadow:0 0 0 4px ${isLightMode ? 'rgba(31,94,75,0.20)' : 'rgba(63,181,142,0.25)'}, 0 4px 12px rgba(24,29,26,0.24);
-              display:flex;align-items:center;justify-content:center;font-size:13px;color:#FFFFFF;flex-shrink:0;
-            ">${iconChar}</div>
-            <span style="
+          <div class="tiyuli-pin-wrap tiyuli-pin-recommended" data-recommended-pin="true" data-pin-state="recommended" data-asset-id="${asset.id}" title="${safeTitle}">
+            <div class="tiyuli-pin-dot" style="
+              background:${cypress};border:2.5px solid #FFFFFF;transform:scale(1.06);
+              box-shadow:0 0 0 4px ${halo}, 0 4px 12px rgba(24,29,26,0.24);
+              color:#FFFFFF;
+            "><span class="tiyuli-pin-icon">${iconChar}</span></div>
+            <span class="tiyuli-pin-label ${labelDirClass}" style="
               background:${pinBg};color:${pinText};border:1.5px solid ${cypress};
-              padding:3px 9px;border-radius:9999px;font-size:11.5px;font-weight:800;
-              font-family:'Heebo',sans-serif;box-shadow:0 4px 12px rgba(24,29,26,0.18);
-              max-width:165px;overflow:hidden;text-overflow:ellipsis;
             ">${displayName}${paidTag}</span>
           </div>
         `;
-        iconSize = [195, 32];
-        iconAnchor = [15, 16];
       } else {
-        // Zoomed-in: airy white circular pin with subtle Deep Cypress ring
+        // Unified standard pin across ALL zoom levels (CSS scales smoothly on zoom < 10 — zero inversion/flicker)
         iconHtml = `
-          <div title="${displayName}" style="
-            width:28px;height:28px;border-radius:50%;
-            background:${pinBg};border:2px solid ${cypress};
-            box-shadow:0 3px 10px rgba(24,29,26,0.16);
-            display:flex;align-items:center;justify-content:center;font-size:13px;
-            cursor:pointer;pointer-events:auto;transition:transform 0.15s ease;
-          ">${iconChar}</div>
+          <div class="tiyuli-pin-wrap tiyuli-pin-standard" data-pin-state="standard" data-asset-id="${asset.id}" title="${safeTitle}">
+            <div class="tiyuli-pin-dot" style="
+              background:${pinBg};border:2.2px solid ${cypress};
+              box-shadow:0 2px 8px rgba(24,29,26,0.20);
+            "><span class="tiyuli-pin-icon">${iconChar}</span></div>
+          </div>
         `;
-        iconSize = [28, 28];
-        iconAnchor = [14, 14];
       }
 
       const customIcon = L.divIcon({
         className: 'reference-badge-pin',
         html: iconHtml,
-        iconSize,
-        iconAnchor,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
       });
 
       const marker = L.marker([asset.lat, asset.lng], {
         icon: customIcon,
-        zIndexOffset: isSelected ? 1000 : isRecommended ? 500 : 0,
+        zIndexOffset: isSelected ? 1000 : isRecommended ? 500 : isAlert ? 400 : 0,
       }).addTo(map);
 
       marker.on('click', () => {
@@ -304,7 +285,7 @@ export default function TacticalMap({
 
       markersRef.current[asset.id] = marker;
     });
-  }, [filteredAssets, selectedAssetId, onSelectAsset, mapReady, isLightMode, currentZoom, recommendedAssetIds, lang]);
+  }, [filteredAssets, selectedAssetId, onSelectAsset, mapReady, isLightMode, recommendedAssetIds, lang]);
 
   // Smoothly frame newly recommended proposals when they are first generated
   useEffect(() => {
@@ -336,6 +317,8 @@ export default function TacticalMap({
 
     if (selectedAssetId && selectedAssetId !== prevSelectedIdRef.current) {
       prevSelectedIdRef.current = selectedAssetId;
+      // When What-If reroute vector is active, keep fitBounds framing BOTH endangered source & Safe Haven
+      if (activeRoute && activeRoute.to === selectedAssetId) return;
       const targetAsset = assets.find((a) => a.id === selectedAssetId);
       if (targetAsset && typeof targetAsset.lat === 'number' && typeof targetAsset.lng === 'number') {
         map.flyTo([targetAsset.lat, targetAsset.lng], 14, {
@@ -463,6 +446,8 @@ export default function TacticalMap({
           onClose={onCloseCard}
           onSelectAlternative={(alt) => onSelectAsset(alt.id)}
           onAskAgentAboutSite={onAskAgentAboutSite}
+          whatIfAlert={whatIfAlert}
+          onReturnFromWhatIf={onReturnFromWhatIf}
           isFavorite={favoriteIds.includes(selectedAsset.id)}
           onToggleFavorite={onToggleFavorite}
           isLightMode={isLightMode}

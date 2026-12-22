@@ -79,4 +79,39 @@ describe('F13 (#14) & F12 (#11): Local Favorites, WhatsApp Share, ?site= Deep-Li
     const missing = assetsDb.filter((a) => !a.description_en || a.description_en.trim().length < 15);
     expect(missing).toEqual([]);
   });
+
+  it('F12 (#11) & WhatsApp UX: removes broken legacy 640px Wikimedia URLs, populates >=95 verified HTTPS photos, and renders authentic WhatsApp icon + label', () => {
+    const assetsDb = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'assets_db.json'), 'utf8'));
+    const legacyBroken = assetsDb.filter((a) =>
+      typeof a.photo_url === 'string' &&
+      a.photo_url.includes('upload.wikimedia.org') &&
+      a.photo_url.includes('/640px-')
+    );
+    expect(legacyBroken).toEqual([]);
+
+    const withPhotos = assetsDb.filter((a) => typeof a.photo_url === 'string' && a.photo_url.startsWith('https://'));
+    expect(withPhotos.length).toBeGreaterThanOrEqual(95);
+
+    for (const id of [101, 102, 103]) {
+      const site = assetsDb.find((a) => a.id === id);
+      expect(site?.photo_url).toMatch(/^https:\/\//);
+    }
+
+    const cardSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FloatingMapCard.jsx'), 'utf8');
+    expect(cardSrc).toContain('שתפו אתר בוואטסאפ');
+    expect(cardSrc).toContain('Share Site on WhatsApp');
+    expect(cardSrc).toContain('#25D366');
+    expect(cardSrc).toContain('referrerPolicy="no-referrer"');
+    expect(cardSrc).toContain('data-testid="tab-overview"');
+    expect(cardSrc).toContain('data-testid="tab-weather"');
+  });
+
+  it('shows heritage icon (🏛️) rather than water droplet (💧) for Tel Be\'er Sheva archaeological site', async () => {
+    const { getCategoryIconChar, isWaterAsset } = await import('../src/utils/weatherUtils.js');
+    const assetsDb = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'assets_db.json'), 'utf8'));
+    const telBeerSheva = assetsDb.find((a) => a.id === 626);
+    expect(telBeerSheva).toBeTruthy();
+    expect(isWaterAsset(telBeerSheva)).toBe(false);
+    expect(getCategoryIconChar(telBeerSheva)).toBe('🏛️');
+  });
 });

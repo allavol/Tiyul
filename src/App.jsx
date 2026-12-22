@@ -35,6 +35,7 @@ export default function App() {
     if (deepId && initialAssetsData.some((a) => a.id === deepId)) return deepId;
     return null;
   });
+  const [whatIfAlert, setWhatIfAlert] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState(() => loadFavoriteIds());
 
   const handleToggleFavorite = (siteId) => {
@@ -333,6 +334,54 @@ export default function App() {
     setAgentLastDecision(evalResult.reasoning_log);
   };
 
+  // Coordinated What-If Crisis UX Handler
+  const handleWhatIfResult = (meta) => {
+    if (!meta) return;
+    if (meta.type === 'REROUTED') {
+      setAssets((prev) =>
+        prev.map((a) => {
+          const baseStatus = a.vulnerabilities?.includes('Safe Haven') || a.category === 'safe_haven' ? 'SAFE HAVEN' : 'SAFE';
+          if (a.id === meta.fromSiteId) {
+            return { ...a, status: 'REROUTED', rerouteTarget: { id: meta.toSiteId, name: meta.toSiteName }, agentSummary: meta.rationale };
+          }
+          return { ...a, status: baseStatus, rerouteTarget: null, agentSummary: null };
+        })
+      );
+      setActiveRoute({ from: meta.fromSiteId, to: meta.toSiteId });
+      setRecommendedAssetIds([meta.fromSiteId, meta.toSiteId]);
+      setSelectedAssetId(meta.toSiteId);
+      setWhatIfAlert(meta);
+      setAgentStatus('ALERT_REROUTED');
+      setAgentLastDecision(
+        lang === 'en'
+          ? `What-If Simulation: If ${meta.hazardType} hits ${meta.fromSiteNameEn} -> Auto-rerouted to nearest Safe Haven: ${meta.toSiteNameEn} (${meta.distanceKm} km)`
+          : `סימולציית What-If: במקרה של ${meta.hazard} ב-${meta.fromSiteName} ← הועברתם אוטומטית לחלופה הבטוחה הקרובה: ${meta.toSiteName} (${meta.distanceKm} ק״מ)`
+      );
+    } else if (meta.type === 'SAFE_VERIFIED') {
+      setActiveRoute(null);
+      setWhatIfAlert(null);
+      setAgentStatus('SAFE_VERIFIED');
+      setAgentLastDecision(meta.rationale || 'האתר בטוח ומוגן בתרחיש שנבדק.');
+    }
+  };
+
+  // Return cleanly from What-If reroute back to the original inspected site
+  const handleReturnFromWhatIf = (originalSiteId) => {
+    setAssets(
+      initialAssetsData.map((asset) => ({
+        ...asset,
+        status: asset.vulnerabilities?.includes('Safe Haven') || asset.category === 'safe_haven' ? 'SAFE HAVEN' : 'SAFE',
+        rerouteTarget: null,
+        agentSummary: null,
+      }))
+    );
+    setActiveRoute(null);
+    setWhatIfAlert(null);
+    setAgentStatus('ONLINE');
+    setRecommendedAssetIds(null);
+    setSelectedAssetId(originalSiteId || null);
+  };
+
   // 3. Clear Trigger
   const handleClear = () => {
     setAssets(
@@ -344,6 +393,7 @@ export default function App() {
       }))
     );
     setActiveRoute(null);
+    setWhatIfAlert(null);
     setSelectedAssetId(null);
     setShowNationalRadar(false);
     setIsAgentModalOpen(false);
@@ -409,6 +459,8 @@ export default function App() {
             isPanelMode={true}
             lang={lang}
             onProposalsUpdate={(proposals) => {
+              setWhatIfAlert(null);
+              setActiveRoute(null);
               if (proposals && proposals.length > 0) {
                 const nextIds = proposals.map((p) => p.id);
                 setRecommendedAssetIds(nextIds);
@@ -419,6 +471,7 @@ export default function App() {
                 setSelectedAssetId(null);
               }
             }}
+            onWhatIfResult={handleWhatIfResult}
             onSelectSite={(site) => {
               setSelectedAssetId(site.id);
             }}
@@ -435,16 +488,28 @@ export default function App() {
 
           {/* ── Crisis Alert Banner (visible on map when reroute is active) ── */}
           {agentStatus === 'ALERT_REROUTED' && agentLastDecision && (
-            <div className="absolute top-0 left-0 right-0 z-[1100] flex items-center gap-3 px-4 py-2.5 bg-red-600/95 backdrop-blur-sm shadow-lg animate-fade-in pointer-events-auto" dir="rtl">
+            <div
+              data-testid="what-if-map-banner"
+              className="absolute top-0 left-0 right-0 z-[1100] flex items-center gap-3 px-4 py-2.5 bg-red-600/95 backdrop-blur-sm shadow-lg animate-fade-in pointer-events-auto"
+              dir={lang === 'en' ? 'ltr' : 'rtl'}
+            >
               <AlertTriangle size={16} className="text-white flex-shrink-0 animate-pulse" />
-              <p className="text-white text-xs font-bold leading-snug flex-1 truncate">
+              <p className="text-white text-xs font-bold leading-snug flex-1">
                 {agentLastDecision}
               </p>
+              {whatIfAlert?.fromSiteId && (
+                <button
+                  onClick={() => handleReturnFromWhatIf(whatIfAlert.fromSiteId)}
+                  className="flex-shrink-0 bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer"
+                >
+                  {lang === 'en' ? 'Return to site' : 'חזור לאתר המקורי'}
+                </button>
+              )}
               <button
                 onClick={handleClear}
-                className="flex-shrink-0 text-white/70 hover:text-white text-[10px] font-bold underline underline-offset-2 transition"
+                className="flex-shrink-0 text-white/80 hover:text-white text-[10px] font-bold underline underline-offset-2 transition cursor-pointer"
               >
-                איפוס
+                {lang === 'en' ? 'Reset' : 'איפוס'}
               </button>
             </div>
           )}
@@ -490,6 +555,8 @@ export default function App() {
               isLightMode={isLightMode}
               lang={lang}
               recommendedAssetIds={recommendedAssetIds}
+              whatIfAlert={whatIfAlert}
+              onReturnFromWhatIf={handleReturnFromWhatIf}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
               onAskAgentAboutSite={handleAskAgentAboutSite}
@@ -584,6 +651,8 @@ export default function App() {
           isLightMode={isLightMode}
           lang={lang}
           onProposalsUpdate={(proposals) => {
+            setWhatIfAlert(null);
+            setActiveRoute(null);
             if (proposals && proposals.length > 0) {
               const nextIds = proposals.map((p) => p.id);
               setRecommendedAssetIds(nextIds);
@@ -593,6 +662,7 @@ export default function App() {
               setSelectedAssetId(null);
             }
           }}
+          onWhatIfResult={handleWhatIfResult}
           onSelectSite={(site) => {
             setSelectedAssetId(site.id);
           }}
