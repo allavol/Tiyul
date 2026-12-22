@@ -1791,7 +1791,8 @@ export function checkClimateContradictions(message) {
     lower.includes('דרום אדום') || lower.includes('מרבדי כלניות') || lower.includes('תורמוסים')
   );
   const isBloomingSeason = currentMonth === 12 || currentMonth === 1 || currentMonth === 2 || currentMonth === 3;
-  if (mentionsAnemones && !isBloomingSeason && !mentionsWinterMonth) {
+  const mentionsSummerForAnemones = lower.includes('בקיץ') || lower.includes('יולי') || lower.includes('אוגוסט') || lower.includes('יוני') || lower.includes('ספטמבר') || lower.includes('אוקטובר');
+  if (mentionsAnemones && (mentionsSummerForAnemones || (!isBloomingSeason && !mentionsWinterMonth))) {
     return {
       contradiction: true,
       text: `🌸🚫 עונת פריחת הכלניות (פסטיבל "דרום אדום") מתרחשת בחודשי החורף והאביב בלבד (ינואר–מרץ)!\n\nבעונה הנוכחית השדות בדרום יבשים וצהובים ואין פריחה כלל. אם אתם מעוניינים לטייל בדרום כעת, מומלץ לבחור במסלולי מדבר וקניונים נעימים (כמו מכתש רמון או עין עבדת), או ליהנות מבריכות ומעיינות בצפון ובמרכז.\n\n💡 אנא נסחו שוב את שאלתכם או בחרו באחת האפשרויות למטה:`,

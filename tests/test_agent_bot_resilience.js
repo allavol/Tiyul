@@ -678,8 +678,8 @@ await runTest('Edge Case 42: SOS Emergency Distress Trapdoor ("הלכנו לאי
 
 // ── Test 43: Seasonal Contradictions (Anemones & Cherry Picking) ──────
 await runTest('Edge Case 43: Seasonal Contradictions ("דרום אדום ומרבדי כלניות בדרום" & "קטיף דובדבנים")', async () => {
-  // Query 1: Red anemones
-  const anemonesRes = await AgentBotService.processUserMessage('רוצים לראות מחר את פסטיבל דרום אדום ומרבדי כלניות בדרום');
+  // Query 1: Red anemones in August (always off-season regardless of test run date)
+  const anemonesRes = await AgentBotService.processUserMessage('רוצים לראות באוגוסט את פסטיבל דרום אדום ומרבדי כלניות בדרום');
   assert.ok(anemonesRes.text.includes('דרום אדום') || anemonesRes.text.includes('כלניות'), 'Must explain seasonal anemones constraint');
   assert.ok(anemonesRes.text.includes('ינואר–מרץ') || anemonesRes.text.includes('חורף'), 'Must explain bloom occurs in winter/spring');
   assert.strictEqual(anemonesRes.proposals.length, 0, 'Must not return dry summer/autumn fields as blooming');
@@ -726,10 +726,13 @@ await runTest('Edge Case 47: Unapproved Site & Abroad Refusal ("טיול לאר�
   assert.strictEqual(abroadRes.proposals.length, 0, 'Must return 0 proposals for abroad query');
 });
 
-// ── Test 48: Far-Future Date Historical Weather Disclaimer & Confirmation ("25.12") ───
+// ── Test 48: Far-Future Date Historical Weather Disclaimer & Confirmation (dynamic +45 days) ───
 await runTest('Edge Case 48: Far-Future Date (>14 days) Historical Weather Disclaimer & Confirmation', async () => {
+  const futureDate = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
+  const fDay = futureDate.getDate();
+  const fMonth = futureDate.getMonth() + 1;
   // Turn 1: Initial query with far-future date
-  const turn1 = await AgentBotService.processUserMessage('טיול בצפון ב 25.12 עם ילד בן 6');
+  const turn1 = await AgentBotService.processUserMessage(`טיול בצפון ב ${fDay}.${fMonth} עם ילד בן 6`);
   assert.ok(turn1.text.includes('מעבר לטווח') && turn1.text.includes('נתונים היסטוריים'), 'Must state historical seasonal weather disclaimer');
   assert.ok(turn1.text.includes('האם תרצו הצעות') || turn1.text.includes('האם תרצה'), 'Must prompt whether user wants proposals anyway');
   assert.strictEqual(turn1.proposals.length, 0, 'Turn 1 must not output proposals before confirmation');
