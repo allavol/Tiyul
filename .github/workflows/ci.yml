@@ -43,7 +43,8 @@ jobs:
 
       - name: 🏗️ Verify Frontend Build (Vite)
         env:
-          VITE_TOMORROW_IO_API_KEY: ${{ secrets.VITE_TOMORROW_IO_API_KEY || '2HESE6nVPsY0maF3uYCOwT0B3OcAx6lu' }}
+          VITE_TOMORROW_IO_API_KEY: ${{ secrets.VITE_TOMORROW_IO_API_KEY }}
+          VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
         run: npm run build
 
       # 3. Deploy to GitHub Pages on push to main

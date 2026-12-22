@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * Permanent E2E Regression Suite (D-022)
+ * Every bug discovered during live validation is locked into this suite forever.
+ */
+test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
+    });
+  });
+
+  test('BUG-01, BUG-02 & BUG-06: Fast zero-API-key map loads cleanly (no Carto watermark) and What-If NEVER crashes', async ({ page }) => {
+    test.setTimeout(35000);
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Map container must render with real dimensions and zero Carto API-key tiles
+    const mapContainer = page.locator('.leaflet-container');
+    await expect(mapContainer).toBeVisible({ timeout: 10000 });
+    const box = await mapContainer.boundingBox();
+    expect(box.width).toBeGreaterThan(300);
+    expect(box.height).toBeGreaterThan(300);
+
+    // Verify real map tiles loaded cleanly without CartoDB "API KEY REQUIRED" watermark
+    await page.waitForSelector('.leaflet-tile', { timeout: 10000 });
+    const tileUrls = await page.locator('.leaflet-tile').evaluateAll((imgs) => imgs.map((i) => i.src));
+    expect(tileUrls.length).toBeGreaterThan(0);
+    expect(tileUrls.every((u) => !u.includes('cartocdn.com'))).toBe(true);
+
+    // Wait for markers and click a visible marker to open FloatingMapCard
+    const markers = page.locator('.leaflet-marker-icon');
+    await expect(markers.first()).toBeVisible({ timeout: 10000 });
+    await markers.nth(1).click({ force: true });
+
+    const whatIfBtn = page.locator('button:has-text("What-If")').first();
+    await expect(whatIfBtn).toBeVisible({ timeout: 8000 });
+    await whatIfBtn.click();
+
+    // Must NOT crash or empty #root!
+    await page.waitForTimeout(1500);
+    expect(pageErrors).toEqual([]);
+    await expect(page.locator('#root')).not.toBeEmpty();
+    await expect(page.locator('input[type="text"]').first()).toBeVisible();
+  });
+
+  test('BUG-03 & F04: ?lang=en switches to LTR, renders English UI & English bot results without Hebrew UI bleed', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/?lang=en', { waitUntil: 'domcontentloaded' });
+
+    // Verify document direction and English branding
+    const dir = await page.evaluate(() => document.documentElement.dir);
+    expect(dir).toBe('ltr');
+    await expect(page.locator('h1')).toContainText('Tiyuli');
+
+    // Click an English demo prompt and verify English proposal card chrome ("Show on Map")
+    const craterDemo = page.locator('button:has-text("Makhtesh Ramon")').first();
+    await expect(craterDemo).toBeVisible({ timeout: 8000 });
+    await craterDemo.click();
+
+    await expect(page.locator('button:has-text("Show on Map")').first()).toBeVisible({ timeout: 12000 });
+
+    // Clicking a proposal zooms in and opens FloatingMapCard
+    await page.locator('button:has-text("Show on Map")').first().click();
+    await expect(page.locator('a[href*="waze.com"]').first()).toBeVisible({ timeout: 8000 });
+  });
+
+  test('BUG-05 & F03: Paid site displays official payment link and context filter pills never clip in RTL', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/?lang=he', { waitUntil: 'domcontentloaded' });
+
+    // Ask directly for a known paid site (Ein Hemed / Aqua Bella)
+    const input = page.locator('input[type="text"]').first();
+    const sendBtn = page.locator('button:has(svg.lucide-send)').first();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+    await input.fill('ספר לי על עין חמד');
+    await sendBtn.click();
+
+    // Paid site card auto-opens and shows official payment link
+    await expect(page.locator('[data-testid="paid-entry-link"]')).toBeVisible({ timeout: 12000 });
+
+    // Now test 4 context pills in RTL stay strictly inside chat panel width
+    await expect(input).toBeEnabled({ timeout: 10000 });
+    await input.fill('טיול מים בצפון מחר עם ילד בן 4');
+    await sendBtn.click();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+
+    const pillBar = page.locator('[data-testid="context-filter-bar"]').first();
+    if (await pillBar.isVisible()) {
+      const barBox = await pillBar.boundingBox();
+      const pills = pillBar.locator('button');
+      const count = await pills.count();
+      for (let i = 0; i < count; i++) {
+        const pBox = await pills.nth(i).boundingBox();
+        expect(pBox.x).toBeGreaterThanOrEqual(barBox.x - 2);
+        expect(pBox.x + pBox.width).toBeLessThanOrEqual(barBox.x + barBox.width + 2);
+      }
+    }
+  });
+});

@@ -10,6 +10,10 @@ import {
 import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, getSafeAlternatives, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
+import { getSiteHazardScenario } from '../services/AgentBotService';
+import { AnalyticsService } from '../services/AnalyticsService';
+import { t, getAssetDisplayName } from '../i18n/translations';
+import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -30,6 +34,8 @@ export default function FloatingMapCard({
   selectedDayIndex = 0,
   onSelectAlternative,
   isLightMode = false,
+  lang = 'he',
+  onAskAgentAboutSite,
 }) {
   if (!asset) return null;
 
@@ -41,6 +47,12 @@ export default function FloatingMapCard({
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
   const [showAlternatives, setShowAlternatives] = useState(false);
   const [alternatives, setAlternatives] = useState([]);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  // Reset image error state whenever user selects a different site
+  useEffect(() => {
+    setImgFailed(false);
+  }, [asset?.id]);
 
   // Fetch travel time incorporating origin city and target hour traffic
   useEffect(() => {
@@ -114,11 +126,11 @@ export default function FloatingMapCard({
   const ageBadge = getAgeBadge(asset.min_age, isLightMode);
   const categoryIcon = getCategoryIconChar(asset);
 
-  // Fetch live Tomorrow.io weather when viewing "today"
+  // Fetch live Open-Meteo / Tomorrow.io forecast for ANY selected trip day (0..3)
   useEffect(() => {
     let isMounted = true;
-    if (activeDay === 0 && activeScenario === 'NORMAL') {
-      WeatherService.fetchLiveWeather(asset)
+    if (activeScenario === 'NORMAL') {
+      WeatherService.fetchLiveWeather(asset, activeDay)
         .then((data) => {
           if (isMounted && data) setLiveWeather(data);
         })
@@ -129,11 +141,11 @@ export default function FloatingMapCard({
     return () => { isMounted = false; };
   }, [asset?.id, activeDay, activeScenario]);
 
-  // Base weather calculation
-  const effectiveWeather = (liveWeather && activeDay === 0 && activeScenario === 'NORMAL')
+  // Base weather calculation (uses live forecast on any chosen day when available)
+  const effectiveWeather = (liveWeather && activeScenario === 'NORMAL')
     ? {
         ...fallbackWeather,
-        tempVal: parseInt(liveWeather.temp, 10) || fallbackWeather.tempVal,
+        tempVal: liveWeather.tempMax || parseInt(liveWeather.temp, 10) || fallbackWeather.tempVal,
         isTempSafe: liveWeather.isTempSafe,
         isRainSafe: liveWeather.isRainSafe,
         isLive: liveWeather.isLive ?? true,
@@ -160,19 +172,32 @@ export default function FloatingMapCard({
   const isSafe = isPeriodTempSafe && effectiveWeather.isRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
   const isWarning = waterAdvisory && waterAdvisory.level === 'warning';
 
-  // Compute alternatives if unsafe
+  // Compute nearest weather-safe alternatives automatically whenever extreme weather is forecasted on the trip day
+  const extremeWeatherScenario = !effectiveWeather.isRainSafe
+    ? 'FLOOD'
+    : (!isPeriodTempSafe || !effectiveWeather.isTempSafe)
+      ? 'HEATWAVE'
+      : activeScenario;
+
   useEffect(() => {
     if (!isSafe && asset) {
-      setAlternatives(getSafeAlternatives(asset, assetsData, activeScenario, activeDay, 3));
+      setAlternatives(getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 3));
+      // Automatically surface the nearest weather-safe alternative without requiring a manual click
+      setShowAlternatives(true);
     } else {
       setAlternatives([]);
       setShowAlternatives(false);
     }
-  }, [isSafe, asset, activeScenario, activeDay]);
+  }, [isSafe, asset, extremeWeatherScenario, activeDay]);
 
-  // Entry fee label
+  // Entry fee label + official payment/booking link for paid sites
   const isFree = !asset.entry_fee || asset.entry_fee.includes('חינם') || asset.entry_fee.toLowerCase().includes('free');
-  const entryFeeLabel = isFree ? 'חינם' : 'בתשלום';
+  const entryFeeLabel = isFree
+    ? (lang === 'en' ? 'Free' : 'חינם')
+    : (lang === 'en' ? 'Paid Entry' : 'בתשלום');
+  const paymentUrl = !isFree
+    ? (asset.payment_url || asset.booking_url || asset.website || `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`)
+    : null;
 
   // Format hour label
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
@@ -199,46 +224,40 @@ export default function FloatingMapCard({
   return (
     <div 
       className={`fixed top-20 left-3 right-3 sm:absolute sm:top-20 sm:left-5 sm:right-auto sm:w-[380px] z-[1300] backdrop-blur-xl p-3.5 rounded-3xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 ${theme.cardBg}`}
-      style={{ direction: 'rtl' }}
+      style={{ direction: lang === 'en' ? 'ltr' : 'rtl' }}
     >
-      {/* ── 1. Top Header: Title, Waze (Icon Only) & Close X (Swapped) ──────── */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b mb-2.5" style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
+      {/* ── 1. Top Header: Clean Title & Isolated Close X (Option B) ──────── */}
+      <div className="flex items-start justify-between gap-2.5 pb-2 border-b mb-2" style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
         
-        {/* Right side: Site Avatar & Title */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 border shadow-sm" style={{
+        {/* Right side: Site Avatar & Title & Subtitle */}
+        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 border shadow-xs mt-0.5" style={{
             background: isLightMode ? '#f0fdf4' : 'rgba(45,212,191,0.15)',
             borderColor: isLightMode ? '#bbf7d0' : 'rgba(45,212,191,0.3)',
           }}>
             <span>{categoryIcon}</span>
           </div>
-          <div className="min-w-0">
+
+          <div className="min-w-0 flex-1">
             <h3 className={`text-base font-black truncate leading-tight font-display ${theme.titleColor}`}>
-              {asset.name}
+              {getAssetDisplayName(asset, lang)}
             </h3>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap" style={{
-                background: isLightMode ? '#f1f5f9' : 'rgba(255,255,255,0.08)',
-                color: isLightMode ? '#334155' : '#cbd5e1',
-                borderColor: isLightMode ? '#cbd5e1' : 'rgba(255,255,255,0.1)'
-              }}
-              title={getAuthorityFullName(asset.authority_id)}
-              >
-                {formatAuthorityBadge(asset.authority_id)}
-              </span>
-              <span className={`text-[10px] font-bold ${theme.accentText}`}>
+
+            {/* Subtitle row: Region and Travel Time (Single clean line with city picker) */}
+            <div className="flex items-center gap-1.5 mt-1 flex-wrap text-[11px]">
+              <span className={`font-semibold ${theme.accentText}`}>
                 {asset.region}
               </span>
-              {driveInfo?.label && (
+              <span className="text-slate-300 dark:text-zinc-600">•</span>
+              {driveInfo && (
                 <div className="relative inline-block">
                   <button
                     onClick={() => setShowCityPicker((prev) => !prev)}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-200 border-slate-300 dark:border-white/10 hover:border-teal-500 transition flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-xs"
-                    title={`זמן נסיעה מ${originCity} (כולל פקקים לפי שעה). לחץ לשינוי נקודת מוצא`}
+                    className="font-medium text-slate-600 dark:text-zinc-300 hover:text-teal-600 dark:hover:text-teal-400 transition flex items-center gap-1 cursor-pointer"
+                    title={`נסיעה מ${originCity}. לחצו לשינוי נקודת מוצא`}
                   >
-                    <span>⏱️</span>
-                    <span>{driveInfo.shortLabel || driveInfo.label}</span>
-                    <span className="text-[9px] opacity-60">✏️</span>
+                    <span>🚗 כ-{driveInfo.durationMins} דק׳ מ{originCity}</span>
+                    <span className="text-[9px] opacity-70">✏️</span>
                   </button>
 
                   {/* Inline Origin City Picker Popup */}
@@ -269,9 +288,6 @@ export default function FloatingMapCard({
                           </option>
                         ))}
                       </select>
-                      <div className="text-[9px] text-slate-400 mt-1.5 leading-tight">
-                        החישוב מתעדכן אוטומטית לפי שעת היציאה בסליידר ועומסי הפקקים
-                      </div>
                     </div>
                   )}
                 </div>
@@ -280,49 +296,8 @@ export default function FloatingMapCard({
           </div>
         </div>
 
-        {/* Left side: Waze (Icon Only) & Close X (X on far edge, Waze next to it) */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Waze Navigation Button — Authentic Waze Icon */}
-          <a
-            href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="נווט עם Waze לשטח"
-            aria-label="נווט עם Waze"
-            className="w-8 h-8 rounded-full bg-[#33ccff] hover:bg-[#28b8eb] flex items-center justify-center shadow-md transition active:scale-95 border border-[#1cb8e8]/30"
-          >
-            {/* Authentic Waze Vector (White body, wheels, eyes, smile) */}
-            <svg className="w-5 h-5" viewBox="0 0 32 32" fill="none">
-              {/* Black Wheels */}
-              <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
-              <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
-              
-              {/* White Waze Car Body */}
-              <path 
-                d="M26 15c0-5.523-4.477-10-10-10S6 9.477 6 15c0 2.2.71 4.23 1.92 5.88L6.5 24.5l4.15-1.12C12.18 24.36 14.04 25 16 25c5.523 0 10-4.477 10-10z" 
-                fill="#ffffff" 
-                stroke="#0f172a" 
-                strokeWidth="1.6" 
-                strokeLinejoin="round"
-              />
-              
-              {/* Left Eye */}
-              <circle cx="12" cy="14" r="1.5" fill="#0f172a" />
-              
-              {/* Right Eye */}
-              <circle cx="20" cy="14" r="1.5" fill="#0f172a" />
-              
-              {/* Smile */}
-              <path 
-                d="M12.5 17.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8" 
-                stroke="#0f172a" 
-                strokeWidth="1.6" 
-                strokeLinecap="round" 
-              />
-            </svg>
-          </a>
-
-          {/* Close Button (X on far-left edge) */}
+        {/* Left side: Isolated Clean Close X (Zero Collision) */}
+        <div className="shrink-0 pt-0.5">
           <button
             onClick={onClose}
             className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 ${
@@ -338,59 +313,95 @@ export default function FloatingMapCard({
         </div>
       </div>
 
-      {/* ── 1.5 Hero Photo ───────────────────────────────────────────────────── */}
-      {asset.photo_url && (
-        <div className="w-full h-36 rounded-2xl overflow-hidden mb-2.5 bg-slate-900 flex-shrink-0">
-          <img
-            src={asset.photo_url}
-            alt={asset.name_en || asset.name}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
-          />
-        </div>
-      )}
+      {/* ── 1.5 Hero Visual Cover (129/129: Verified Photo or Curated Region Hero — F07) ── */}
+      {(() => {
+        const photoUrl = getSitePhotoUrl(asset);
+        const hero = getRegionHeroTheme(asset);
+        if (photoUrl && !imgFailed) {
+          return (
+            <div className="w-full h-36 rounded-2xl overflow-hidden mb-2.5 bg-slate-900 flex-shrink-0 relative">
+              <img
+                src={photoUrl}
+                alt={getAssetDisplayName(asset, lang)}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                onError={() => setImgFailed(true)}
+              />
+            </div>
+          );
+        }
+        return (
+          <div
+            data-testid="region-hero-fallback"
+            className="w-full h-24 rounded-2xl overflow-hidden mb-2.5 flex-shrink-0 relative flex items-end p-3 text-white shadow-inner"
+            style={{ background: hero.gradient }}
+          >
+            <svg
+              viewBox="0 0 400 110"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
+              aria-hidden="true"
+            >
+              <path d={hero.silhouette} fill="#0f172a" />
+            </svg>
+            <div className="relative z-10 flex items-center gap-2">
+              <span className="text-lg leading-none">{hero.icon}</span>
+              <span className="text-[11px] font-bold tracking-tight drop-shadow-sm">
+                {lang === 'en' ? hero.labelEn : hero.labelHe}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
 
-      {/* ── 2. Upper Metrics: 4 Clean Universal Status Chips ────────────────── */}
-      {/* No redundant icons, no Tel Aviv assumptions */}
-      <div className="grid grid-cols-4 gap-1.5 mb-2.5">
-        
-        {/* Metric 1: Min Age */}
-        <div className={`p-1.5 rounded-2xl border flex flex-col items-center justify-center text-center ${theme.boxBg}`}>
-          <span className="text-[9.5px] font-bold text-slate-400">גיל מומלץ</span>
-          <span className={`text-xs font-bold mt-0.5 px-2 py-0.5 rounded-lg border leading-tight flex items-center gap-1 ${ageBadge.color}`}>
-            <span>{ageBadge.icon}</span>
-            <span>{ageBadge.label}</span>
-          </span>
-        </div>
+      {/* ── 2. Upper Metrics: Spotify-Style Horizontal Chips (Option B) ─────── */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5">
+        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${ageBadge.color}`}>
+          <span>{ageBadge.icon}</span>
+          <span>{ageBadge.label}</span>
+        </span>
 
-        {/* Metric 2: Strollers (Text only) */}
-        <div className={`p-1.5 rounded-2xl border flex flex-col items-center justify-center text-center ${theme.boxBg}`}>
-          <span className="text-[9.5px] font-bold text-slate-400">עגלות</span>
-          <span className={`text-[11px] font-bold mt-0.5 ${asset.stroller_accessible ? 'text-emerald-500 font-black' : isLightMode ? 'text-slate-600' : 'text-zinc-400'}`}>
-            {asset.stroller_accessible ? 'נגיש ✓' : 'ללא עגלות'}
-          </span>
-        </div>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${
+          asset.stroller_accessible 
+            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' 
+            : isLightMode ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-slate-800 text-zinc-400 border-white/10'
+        }`}>
+          <span>♿</span>
+          <span>{asset.stroller_accessible ? 'נגיש לעגלות' : 'ללא עגלות'}</span>
+        </span>
 
-        {/* Metric 3: Trail Distance / Difficulty (Universal metric, no Tel Aviv) */}
-        <div className={`p-1.5 rounded-2xl border flex flex-col items-center justify-center text-center ${theme.boxBg}`}>
-          <span className="text-[9.5px] font-bold text-slate-400">מסלול</span>
-          <span className={`text-[11px] font-black mt-0.5 ${theme.titleColor}`}>
-            {asset.trail_length_km ? `${asset.trail_length_km} ק״מ` : asset.difficulty || 'קל'}
-          </span>
-        </div>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${
+          isLightMode ? 'bg-white text-slate-800 border-slate-200' : 'bg-slate-800 text-zinc-200 border-white/10'
+        }`}>
+          <span>🚶‍♂️</span>
+          <span>{asset.trail_length_km ? `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})` : asset.difficulty || 'מסלול קל'}</span>
+        </span>
 
-        {/* Metric 4: Entry Fee Status */}
-        <div className={`p-1.5 rounded-2xl border flex flex-col items-center justify-center text-center ${theme.boxBg}`}>
-          <span className="text-[9.5px] font-bold text-slate-400">כניסה</span>
-          <span className={`text-[11px] font-bold mt-0.5 px-1 py-0.2 rounded ${
-            isFree 
-              ? 'text-emerald-600 bg-emerald-500/10 dark:text-emerald-300' 
-              : 'text-amber-700 bg-amber-500/15 dark:text-amber-300 font-black'
-          }`}>
-            {entryFeeLabel}
+        {isFree ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-emerald-700 bg-emerald-500/10 dark:text-emerald-300 border-emerald-500/30">
+            <span>🎟️</span>
+            <span>{entryFeeLabel}</span>
           </span>
-        </div>
+        ) : (
+          <a
+            href={paymentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="paid-entry-link"
+            title={lang === 'en' ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
+            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-amber-900 bg-amber-500/20 hover:bg-amber-500/30 dark:text-amber-200 border-amber-500/40 underline underline-offset-2 transition cursor-pointer"
+          >
+            <span>💳</span>
+            <span>{lang === 'en' ? 'Paid — Fees & Tickets ↗' : 'בתשלום · פרטי תשלום ↗'}</span>
+          </a>
+        )}
+
+        {asset.type?.includes('מים') && (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">
+            <span>💧</span>
+            <span>מעיינות ומים</span>
+          </span>
+        )}
       </div>
 
       {/* ── 3. Water Advisory Banner (if active) ───────────────────────────── */}
@@ -410,11 +421,11 @@ export default function FloatingMapCard({
 
       {/* ── 4. 4-Day Forecast Strip ────────────────────────────────────────── */}
       <div className={`p-2 rounded-2xl border mb-2.5 ${theme.boxBg}`}>
-        <div className="flex items-center justify-between mb-1.5 px-1">
+        <div className="flex items-center justify-between mb-1.5 px-1 gap-2">
           <span className={`text-[10px] font-bold uppercase tracking-wider ${theme.subTextColor}`}>
-            תחזית 4 ימים
+            תחזית ל-4 ימים
           </span>
-          <span className={`text-[10px] font-mono font-bold ${theme.accentText}`}>
+          <span className={`text-[10px] font-bold truncate ${theme.accentText}`}>
             {fourDaysForecast[activeDay]?.label} ({fourDaysForecast[activeDay]?.dateStr})
           </span>
         </div>
@@ -570,53 +581,127 @@ export default function FloatingMapCard({
         </span>
       </div>
 
-      {/* ── 7. Safe Alternatives Drawer (if conditions are unsafe) ─────────── */}
-      {!isSafe && alternatives.length > 0 && (
-        <div className="mb-2">
-          {!showAlternatives ? (
-            <button 
-              onClick={() => setShowAlternatives(true)}
-              className="w-full flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold py-1.5 rounded-xl border border-emerald-500/30 transition text-xs shadow-sm"
+      {/* ── Dual Action Hub: Waze Navigation & What-If Simulation (Option B) ── */}
+      <div className="grid grid-cols-2 gap-2 mb-2.5">
+        {/* Waze Primary CTA Button */}
+        <a
+          href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
+          title={t(lang, 'wazeCta')}
+          aria-label={t(lang, 'wazeCta')}
+          className="py-2.5 px-3 rounded-2xl font-bold text-xs bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-md flex items-center justify-center gap-1.5 transition active:scale-98 border border-[#1cb8e8]/40"
+        >
+          {/* Authentic Waze Vector */}
+          <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none">
+            <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
+            <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
+            <path 
+              d="M26 15c0-5.523-4.477-10-10-10S6 9.477 6 15c0 2.2.71 4.23 1.92 5.88L6.5 24.5l4.15-1.12C12.18 24.36 14.04 25 16 25c5.523 0 10-4.477 10-10z" 
+              fill="#ffffff" 
+              stroke="#0f172a" 
+              strokeWidth="1.6" 
+              strokeLinejoin="round"
+            />
+            <circle cx="12" cy="14" r="1.5" fill="#0f172a" />
+            <circle cx="20" cy="14" r="1.5" fill="#0f172a" />
+            <path 
+              d="M12.5 17.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8" 
+              stroke="#0f172a" 
+              strokeWidth="1.6" 
+              strokeLinecap="round" 
+            />
+          </svg>
+          <span className="truncate font-black">{t(lang, 'wazeCta')}</span>
+        </a>
+
+        {/* What-If Simulation Button */}
+        {onAskAgentAboutSite && (() => {
+          const scenario = getSiteHazardScenario(asset);
+          return (
+            <button
+              onClick={() => {
+                AnalyticsService.track('what_if_crisis_triggered', {
+                  scenario: scenario.type || 'hazard',
+                  site_id: asset.id,
+                  region_group: asset.region_group || 'unknown',
+                  lang,
+                });
+                onAskAgentAboutSite(asset, scenario.prompt);
+              }}
+              className={`py-2.5 px-3 rounded-2xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-98 shadow-xs cursor-pointer ${
+                isLightMode
+                  ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300'
+                  : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
+              }`}
+              title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
             >
-              <Sparkles size={13} />
-              <span>הצג {alternatives.length} חלופות בטוחות באזור</span>
+              <ShieldAlert size={14} className="text-amber-500 shrink-0" />
+              <span className="truncate">{t(lang, 'whatIfBtn')}</span>
             </button>
-          ) : (
-            <div className={`p-2 rounded-2xl border space-y-1.5 ${theme.boxBg}`}>
-              <h5 className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                חלופות מאובטחות
+          );
+        })()}
+      </div>
+
+      {/* ── 7. Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) ── */}
+      {!isSafe && alternatives.length > 0 && (
+        <div className="mb-2" data-testid="auto-safe-alternatives">
+          <div className={`p-2.5 rounded-2xl border space-y-1.5 ${
+            isLightMode
+              ? 'bg-emerald-50/80 border-emerald-300'
+              : 'bg-emerald-950/30 border-emerald-500/30'
+          }`}>
+            <div className="flex items-center justify-between gap-2">
+              <h5 className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                <Sparkles size={13} />
+                <span>
+                  {lang === 'en'
+                    ? 'Extreme weather forecast — Nearest safe alternative:'
+                    : 'זוהה מזג אוויר קיצוני ביום הטיול — החלופה הבטוחה הקרובה ביותר:'}
+                </span>
               </h5>
-              {alternatives.map((alt) => (
-                <div 
-                  key={alt.id}
-                  onClick={() => onSelectAlternative && onSelectAlternative(alt)}
-                  className={`flex items-center justify-between p-1.5 rounded-lg border cursor-pointer transition ${
-                    isLightMode 
-                      ? 'bg-white hover:bg-emerald-50 border-slate-200' 
+            </div>
+            {alternatives.map((alt, idx) => (
+              <div
+                key={alt.id}
+                onClick={() => onSelectAlternative && onSelectAlternative(alt)}
+                className={`flex items-center justify-between p-2 rounded-xl border cursor-pointer transition ${
+                  idx === 0
+                    ? isLightMode
+                      ? 'bg-white hover:bg-emerald-100/70 border-emerald-400 shadow-xs'
+                      : 'bg-slate-900/90 hover:bg-emerald-900/40 border-emerald-400/50'
+                    : isLightMode
+                      ? 'bg-white/80 hover:bg-emerald-50 border-slate-200'
                       : 'bg-slate-950/60 hover:bg-slate-900 border-white/[0.04]'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm shrink-0">{getCategoryIconChar(alt)}</span>
-                    <div className="flex flex-col min-w-0">
-                      <span className={`text-[10.5px] font-bold truncate ${theme.titleColor}`}>{alt.name}</span>
-                      <span className={`text-[8.5px] truncate ${theme.subTextColor}`}>{alt.region}</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end shrink-0">
-                    <span className={`text-[9.5px] font-mono ${theme.subTextColor}`}>{alt.distanceKm.toFixed(1)} ק"מ</span>
-                    <span className="text-[7.5px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1 py-0.2 rounded font-bold">בטוח ✓</span>
+                }`}
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm shrink-0">{getCategoryIconChar(alt)}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className={`text-[11px] font-bold truncate ${theme.titleColor}`}>
+                      {getAssetDisplayName(alt, lang)}
+                    </span>
+                    <span className={`text-[9px] truncate ${theme.subTextColor}`}>{alt.region}</span>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+                <div className="flex flex-col items-end shrink-0">
+                  <span className={`text-[9.5px] font-mono ${theme.subTextColor}`}>
+                    {alt.distanceKm.toFixed(1)} {lang === 'en' ? 'km' : 'ק"מ'}
+                  </span>
+                  <span className="text-[8px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded font-bold">
+                    {idx === 0 ? (lang === 'en' ? 'Closest Safe ✓' : 'הכי קרוב ובטוח ✓') : (lang === 'en' ? 'Safe ✓' : 'בטוח ✓')}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {/* ── 8. Compact Safety Disclaimer (Subtle 1-Line Text) ──────────────── */}
       <div className={`text-[9.5px] leading-relaxed text-center pt-1.5 pb-0.5 border-t ${theme.subTextColor}`} style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
-        הנתונים מבוססים על מודלים ואומדנים. חובה לוודא אישור פתיחה והתרעות באתר רט״ג טרם היציאה.
+        {t(lang, 'cardDisclaimer')}
       </div>
 
       {/* ── 9. Live Source & Attribution Footer ────────────────────────────── */}

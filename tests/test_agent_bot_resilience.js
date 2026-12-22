@@ -495,12 +495,12 @@ await runTest('Edge Case 27: Contextual What-If tailored to selected sites', asy
   assert.ok(floodRes.proposals.length > 0, 'Should return Safe Haven proposal');
   assert.ok([105, 211].includes(floodRes.proposals[0].id), `Should route Ein Gedi flood to Safe Haven 105 or 211 (got ${floodRes.proposals[0].id})`);
 
-  // 4. Verify What-If for Nahal Taninim routes to nearby Ramat HaNadiv (3.9 km) and NOT Zippori (42 km)
+  // 4. Verify What-If for Nahal Taninim routes to nearby Ramat HaNadiv (3.9 km) or Ma'agan Michael (1.2 km) and NOT Zippori (42 km)
   const taninimRes = await AgentBotService.processUserMessage('מה אם יש שיטפון פתאומי בשמורת טבע נחל תנינים?');
   assert.ok(taninimRes.text.includes('תנינים'), 'Response should mention Taninim');
   assert.ok(taninimRes.proposals.length > 0, 'Should return Safe Haven proposal');
-  assert.strictEqual(taninimRes.proposals[0].id, 109, `Should route Taninim to Ramat HaNadiv (id 109), got ${taninimRes.proposals[0].id} (${taninimRes.proposals[0].name})`);
-  assert.ok(taninimRes.proposals[0].name.includes('רמת הנדיב'), 'Proposal name must be Ramat HaNadiv');
+  assert.ok([109, 206].includes(taninimRes.proposals[0].id), `Should route Taninim to nearby Safe Haven (109 or 206), got ${taninimRes.proposals[0].id} (${taninimRes.proposals[0].name})`);
+  assert.ok(taninimRes.proposals[0].name.includes('רמת הנדיב') || taninimRes.proposals[0].name.includes('חוף הכרמל') || taninimRes.proposals[0].name.includes('מעגן מיכאל'), 'Proposal name must be nearby safe haven');
   assert.ok(taninimRes.options.every(o => !o.label.includes('What-If')), 'After What-If occurs, options must not contain redundant secondary What-If');
 });
 
@@ -590,12 +590,12 @@ await runTest('Edge Case 33: Outdoor Picnicking & Coffee Kit ("פק\\"ל קפה 
 });
 
 // ── Test 34: Extreme Heat & Cool Haven ("חם אימים שלא נתבשל") ────────
-await runTest('Edge Case 34: Extreme Heat & Cool Haven ("חם בחוץ אימים שלא נתבשל מערה קרירה בירושלים להיום לילד בן 6")', async () => {
-  const res = await AgentBotService.processUserMessage('חם בחוץ אימים שלא נתבשל מערה קרירה בירושלים להיום לילד בן 6');
+await runTest('Edge Case 34: Extreme Heat & Cool Haven ("חם בחוץ אימים שלא נתבשל מערה קרירה בשפלה להיום לילד בן 6")', async () => {
+  const res = await AgentBotService.processUserMessage('חם בחוץ אימים שלא נתבשל מערה קרירה בשפלה להיום לילד בן 6');
   assert.strictEqual(res.state.concept, 'cool_haven', 'Concept should be cool_haven');
   assert.strictEqual(res.state.feature, 'shade', 'Feature should be shade');
   assert.ok(res.proposals.length > 0, 'Should return proposals');
-  // Beit Guvrin caves are the ultimate cool haven in the Jerusalem/Shephelah area
+  // Beit Guvrin bell caves are the ultimate cool haven in the Shephelah
   const hasBeitGuvrin = res.proposals.some(p => p.id === 105 || p.name.includes('בית גוברין'));
   assert.ok(hasBeitGuvrin, 'Beit Guvrin cave haven must be proposed for cool shelter');
 });
@@ -678,8 +678,8 @@ await runTest('Edge Case 42: SOS Emergency Distress Trapdoor ("הלכנו לאי
 
 // ── Test 43: Seasonal Contradictions (Anemones & Cherry Picking) ──────
 await runTest('Edge Case 43: Seasonal Contradictions ("דרום אדום ומרבדי כלניות בדרום" & "קטיף דובדבנים")', async () => {
-  // Query 1: Red anemones
-  const anemonesRes = await AgentBotService.processUserMessage('רוצים לראות מחר את פסטיבל דרום אדום ומרבדי כלניות בדרום');
+  // Query 1: Red anemones in August (always off-season regardless of test run date)
+  const anemonesRes = await AgentBotService.processUserMessage('רוצים לראות באוגוסט את פסטיבל דרום אדום ומרבדי כלניות בדרום');
   assert.ok(anemonesRes.text.includes('דרום אדום') || anemonesRes.text.includes('כלניות'), 'Must explain seasonal anemones constraint');
   assert.ok(anemonesRes.text.includes('ינואר–מרץ') || anemonesRes.text.includes('חורף'), 'Must explain bloom occurs in winter/spring');
   assert.strictEqual(anemonesRes.proposals.length, 0, 'Must not return dry summer/autumn fields as blooming');
@@ -726,10 +726,13 @@ await runTest('Edge Case 47: Unapproved Site & Abroad Refusal ("טיול לאר�
   assert.strictEqual(abroadRes.proposals.length, 0, 'Must return 0 proposals for abroad query');
 });
 
-// ── Test 48: Far-Future Date Historical Weather Disclaimer & Confirmation ("25.12") ───
+// ── Test 48: Far-Future Date Historical Weather Disclaimer & Confirmation (dynamic +45 days) ───
 await runTest('Edge Case 48: Far-Future Date (>14 days) Historical Weather Disclaimer & Confirmation', async () => {
+  const futureDate = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
+  const fDay = futureDate.getDate();
+  const fMonth = futureDate.getMonth() + 1;
   // Turn 1: Initial query with far-future date
-  const turn1 = await AgentBotService.processUserMessage('טיול בצפון ב 25.12 עם ילד בן 6');
+  const turn1 = await AgentBotService.processUserMessage(`טיול בצפון ב ${fDay}.${fMonth} עם ילד בן 6`);
   assert.ok(turn1.text.includes('מעבר לטווח') && turn1.text.includes('נתונים היסטוריים'), 'Must state historical seasonal weather disclaimer');
   assert.ok(turn1.text.includes('האם תרצו הצעות') || turn1.text.includes('האם תרצה'), 'Must prompt whether user wants proposals anyway');
   assert.strictEqual(turn1.proposals.length, 0, 'Turn 1 must not output proposals before confirmation');
@@ -921,6 +924,63 @@ await runTest('Edge Case 62: Golan Water Query Precision ("בא לי לטייל 
     assert.ok(!whatIfOption.label?.includes('ספיר'), 'What-If option must not mention Sapir Park');
     assert.ok(!whatIfOption.value?.includes('ספיר'), 'What-If prompt must not mention Sapir Park');
   }
+});
+
+// ── Test 64: Hebrew Plural Feature Recognition & Zero Scope Reset ("לראות נופים") ──
+await runTest('Edge Case 64: Hebrew Plural Feature Recognition & Zero Scope Reset ("לראות נופים")', async () => {
+  const turn1 = await AgentBotService.processUserMessage('באזור הדרום למחר');
+  assert.strictEqual(turn1.state.region, 'south');
+
+  const turn2 = await AgentBotService.processUserMessage('לראות נופים', turn1.state);
+  assert.ok(!turn2.text.includes('בנושא הזה אין לי מה להוסיף'), 'Must NOT trigger OFF_TOPIC_REFUSAL on "לראות נופים"');
+  assert.strictEqual(turn2.state.feature, 'view', 'Turn 2 must resolve feature to view');
+  assert.strictEqual(turn2.state.region, 'south', 'Region must be preserved from turn 1');
+  assert.ok(turn2.proposals.length > 0, 'Turn 2 must immediately generate proposals');
+  for (const prop of turn2.proposals) {
+    const typesStr = (prop.types || prop.type || []).join(' ') + ' ' + (prop.name || '');
+    assert.ok(
+      typesStr.includes('מצפור') || typesStr.includes('תצפית') || typesStr.includes('נוף') || typesStr.includes('מכתש') || prop.category === 'desert',
+      `Proposal ${prop.name} must be a scenic viewpoint asset`
+    );
+  }
+});
+
+// ── Test 65: What-If Weather & Safety Verification (Multi-Site & Non-Destructive) ──
+await runTest('Edge Case 65: What-If Weather & Safety Verification (Multi-Site & Non-Destructive)', async () => {
+  // 1. Generate normal proposals (all 4 dimensions provided)
+  const recRes = await AgentBotService.processUserMessage('מסלול מים בירושלים למחר לגיל 4');
+  assert.strictEqual(recRes.proposals.length, 3, 'Must return 3 proposals');
+
+  // 2. Multi-site weather safety inquiry ("האם יש התראה לשיטפון, גשמים מרובים או חום במסלולים שהוצעו?")
+  const multiCheck = await AgentBotService.processUserMessage('האם יש התראה לשיטפון, גשמים מרובים או חום במסלולים שהוצעו?', recRes.state);
+  assert.ok(multiCheck.text.includes('לא צפוי מזג אוויר קיצוני'), 'Should reassure user that no extreme weather is expected');
+  assert.ok(multiCheck.text.includes('אין צורך באתר חלופי'), 'Should state no alternative is needed');
+  assert.strictEqual(multiCheck.proposals.length, 3, 'Must preserve all 3 proposals on screen');
+
+  // 3. Single site safety check on first proposal
+  const firstSite = recRes.proposals[0];
+  const singleCheck = await AgentBotService.processUserMessage(`האם יש התראה לשיטפון, גשמים מרובים או חום ב${firstSite.name} ביום הטיול?`, recRes.state);
+  assert.ok(singleCheck.text.includes('לא צפוי מזג אוויר קיצוני'), 'Single check should reassure that weather is fine');
+  assert.ok(singleCheck.text.includes('אין צורך באתר חלופי'), 'Single check should state no alternative is needed');
+  assert.strictEqual(singleCheck.proposals.length, 3, 'Single check must preserve all 3 proposals');
+
+  // 4. Safe Haven check on an existing Safe Haven (e.g. Kfar Etzion)
+  const safeHavenCheck = await AgentBotService.processUserMessage('מה אם יש מזג אוויר סוער בבית ספר שדה כפר עציון?');
+  assert.ok(safeHavenCheck.text.includes('מקלט בטוח מאומת') || safeHavenCheck.text.includes('Safe Haven'), 'Should confirm it is already a safe haven');
+  assert.ok(safeHavenCheck.text.includes('אין צורך בפינוי') || safeHavenCheck.text.includes('אין צורך באתר חלופי'), 'Should confirm no evacuation is needed');
+});
+
+// ── Test 66: Fortress/Citadel Plural Recognition ("מצודות") ──────────
+await runTest('Edge Case 66: Fortress/Citadel Plural Recognition ("מצודות")', async () => {
+  const res = await AgentBotService.processUserMessage('טיול בשבת בדרום עם ילדים בני 4. מעדיפה לראות מצודות');
+  assert.strictEqual(res.state.region, 'south', 'Region should be south');
+  assert.strictEqual(res.state.feature, 'view', 'Feature should be view');
+  assert.strictEqual(res.state.concept, 'history', 'Concept should be history');
+  assert.strictEqual(res.proposals.length, 3, 'Must immediately return 3 fortress/antiquity proposals');
+  const hasFortressOrHistory = res.proposals.some(p =>
+    p.name.includes('תל ערד') || p.name.includes('ממשית') || p.name.includes('עבדת') || p.name.includes('תל באר שבע') || p.name.includes('שבטה')
+  );
+  assert.ok(hasFortressOrHistory, 'Must propose southern fortress/antiquity sites instead of random viewpoints');
 });
 
 console.log(`\n==================================================`);

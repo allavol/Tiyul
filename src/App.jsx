@@ -7,9 +7,12 @@ import AgentOperationsModal from './components/AgentOperationsModal';
 import AgentChatBot from './components/AgentChatBot';
 import LuxeTopBar from './components/LuxeTopBar';
 import OnboardingModal from './components/OnboardingModal';
+import ConsentPill from './components/ConsentPill';
 import { AgentService } from './services/AgentService';
+import { AnalyticsService } from './services/AnalyticsService';
 import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
+import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
 
 export default function App() {
   // Initialize assets from assets_db.json
@@ -38,6 +41,28 @@ export default function App() {
   const [recommendedAssetIds, setRecommendedAssetIds] = useState(null); // null when showing all, or array of IDs
   const [chatBotQueryTrigger, setChatBotQueryTrigger] = useState(null);
   const [isLightMode, setIsLightMode] = useState(true);
+  // ── UI Language (Hebrew RTL default <-> English LTR for LinkedIn evaluators) ──
+  const [lang, setLang] = useState(() => getInitialLang());
+
+  useEffect(() => {
+    applyDocumentLang(lang);
+    setStoredLang(lang);
+  }, [lang]);
+
+  useEffect(() => {
+    AnalyticsService.initIfConsented({
+      lang,
+      theme: isLightMode ? 'light' : 'dark',
+    });
+  }, []);
+
+  const handleToggleLang = () => {
+    setLang((prev) => {
+      const next = prev === 'he' ? 'en' : 'he';
+      AnalyticsService.track('language_switch', { from_lang: prev, to_lang: next });
+      return next;
+    });
+  };
   // ── Origin / Departure City ──
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
 
@@ -77,10 +102,12 @@ export default function App() {
   });
   const handleDismissOnboarding = () => {
     try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
+    AnalyticsService.track('onboarding_action', { action: 'dismiss', lang });
     setShowOnboarding(false);
   };
   const handleOnboardingCTA = () => {
     try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
+    AnalyticsService.track('onboarding_action', { action: 'cta_start', lang });
     setShowOnboarding(false);
     setIsChatBotOpen(true);
   };
@@ -105,9 +132,9 @@ export default function App() {
   }, [isAgentModalOpen, isChatBotOpen, selectedAssetId, showNationalRadar]);
 
   // Trigger conversational agent briefing for a specific site
-  const handleAskAgentAboutSite = (asset) => {
+  const handleAskAgentAboutSite = (asset, customPrompt) => {
     setIsChatBotOpen(true);
-    setChatBotQueryTrigger(`ספר לי על ${asset.name}`);
+    setChatBotQueryTrigger(customPrompt || `ספר לי על ${asset.name}`);
   };
 
   // Filtered & Sorted Assets Pipeline
@@ -338,6 +365,8 @@ export default function App() {
         totalAssetsCount={initialAssetsData.length}
         visibleAssetsCount={filteredAssets.length}
         isLightMode={isLightMode}
+        lang={lang}
+        onToggleLang={handleToggleLang}
       />
 
       {/* ── Main Content Area ── */}
@@ -354,6 +383,7 @@ export default function App() {
             onClose={() => {}}
             isLightMode={isLightMode}
             isPanelMode={true}
+            lang={lang}
             onProposalsUpdate={(proposals) => {
               if (proposals && proposals.length > 0) {
                 setRecommendedAssetIds(proposals.map((p) => p.id));
@@ -368,54 +398,6 @@ export default function App() {
             queryTrigger={chatBotQueryTrigger}
             onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
           />
-
-          {/* ── Crisis Scenario Strip (desktop AI panel bottom) ── */}
-          <div className={`flex-shrink-0 px-4 py-3 border-t ${isLightMode ? 'border-zinc-200 bg-zinc-50' : 'border-white/[0.06] bg-brand-deep/60'}`} dir="rtl">
-            <p className={`text-[9px] font-bold uppercase tracking-widest mb-2 ${isLightMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              בדוק תרחיש בטיחות
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={handleSimulateFlood}
-                disabled={isProcessing || agentStatus === 'ALERT_REROUTED'}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[11px] font-bold transition border active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isLightMode
-                    ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
-                    : 'bg-blue-500/10 text-blue-300 border-blue-500/30 hover:bg-blue-500/20'
-                }`}
-                title="סמלץ גשם כבד — הסוכן יחסום אתרי שיטפון וינתב למקלט הקרוב"
-              >
-                <CloudRain size={13} />
-                <span>גשם / שיטפון</span>
-              </button>
-              <button
-                onClick={handleSimulateHeatwave}
-                disabled={isProcessing || agentStatus === 'ALERT_REROUTED'}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[11px] font-bold transition border active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isLightMode
-                    ? 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100'
-                    : 'bg-orange-500/10 text-orange-300 border-orange-500/30 hover:bg-orange-500/20'
-                }`}
-                title="סמלץ שרב קיצוני — הסוכן יחסום אתרים חשופים וינתב למקלט מוצל"
-              >
-                <Flame size={13} />
-                <span>שרב קיצוני</span>
-              </button>
-              {agentStatus === 'ALERT_REROUTED' && (
-                <button
-                  onClick={handleClear}
-                  className={`flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl text-[11px] font-bold transition border active:scale-95 ${
-                    isLightMode
-                      ? 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200'
-                      : 'bg-white/[0.06] text-zinc-400 border-white/[0.1] hover:bg-white/[0.12]'
-                  }`}
-                  title="איפוס מצב החירום"
-                >
-                  <RotateCcw size={13} />
-                </button>
-              )}
-            </div>
-          </div>
         </aside>
 
         {/* ── Map Panel ── */}
@@ -461,6 +443,14 @@ export default function App() {
               onSelectAsset={(id) => {
                 setSelectedAssetId(id);
                 setShowNationalRadar(false);
+                const chosen = assets.find((a) => a.id === id);
+                if (chosen) {
+                  AnalyticsService.track('site_card_open', {
+                    site_id: chosen.id,
+                    region_group: chosen.region_group || 'unknown',
+                    lang,
+                  });
+                }
               }}
               onCloseCard={() => setSelectedAssetId(null)}
               activeScenario={activeScenario}
@@ -468,6 +458,7 @@ export default function App() {
               showNationalRadar={showNationalRadar}
               onCloseNationalRadar={() => setShowNationalRadar(false)}
               isLightMode={isLightMode}
+              lang={lang}
               recommendedAssetIds={recommendedAssetIds}
               onAskAgentAboutSite={handleAskAgentAboutSite}
               onClearRecommendations={() => setRecommendedAssetIds(null)}
@@ -532,7 +523,7 @@ export default function App() {
           <div className="absolute top-4 left-4 z-[1000] hidden md:flex items-center gap-2 pointer-events-auto">
             <button
               onClick={() => setIsAgentModalOpen(true)}
-              title="מוח - החלטות וספי בטיחות"
+              title={t(lang, 'safetyCenterTitle')}
               className={`h-9 px-3 rounded-xl glass-panel flex items-center gap-1.5 border shadow-lg transition active:scale-95 text-xs font-bold ${
                 isLightMode
                   ? 'text-teal-800 border-teal-300 bg-white/80 hover:bg-teal-50/80'
@@ -540,7 +531,7 @@ export default function App() {
               }`}
             >
               <ShieldAlert className="w-4 h-4 text-accent animate-pulse" />
-              <span>ניתוח סיכונים</span>
+              <span>{t(lang, 'safetyCenterBtn')}</span>
             </button>
             <button
               onClick={() => setIsLightMode(!isLightMode)}
@@ -561,23 +552,22 @@ export default function App() {
       {showOnboarding && (
         <OnboardingModal
           isLightMode={isLightMode}
+          lang={lang}
           onDismiss={handleDismissOnboarding}
           onCTA={handleOnboardingCTA}
         />
       )}
 
-      {/* Popup: Agent Intelligence & Operations Modal */}
+      {/* Popup: Consumer-Friendly AI Safety Center Modal (F09) */}
       <AgentOperationsModal
         isOpen={isAgentModalOpen}
         onClose={() => setIsAgentModalOpen(false)}
         agentStatus={agentStatus}
         agentLastDecision={agentLastDecision}
-        onSimulateFlood={handleSimulateFlood}
-        onSimulateHeatwave={handleSimulateHeatwave}
-        onSimulatePollution={handleSimulatePollution}
-        onSimulateStroller={handleSimulateStroller}
         onClear={handleClear}
         isProcessing={isProcessing}
+        isLightMode={isLightMode}
+        lang={lang}
       />
 
       {/* Mobile-only: Conversational AI Hiking Bot Drawer */}
@@ -586,6 +576,7 @@ export default function App() {
           isOpen={isChatBotOpen}
           onClose={() => setIsChatBotOpen(false)}
           isLightMode={isLightMode}
+          lang={lang}
           onProposalsUpdate={(proposals) => {
             if (proposals && proposals.length > 0) {
               setRecommendedAssetIds(proposals.map((p) => p.id));
@@ -601,6 +592,8 @@ export default function App() {
           onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
         />
       </div>
+      {/* Lightweight Opt-In GA4 Consent Pill (MOD-05 / D-018) */}
+      <ConsentPill lang={lang} isLightMode={isLightMode} />
     </div>
   );
 }

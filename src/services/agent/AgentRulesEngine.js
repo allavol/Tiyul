@@ -29,12 +29,17 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
   const isAdventureIntent = state.feature === 'adventure' || raw.includes('אתגרי') || raw.includes('סנפלינג') || raw.includes('מצוק');
   const isAdventureSite = types.includes('הרים') || types.includes('אתגרי') || types.includes('מצוק') || types.includes('סנפלינג');
 
+  const isViewIntent = state.feature === 'view' || raw.includes('תצפית') || raw.includes('נוף') || raw.includes('מצפור') || raw.includes('עתיקות') || raw.includes('ארכיאולוגיה') || raw.includes('היסטור') || raw.includes('מצוד') || raw.includes('מבצר');
+  const isViewSite = types.includes('תצפית') || types.includes('מצפור') || types.includes('נוף') || types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('מצוד') || types.includes('מורשת') || types.includes('תל') || types.includes('מערות') || site.category === 'desert';
+
   if (isWaterIntent && isWaterSite) {
     reasons.push('💧 נחל/מים');
   } else if (isShadeIntent && isShadeSite) {
     reasons.push('🌲 יער מוצל');
   } else if (isAdventureIntent && isAdventureSite) {
     reasons.push('🧗 מסלול אתגרי');
+  } else if (isViewIntent && isViewSite) {
+    reasons.push(types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מורשת') || types.includes('מבצר') || types.includes('מצוד') ? '🏛️ עתיקות ומורשת' : '🌅 תצפית נוף');
   }
 
   // 2. Age / Accessibility suitability
@@ -45,8 +50,9 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
   }
 
   // 3. Fallback feature if none pushed yet
-  if (!reasons.some((r) => r.includes('💧') || r.includes('🌲') || r.includes('🧗'))) {
-    if (isWaterSite) reasons.push('💧 נחל/מים');
+  if (!reasons.some((r) => r.includes('💧') || r.includes('🌲') || r.includes('🧗') || r.includes('🌅') || r.includes('🏛️'))) {
+    if (isViewSite) reasons.push(types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מורשת') ? '🏛️ עתיקות ומורשת' : '🌅 תצפית נוף');
+    else if (isWaterSite) reasons.push('💧 נחל/מים');
     else if (isShadeSite) reasons.push('🌲 יער מוצל');
     else if (isAdventureSite) reasons.push('🧗 מסלול אתגרי');
   }
@@ -54,7 +60,7 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
   // 4. Semantic Concept / Theme boosts
   if ((state.concept === 'cool_haven' || raw.includes('קריר') || raw.includes('מערה')) && (types.includes('מער') || site.name.includes('גוברין') || site.category === 'safe_haven')) {
     reasons.push('❄️ מערה קרירה');
-  } else if ((state.concept === 'history' || raw.includes('עתיקות') || raw.includes('ארכיאולוגיה') || raw.includes('תל')) && (types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('תל') || types.includes('מורשת') || types.includes('עיר'))) {
+  } else if ((state.concept === 'history' || raw.includes('עתיקות') || raw.includes('ארכיאולוגיה') || raw.includes('מצוד') || raw.includes('מבצר') || raw.includes('תל')) && (types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('מצוד') || types.includes('תל') || types.includes('מורשת') || types.includes('עיר'))) {
     reasons.push(site.name.includes('תל') ? '🏛️ עתיקות ותל מקראי' : '🏛️ עתיקות ומורשת');
   } else if ((state.concept === 'wildlife' || raw.includes('חיות') || raw.includes('ציפור')) && (types.includes('צפרות') || types.includes('אגם') || types.includes('עופות') || site.name.includes('צבאים') || site.name.includes('גמלא'))) {
     reasons.push('🦅 צפרות וטבע');
@@ -73,6 +79,7 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
     const regionName = site.region === 'north' ? 'צפון' :
                        site.region === 'south' ? 'דרום' :
                        site.region === 'center' ? 'מרכז' :
+                       site.region === 'shephelah' || site.region_group === 'shephelah' ? 'השפלה' :
                        site.region === 'jerusalem' ? 'ירושלים' : site.region;
     reasons.push(`📍 ${regionName}`);
   }
@@ -88,8 +95,8 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
  * @param {string} [rawText=''] - Raw user message text
  * @returns {Array<Object>} Sorted list of ranked candidates
  */
-export function rankCandidates(candidates, state, rawText = '') {
-  const targetAge = Number(state.minAge) || 4;
+export function rankCandidates(candidates, state, rawText = '', semanticScores = null) {
+  const targetAge = (state.minAge !== null && state.minAge !== undefined && !Number.isNaN(Number(state.minAge))) ? Number(state.minAge) : 4;
   const activeSubRegion = state.subRegionKeyword || (
     (rawText.includes('מכתש') || rawText.includes('מכתשים') || rawText.includes('רמון') || rawText.includes('מנסרה')) ? 'crater' :
     (rawText.includes('יהב') || rawText.includes('עין יהב') || rawText.includes('ספיר') || rawText.includes('שיזף')) ? 'yahav' : null
@@ -102,14 +109,22 @@ export function rankCandidates(candidates, state, rawText = '') {
     let scoreA = 0;
     let scoreB = 0;
 
+    // Semantic Embeddings Similarity Boost (when Transformers.js worker is active)
+    if (semanticScores) {
+      const simA = semanticScores[a.id];
+      const simB = semanticScores[b.id];
+      if (typeof simA === 'number' && simA > 0.72) scoreA += Math.round((simA - 0.72) * 120);
+      if (typeof simB === 'number' && simB > 0.72) scoreB += Math.round((simB - 0.72) * 120);
+    }
+
     // Primary nature attraction bonus vs facility / field school / base / night campground
     if (a.name.includes('בית ספר שדה') || aTypes.includes('חניון לילה')) scoreA -= 20;
     if (b.name.includes('בית ספר שדה') || bTypes.includes('חניון לילה')) scoreB -= 20;
 
     // Targeted subregion boosts
     if (activeSubRegion === 'crater') {
-      if (aTypes.includes('מכתש') || a.name.includes('מכתש') || a.name.includes('רמון') || a.name.includes('מנסרה') || a.name.includes('יורקעם')) scoreA += 40;
-      if (bTypes.includes('מכתש') || b.name.includes('מכתש') || b.name.includes('רמון') || b.name.includes('מנסרה') || b.name.includes('יורקעם')) scoreB += 40;
+      if (aTypes.includes('מכתש') || a.name.includes('מכתש') || a.name.includes('רמון') || a.name.includes('מנסרה') || a.name.includes('יורקעם')) scoreA += 100;
+      if (bTypes.includes('מכתש') || b.name.includes('מכתש') || b.name.includes('רמון') || b.name.includes('מנסרה') || b.name.includes('יורקעם')) scoreB += 100;
     } else if (activeSubRegion === 'yahav') {
       if (aTypes.includes('עין יהב') || a.name.includes('יהב') || a.name.includes('ספיר') || a.name.includes('שיזף')) scoreA += 40;
       if (bTypes.includes('עין יהב') || b.name.includes('יהב') || b.name.includes('ספיר') || b.name.includes('שיזף')) scoreB += 40;
@@ -179,6 +194,18 @@ export function rankCandidates(candidates, state, rawText = '') {
       if (a.stroller_accessible) scoreA += 15;
       if (b.stroller_accessible) scoreB += 15;
     }
+    if (state.feature === 'view' || state.concept === 'sunset' || rawText.includes('תצפית') || rawText.includes('מצפור') || rawText.includes('נוף') || rawText.includes('עתיקות') || rawText.includes('ארכיאולוג') || rawText.includes('היסטור') || rawText.includes('מצוד') || rawText.includes('מבצר')) {
+      const isViewOrHistoryA = aTypes.includes('תצפית') || aTypes.includes('מצפור') || aTypes.includes('נוף') || aTypes.includes('עתיקות') || aTypes.includes('ארכיאולוגיה') || aTypes.includes('מבצר') || aTypes.includes('מצוד') || aTypes.includes('מורשת') || aTypes.includes('תל') || a.name.includes('שלום') || a.name.includes('בנטל');
+      const isViewOrHistoryB = bTypes.includes('תצפית') || bTypes.includes('מצפור') || bTypes.includes('נוף') || bTypes.includes('עתיקות') || bTypes.includes('ארכיאולוגיה') || bTypes.includes('מבצר') || bTypes.includes('מצוד') || bTypes.includes('מורשת') || bTypes.includes('תל') || b.name.includes('שלום') || b.name.includes('בנטל');
+      if (isViewOrHistoryA) scoreA += 25;
+      if (isViewOrHistoryB) scoreB += 25;
+
+      const isWaterIntent = rawText.includes('מים') || rawText.includes('רטוב') || rawText.includes('שכשוך') || rawText.includes('מעיין');
+      if (!isWaterIntent) {
+        if (a.category === 'water' && !isViewOrHistoryA) scoreA -= 30;
+        if (b.category === 'water' && !isViewOrHistoryB) scoreB -= 30;
+      }
+    }
 
     // Semantic Conceptual Boosts
     if (state.concept === 'picnic') {
@@ -199,7 +226,7 @@ export function rankCandidates(candidates, state, rawText = '') {
       if (aTypes.includes('מצפור') || aTypes.includes('תצפית') || a.name.includes('שלום') || a.name.includes('בנטל') || a.name.includes('מונפורט') || a.name.includes('אפולוניה')) scoreA += 20;
       if (bTypes.includes('מצפור') || bTypes.includes('תצפית') || b.name.includes('שלום') || b.name.includes('בנטל') || b.name.includes('מונפורט') || b.name.includes('אפולוניה')) scoreB += 20;
     }
-    if (state.concept === 'history' || rawText.includes('עתיקות') || rawText.includes('ארכיאולוגיה') || (rawText.includes('תל') && !rawText.includes('תל אביב'))) {
+    if (state.concept === 'history' || rawText.includes('עתיקות') || rawText.includes('ארכיאולוג') || rawText.includes('מצוד') || rawText.includes('מבצר') || (rawText.includes('תל') && !rawText.includes('תל אביב'))) {
       const histConcept = TAXONOMY_CONCEPTS.history;
       for (const tag of histConcept.siteTags) {
         if (aTypes.includes(tag)) scoreA += 15;
@@ -208,6 +235,16 @@ export function rankCandidates(candidates, state, rawText = '') {
       for (const kw of histConcept.queryKeywords) {
         if (a.name.includes(kw)) scoreA += 10;
         if (b.name.includes(kw)) scoreB += 10;
+      }
+      if (rawText.includes('ארכיאולוג') || rawText.includes('עתיקות')) {
+        const isArchA = aTypes.includes('ארכיאולוג') || aTypes.includes('עתיקות') || a.name.includes('תל ') || a.name.includes('עתיק') || aTypes.includes('מבצר') || aTypes.includes('מצוד');
+        const isArchB = bTypes.includes('ארכיאולוג') || bTypes.includes('עתיקות') || b.name.includes('תל ') || b.name.includes('עתיק') || bTypes.includes('מבצר') || bTypes.includes('מצוד');
+        if (isArchA) scoreA += 40;
+        if (isArchB) scoreB += 40;
+      }
+      if (rawText.includes('מצוד') || rawText.includes('מבצר')) {
+        if (aTypes.includes('מצוד') || aTypes.includes('מבצר') || a.name.includes('מצוד') || a.name.includes('מבצר')) scoreA += 35;
+        if (bTypes.includes('מצוד') || bTypes.includes('מבצר') || b.name.includes('מצוד') || b.name.includes('מבצר')) scoreB += 35;
       }
     }
     if (state.concept === 'blooming') {
@@ -347,8 +384,9 @@ export function generateClarificationResponse(targetField, state, allMissing) {
       options = [
         { label: '🏞️ צפון (גליל, גולן וכרמל)', value: 'באזור הצפון', field: 'region' },
         { label: '🌾 מרכז והשרון', value: 'באזור המרכז והשרון', field: 'region' },
-        { label: '🏰 ירושלים והשפלה', value: 'באזור ירושלים והשפלה', field: 'region' },
-        { label: '🏜️ דרום וים המלח', value: 'באזור הדרום וים המלח', field: 'region' },
+        { label: '🏛️ השפלה (שפלת יהודה)', value: 'באזור השפלה ושפלת יהודה', field: 'region' },
+        { label: '🏰 ירושלים וים המלח', value: 'באזור ירושלים וים המלח', field: 'region' },
+        { label: '🏜️ נגב ודרום', value: 'באזור הנגב והדרום', field: 'region' },
         { label: '🎲 לא משנה לי / כל הארץ', value: 'לא משנה לי האזור, בכל הארץ', field: 'region' },
       ];
       break;

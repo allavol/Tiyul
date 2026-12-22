@@ -194,14 +194,17 @@ describe('AgentNLUParser Unit Tests', () => {
   });
 
   it('correctly flags far-future dates beyond 14 days and extracts target month', () => {
-    const params = extractParameters('טיול בצפון ב 25.12 עם ילד בן 6', {});
+    const future = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
+    const day = future.getDate();
+    const month = future.getMonth() + 1;
+    const params = extractParameters(`טיול בצפון ב ${day}.${month} עם ילד בן 6`, {});
     expect(params.isFarFutureDate).toBe(true);
     expect(params.diffDays).toBeGreaterThan(14);
-    expect(params.targetMonth).toBe(12);
+    expect(params.targetMonth).toBe(month);
 
     // WeatherService seasonal model returns historical estimate
     const site = assetsData[0];
-    const seasonalWeather = WeatherService.getSeasonalHistoricalForecast(site, 12);
+    const seasonalWeather = WeatherService.getSeasonalHistoricalForecast(site, month);
     expect(seasonalWeather.isLive).toBe(false);
     expect(seasonalWeather.isEstimateOnly).toBe(true);
     expect(seasonalWeather.source).toContain('ממוצע היסטורי עונתי');
@@ -316,6 +319,22 @@ describe('AgentAuditLogger Unit Tests (Least Privilege & ISO Timestamps)', () =>
     expect(fullMarkdown).toContain('פרוטוקול השאלות והתשובות המלא');
     expect(fullMarkdown).toContain('<details>');
     expect(fullMarkdown).toContain('```json');
+  });
+
+  it('clearLog resets turns and generates a fresh session_id on conversation reset', () => {
+    AgentAuditLogger.recordTurn({
+      query: 'טיול בצפון',
+      response: 'מתי תרצו לטייל?',
+      nluState: { region: 'north' },
+      proposals: []
+    });
+    const prevSessionId = AgentAuditLogger.getAuditLog().session_id;
+    expect(AgentAuditLogger.getAuditLog().turns.length).toBeGreaterThan(0);
+
+    AgentAuditLogger.clearLog();
+    const afterLog = AgentAuditLogger.getAuditLog();
+    expect(afterLog.turns.length).toBe(0);
+    expect(afterLog.session_id).not.toBe(prevSessionId);
   });
 });
 

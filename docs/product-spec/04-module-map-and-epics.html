@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiyuli — Live Execution Roadmap, Estimations &amp; Now / Next / Later</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0ea5a4;
+      --accent-soft: rgba(14, 165, 164, 0.12);
+      --now: #0ea5a4; --now-bg: rgba(14, 165, 164, 0.08);
+      --next: #6366f1; --next-bg: rgba(99, 102, 241, 0.08);
+      --later: #64748b; --later-bg: rgba(100, 116, 139, 0.09);
+      --must-bg: #fee2e2; --must-fg: #b91c1c;
+      --should-bg: #fef3c7; --should-fg: #b45309;
+      --could-bg: #dcfce7; --could-fg: #15803d;
+      --wont-bg: #e2e8f0; --wont-fg: #475569;
+      --st-done-bg: #dcfce7; --st-done-fg: #166534;
+      --st-prog-bg: #dbeafe; --st-prog-fg: #1d4ed8;
+      --st-ready-bg: #fef3c7; --st-ready-fg: #92400e;
+      --st-back-bg: #f1f5f9; --st-back-fg: #475569;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --now: #2dd4bf; --now-bg: rgba(45, 212, 191, 0.1);
+      --next: #818cf8; --next-bg: rgba(129, 140, 248, 0.12);
+      --later: #94a3b8; --later-bg: rgba(148, 163, 184, 0.12);
+      --must-bg: rgba(239, 68, 68, 0.22); --must-fg: #fca5a5;
+      --should-bg: rgba(245, 158, 11, 0.22); --should-fg: #fcd34d;
+      --could-bg: rgba(34, 197, 94, 0.22); --could-fg: #86efac;
+      --wont-bg: rgba(148, 163, 184, 0.22); --wont-fg: #cbd5e1;
+      --st-done-bg: rgba(34, 197, 94, 0.22); --st-done-fg: #86efac;
+      --st-prog-bg: rgba(59, 130, 246, 0.24); --st-prog-fg: #93c5fd;
+      --st-ready-bg: rgba(245, 158, 11, 0.22); --st-ready-fg: #fcd34d;
+      --st-back-bg: rgba(148, 163, 184, 0.16); --st-back-fg: #cbd5e1;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Heebo', 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1340px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 20px 26px; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5a4, #0284c7);
+      display: grid; place-items: center; color: #fff; font-size: 24px; flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 1.44rem; letter-spacing: -0.01em; }
+    .sub { margin: 3px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* EXECUTION LOOP + PROGRESS BAR */
+    .loop-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .loop-steps {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.82rem; font-weight: 700;
+    }
+    .loop-pill {
+      padding: 5px 11px; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .loop-arrow { color: var(--accent); font-weight: 800; }
+    .progress-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .progress-track {
+      flex: 1; min-width: 220px; height: 11px; border-radius: 999px;
+      background: var(--surface-2); overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #0ea5a4, #6366f1);
+      border-radius: 999px; transition: width 0.3s ease;
+    }
+    .progress-label { font-size: 0.84rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      background: var(--surface); padding: 8px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      align-items: center; justify-content: space-between;
+    }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.83rem;
+      cursor: pointer; transition: 0.15s; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 5px 11px; font-size: 0.77rem; border-radius: 999px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 18px; box-shadow: var(--shadow);
+    }
+    .kpi-val { font-size: 1.48rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); margin-top: 5px; font-weight: 500; }
+
+    /* NOW / NEXT / LATER */
+    .nnl-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start;
+    }
+    @media (max-width: 980px) { .nnl-grid { grid-template-columns: 1fr; } }
+    .col {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .col-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+    .col.now .col-head { background: var(--now-bg); border-top: 4px solid var(--now); }
+    .col.next .col-head { background: var(--next-bg); border-top: 4px solid var(--next); }
+    .col.later .col-head { background: var(--later-bg); border-top: 4px solid var(--later); }
+    .col-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .col-title { font-size: 1.08rem; font-weight: 800; margin: 0; }
+    .col-count {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .col-sub { font-size: 0.81rem; color: var(--muted); margin: 0; }
+    .col-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px;
+      padding: 14px 15px; cursor: pointer; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(14, 165, 164, 0.12); }
+    .card.is-done { opacity: 0.82; border-color: rgba(34, 197, 94, 0.45); }
+    .card.is-progress { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card-id {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+    }
+    .gh-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .card-title { font-weight: 800; font-size: 0.95rem; margin: 0; line-height: 1.35; }
+    .card-val { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.45; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+    }
+    .b-must { background: var(--must-bg); color: var(--must-fg); }
+    .b-should { background: var(--should-bg); color: var(--should-fg); }
+    .b-could { background: var(--could-bg); color: var(--could-fg); }
+    .b-wont { background: var(--wont-bg); color: var(--wont-fg); }
+    .st-done { background: var(--st-done-bg); color: var(--st-done-fg); }
+    .st-in_progress { background: var(--st-prog-bg); color: var(--st-prog-fg); }
+    .st-ready { background: var(--st-ready-bg); color: var(--st-ready-fg); }
+    .st-backlog { background: var(--st-back-bg); color: var(--st-back-fg); }
+    .chip {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-weight: 600;
+    }
+    .est-chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .card-dep { font-size: 0.74rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* ROADMAP TIMELINE */
+    .roadmap-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .rm-row {
+      display: grid; grid-template-columns: 230px 1fr 90px 100px; gap: 12px; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem;
+    }
+    .rm-row:last-child { border-bottom: none; }
+    @media (max-width: 780px) { .rm-row { grid-template-columns: 1fr; gap: 6px; } }
+    .bar-track { height: 22px; background: var(--surface-2); border-radius: 8px; position: relative; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill {
+      position: absolute; top: 2px; bottom: 2px; border-radius: 6px;
+      display: flex; align-items: center; padding: 0 8px; color: #fff;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; font-weight: 700; white-space: nowrap;
+    }
+
+    /* MODULES & ARCH */
+    .section-title { font-size: 1.14rem; font-weight: 800; margin: 24px 0 12px; display: flex; align-items: center; gap: 10px; }
+    .section-title span.tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .mod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); overflow-x: auto; text-align: center; direction: ltr; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 14px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 0.77rem; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.79rem; }
+    .hidden { display: none !important; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto;
+      padding: 24px 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+    .modal h2 { margin: 0; font-size: 1.18rem; }
+    .modal h4 { margin: 14px 0 6px; font-size: 0.88rem; color: var(--accent); }
+    .modal ul { margin: 0; padding-inline-start: 20px; font-size: 0.87rem; }
+    .modal li { margin-bottom: 5px; }
+    .modal-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🧭</div>
+        <div>
+          <h1>Tiyuli ("לאן נטייל?") — Live Execution Roadmap &amp; Now / Next / Later</h1>
+          <p class="sub">LinkedIn Launch MVP · <span id="lastUpdated">עודכן: 2026-12-22 18:20 · ממוזג ל-main (10/10 MVP + 6/6 BUGs סגורים!)</span> · <code>allavol/Tiyul</code></p>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" href="https://github.com/users/allavol/projects/6/views/1" target="_blank" rel="noreferrer">📌 Project #6</a>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <button class="btn" onclick="window.print()">🖨️ PDF</button>
+      </div>
+    </header>
+
+    <!-- EXECUTION LOOP & PROGRESS -->
+    <div class="loop-bar">
+      <div class="loop-steps">
+        <span style="color:var(--accent)">🔁 לופ עבודה (BAAL Loop):</span>
+        <span class="loop-pill">1. הרצת טאסק (READY)</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">2. בדיקות מקומיות</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">3. סיבמוט (Commit + GH Issue)</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">4. אימות סופי (4 סוויטות)</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">5. עדכון סטטוס ב-HTML</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">6. טאסק הבא</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label" id="mvpProgressText">התקדמות LinkedIn MVP: 0 / 10 הושלמו (0%)</div>
+        <div class="progress-track"><div class="progress-fill" id="mvpProgressFill" style="width:0%"></div></div>
+        <div class="progress-label" id="remainingEstText">זמן משוער שנותר ל-MVP: ~104 דק׳</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" style="color:var(--now)">~66 דק׳</div><div class="kpi-label">NOW — 6 אייטמי ליבה (F01–F06)</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--next)">~38 דק׳</div><div class="kpi-label">NEXT — 4 אייטמי השקה (F07–F10)</div></div>
+      <div class="kpi"><div class="kpi-val">~104 דק׳</div><div class="kpi-label">סה״כ LinkedIn Launch MVP (~1.75 ש׳)</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--later)">~95 דק׳</div><div class="kpi-label">LATER — 3 אייטמי R2 (F11–F13)</div></div>
+      <div class="kpi"><div class="kpi-val">$0</div><div class="kpi-label">עלות תפעולית קשיחה</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab-group" id="viewTabs">
+        <button class="btn active" data-view="nnl">🗓️ Now / Next / Later</button>
+        <button class="btn" data-view="roadmap">📊 Roadmap והערכות זמן</button>
+        <button class="btn" data-view="arch">🧩 מודולים ו-Mermaid</button>
+        <button class="btn" data-view="all">📋 הכל יחד</button>
+      </div>
+      <div class="tab-group" id="modFilters">
+        <span style="font-size:0.79rem;color:var(--muted);font-weight:700;">מודול:</span>
+        <button class="btn btn-sm active" data-mod="ALL">הכל</button>
+        <button class="btn btn-sm" data-mod="MOD-01">MOD-01</button>
+        <button class="btn btn-sm" data-mod="MOD-02">MOD-02</button>
+        <button class="btn btn-sm" data-mod="MOD-03">MOD-03</button>
+        <button class="btn btn-sm" data-mod="MOD-04">MOD-04</button>
+        <button class="btn btn-sm" data-mod="MOD-05">MOD-05</button>
+        <button class="btn btn-sm" data-mod="MOD-06">MOD-06</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: NOW / NEXT / LATER -->
+    <section id="nnlSection">
+      <div class="nnl-grid">
+        <div class="col now">
+          <div class="col-head">
+            <div class="col-title-row">
+              <h2 class="col-title">🟢 NOW — עכשיו (ליבת MVP)</h2>
+              <span class="col-count" id="countNow">0</span>
+            </div>
+            <p class="col-sub">אבטחת CI, ניקוי קוד מת, מכתשים + RTL, אנגלית למגייסים ו-GA4.</p>
+          </div>
+          <div class="col-body" id="colNow"></div>
+        </div>
+
+        <div class="col next">
+          <div class="col-head">
+            <div class="col-title-row">
+              <h2 class="col-title">🟣 NEXT — הבא (ליטוש ועלייה לאוויר)</h2>
+              <span class="col-count" id="countNext">0</span>
+            </div>
+            <p class="col-sub">כיסוי ויזואלי 129/129, Lazy Worker, מרכז בטיחות AI ופריסה חיה ב-GH Pages.</p>
+          </div>
+          <div class="col-body" id="colNext"></div>
+        </div>
+
+        <div class="col later">
+          <div class="col-head">
+            <div class="col-title-row">
+              <h2 class="col-title">⚪ LATER — בהמשך (R2 ועתיד)</h2>
+              <span class="col-count" id="countLater">0</span>
+            </div>
+            <p class="col-sub">פירוק מונוליטים, 75 תמונות אמיתיות ותרגום מלא, מועדפים/וואטסאפ וענן.</p>
+          </div>
+          <div class="col-body" id="colLater"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ROADMAP TIMELINE & ESTIMATIONS -->
+    <section id="roadmapSection" class="hidden">
+      <div class="section-title">מפת דרכים והערכות ביצוע (AI Agent Loop Estimations) <span class="tag">~199 דק׳ כולל R2</span></div>
+      <div class="roadmap-box" id="roadmapBars"></div>
+    </section>
+
+    <!-- VIEW 3: MODULES & ARCHITECTURE -->
+    <section id="archSection" class="hidden">
+      <div class="section-title">1. מפת 6 המודולים <span class="tag">MOD-01 → MOD-06</span></div>
+      <div class="modules-grid" id="modulesGrid"></div>
+
+      <div class="section-title">2. תרשים תלויות בין מודולים <span class="tag">Mermaid</span></div>
+      <div class="diagram-box">
+        <div class="mermaid">
+flowchart TD
+    MOD06["MOD-06: GIS Data, Repo Hygiene & CI/CD"]
+    MOD05["MOD-05: Analytics, Privacy & QA Audit"]
+    MOD01["MOD-01: Shell, Localization (HE/EN) & Navigation"]
+    MOD04["MOD-04: Weather Fusion & Crisis Rerouting"]
+    MOD02["MOD-02: Map Exploration & Site Detail Card"]
+    MOD03["MOD-03: Conversational AI Hiking Agent"]
+
+    MOD01 --> MOD06
+    MOD01 --> MOD05
+    MOD04 --> MOD06
+    MOD04 --> MOD01
+    MOD04 --> MOD05
+    MOD02 --> MOD01
+    MOD02 --> MOD04
+    MOD02 --> MOD05
+    MOD02 --> MOD06
+    MOD03 --> MOD01
+    MOD03 --> MOD04
+    MOD03 --> MOD05
+    MOD03 --> MOD06
+    MOD05 --> MOD01
+        </div>
+      </div>
+
+      <div class="section-title">3. טבלת Backlog מלאה עם סטטוס והערכות <span class="tag">14 Items</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>סטטוס</th>
+              <th>Horizon</th>
+              <th>ID / Issue</th>
+              <th>מודול</th>
+              <th>כותרת וערך עסקי</th>
+              <th>הערכה</th>
+            </tr>
+          </thead>
+          <tbody id="epicsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="detailModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    // === LIVE EXECUTION STATE (Updated automatically by BAAL Loop after every task) ===
+    const ITEMS = [
+      {
+        horizon: "now", status: "done", estMin: 5, commit: "0b368ba",
+        id: "F01", issue: 6, epic: "EP-06.1", mod: "MOD-06", moscow: "Must", size: "S", milestone: "LinkedIn Launch MVP",
+        title: "ניקוי אבטחת CI והזרקת סודות נקייה",
+        value: "מאגר קוד ציבורי נקי ממפתחות API חשופים בונה אמון מיידי אצל מגייסים ומונע שימוש לרעה במכסות.",
+        outcome: "מגייס שסורק את הריפו וה-CI רואה ניהול סודות תקני ב-GitHub Secrets בלבד, עם עבודה מלאה ב-Open-Meteo.",
+        deps: "אין",
+        tasks: [
+          "F01-01 [CI] הסרת מפתח ה-fallback הקשיח ב-ci.yml והזרקת Secrets בלבד (S)",
+          "F01-02 [תשתית] עדכון .env.example לשני משתני הסביבה האופציונליים (S)",
+          "F01-03 [בדיקות] BDD: אימות דילוג נקי ל-Open-Meteo + Build ירוק (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-06-data-hygiene-cicd.md"
+      },
+      {
+        horizon: "now", status: "done", estMin: 8, commit: "293a1d2",
+        id: "F02", issue: 9, epic: "EP-06.2", mod: "MOD-06", moscow: "Must", size: "M", milestone: "LinkedIn Launch MVP",
+        title: "ניקוי קוד מת, רכיבי מורשת וקובצי מוקאפ בשורש",
+        value: "הסרת ~1,557 שורות של 7 רכיבי UI מתים וקובצי HTML זמניים הופכת את הריפו למקצועי ונקי לבדיקת קוד.",
+        outcome: "תיקיית src/components ושורש הריפו כוללים אך ורק קוד פעיל ומחובר לאפליקציה החיה.",
+        deps: "אין",
+        tasks: [
+          "F02-01 [מסך] מחיקת 7 רכיבי המורשת + src/utils/siteImages.js (S)",
+          "F02-02 [תשתית] ניקוי קובצי HTML ניסיוניים בשורש הריפו (S)",
+          "F02-03 [בדיקות] BDD: הרצת 4 סוויטות + npm run build ללא רגרסיה (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-06-data-hygiene-cicd.md"
+      },
+      {
+        horizon: "now", status: "done", estMin: 10, commit: "a599af8",
+        id: "F03", issue: 12, epic: "EP-03.1", mod: "MOD-03", moscow: "Must", size: "M", milestone: "LinkedIn Launch MVP",
+        title: "דיוק תת-אזור מכתשים + תיקון חיתוך תגיות RTL בצ'אט",
+        value: "שאילתה טבעית כמו 'בא לי מסלול במכתש' מחזירה מסלולי מכתש אמיתיים, ותגיות הסינון ב-RTL קריאות במלואן.",
+        outcome: "המשתמש מקבל 3 מסלולי מכתש מאומתים (לא תל ערד/ממשית) ורואה 4+ תגיות הקשר עטופות נקי בלי חיתוך.",
+        deps: "אין",
+        tasks: [
+          "F03-01 [מנוע AI] סינון קשיח ל-subRegionKeyword==='crater' וחיזוק ניקוד מכתשים (M)",
+          "F03-02 [מסך] מעבר ל-flex-wrap בריווח לוגי ב-Live Context Filter Bar (S)",
+          "F03-03 [בדיקות] BDD: בדיקת רגרסיה למכתשים + בדיקת Playwright לתגיות (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-03-ai-hiking-agent.md"
+      },
+      {
+        horizon: "now", status: "done", estMin: 25, commit: "231f811",
+        id: "F04", issue: 15, epic: "EP-01.1", mod: "MOD-01", moscow: "Must", size: "L", milestone: "LinkedIn Launch MVP",
+        title: "מתג שפה מלא עברית (RTL) ↔ אנגלית (LTR) ומצב דמו (?lang=en)",
+        value: "מגייסים בינלאומיים ב-LinkedIn חווים את כל יכולות ה-AI, המפה ו-What-If באנגלית מלאה בלי מחסום שפה.",
+        outcome: "מעבר בלחיצה (עב / EN) או כניסה ל-?lang=en הופכים כיווניות וממשק מלא + פרומפטים לדוגמה באנגלית.",
+        deps: "F02",
+        tasks: [
+          "F04-01 [תשתית] מילון src/i18n/translations.js + ?lang=en + dir/lang דינמי (M)",
+          "F04-02 [מסך] מתג עב/EN ותרגום TopBar, Onboarding, Site Card ו-Chat (L)",
+          "F04-03 [מנוע AI] הצגת name_en ותמיכה בפרומפטי הדמו באנגלית (M)",
+          "F04-04 [בדיקות] BDD: Unit + Playwright ל-RTL/LTR ודמו באנגלית (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-01-shell-localization.md"
+      },
+      {
+        horizon: "now", status: "done", estMin: 6, commit: "8b52685",
+        id: "F05", issue: 17, epic: "EP-01.2", mod: "MOD-01", moscow: "Must", size: "S", milestone: "LinkedIn Launch MVP",
+        title: "מיתוג צרכני נקי + השלמת סינון כל 6 האזורים בסרגל העליון",
+        value: "יישור שפת המותג למשפחות (אפס ז'רגון צבאי) ופתיחת גישה בסינון לכל 129 האתרים כולל שפלה וכרמל.",
+        outcome: "המשתמש מסנן גם שפלה (10) וחיפה/כרמל (9), ורואה מיתוג משפחתי אחיד ב-Manifest ובכותרות.",
+        deps: "F04",
+        tasks: [
+          "F05-01 [מסך] הוספת שפלה וחיפה/כרמל לדרופדאון האזורים ב-LuxeTopBar (S)",
+          "F05-02 [תשתית] ניקוי Tactical/GeoGuard מ-vite.config.js, package.json ו-index.html (S)",
+          "F05-03 [בדיקות] BDD: אימות 6 אזורים + Manifest נקי (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-01-shell-localization.md"
+      },
+      {
+        horizon: "now", status: "done", estMin: 12, commit: "f688042",
+        id: "F06", issue: 7, epic: "EP-05.1", mod: "MOD-05", moscow: "Must", size: "M", milestone: "LinkedIn Launch MVP",
+        title: "שילוב Google Analytics 4 מבוסס הסכמה (Opt-In Pill) ללא PII",
+        value: "מעקב אמיתי ב-$0 אחרי תנועה מ-LinkedIn, שימוש ב-EN/HE, שאילתות AI, What-If והקלקות Waze תחת GDPR.",
+        outcome: "תגית הסכמה עדינה בביקור ראשון; רק אחרי אישור נטען GA4 ונשלחים 9 אירועי משפך אנונימיים בלבד.",
+        deps: "F01, F04",
+        tasks: [
+          "F06-01 [תשתית] יצירת AnalyticsService.js (טעינה רק אחרי הסכמה + חסימת PII) (M)",
+          "F06-02 [מסך] יצירת ConsentPill.jsx דו-לשוני וחיבור 9 אירועי משפך (M)",
+          "F06-03 [בדיקות] BDD: אפס סקריפט לפני אישור, סינון PII ו-no-op כשאין ID (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-05-analytics-privacy-audit.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 12, commit: "f760b71",
+        id: "F07", issue: 10, epic: "EP-02.1", mod: "MOD-02", moscow: "Must", size: "M", milestone: "LinkedIn Launch MVP",
+        title: "כיסוי ויזואלי ל-129/129 אתרים בכרטיסיית האתר (תמונה + Hero אזורי)",
+        value: "כל 129 האתרים נראים מזמינים ומלוטשים בלי כרטיסים ריקים ובלי תמונות שבורות ב-$0 עלות.",
+        outcome: "54 אתרים מציגים צילום מאומת ו-75 אתרים (או שגיאת טעינה) מציגים באנר נופי אזורי מעוצב.",
+        deps: "F04",
+        tasks: [
+          "F07-01 [מסך] רצועת Hero קומפקטית ב-FloatingMapCard עם lazy + onError fallback ל-6 אזורים (M)",
+          "F07-02 [בדיקות] BDD: רינדור תמונה, ללא תמונה ושגיאת טעינה ב-Light/Dark (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-02-map-and-site-card.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 6, commit: "c161c23",
+        id: "F08", issue: 13, epic: "EP-03.2", mod: "MOD-03", moscow: "Must", size: "S", milestone: "LinkedIn Launch MVP",
+        title: "טעינה עצלה (Lazy-Load) ל-Web Worker הסמנטי בפתיחת הצ'אט",
+        value: "טעינה ראשונית מהירה למבקרים מ-LinkedIn ובמובייל בלי להוריד מודל ברקע לפני פתיחת הצ'אט.",
+        outcome: "המפה עולה מיידית; בפתיחת הצ'אט הראשונה ה-Worker נטען ברקע בעוד NLU דטרמיניסטי עונה תוך ~2ms.",
+        deps: "אין",
+        tasks: [
+          "F08-01 [מנוע AI] אתחול AgentSemanticService.init() רק כש-isOpen===true לראשונה (S)",
+          "F08-02 [בדיקות] BDD: אימות 0 הפעלת Worker בטעינה קרה ומענה NLU מיידי (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-03-ai-hiking-agent.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 8, commit: "c38f618",
+        id: "F09", issue: 16, epic: "EP-04.1", mod: "MOD-04", moscow: "Should", size: "S", milestone: "LinkedIn Launch MVP",
+        title: "מרכז בטיחות AI ידידותי למשפחות (שדרוג AgentOperationsModal)",
+        value: "שיקוף החלטות What-If וחירום בשפה צרכנית בהירה ובוטחת ('מרכז בטיחות AI') במקום ז'רגון חמ״ל.",
+        outcome: "משפחות ומגייסים קוראים הסבר בטיחותי נהיר ב-HE/EN וב-Light/Dark Mode.",
+        deps: "F04, F05",
+        tasks: [
+          "F09-01 [מסך] שדרוג קופי ועיצוב דו-לשוני ל-AgentOperationsModal ובאנרי החירום (S)",
+          "F09-02 [בדיקות] BDD: פתיחה בשתי השפות, Escape, ותצוגת FLOOD/HEATWAVE (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-04-weather-and-crisis.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 12, commit: "3d26403",
+        id: "F10", issue: 18, epic: "EP-06.3", mod: "MOD-06", moscow: "Must", size: "M", milestone: "LinkedIn Launch MVP",
+        title: "עדכון README ל-LinkedIn, אימות 4 סוויטות ופריסה חיה ב-GH Pages",
+        value: "דף GitHub ודמו חי ברמת כרטיס ביקור מנצח ל-LinkedIn עם נתונים אמיתיים, קישור ?lang=en ובדיקות ירוקות.",
+        outcome: "הפרויקט חי ב-https://allavol.github.io/Tiyul/ (+ ?lang=en) עם README מעודכן וטקסט מוכן ל-LinkedIn.",
+        deps: "F01–F09",
+        tasks: [
+          "F10-01 [תיעוד] שכתוב README.md (129 אתרים, 4 סוויטות, ?lang=en, docs/product-spec) (M)",
+          "F10-02 [בדיקות] BDD: מעבר 100% ב-Vitest + Resilience + Python + Playwright + Build (S)",
+          "F10-03 [CI] מיזוג ל-main, אימות פריסה ב-GH Pages וטקסט Showcase ל-LinkedIn (S)"
+        ],
+        spec: "docs/product-spec/modules/MOD-06-data-hygiene-cicd.md"
+      },
+      {
+        horizon: "later", status: "ready", estMin: 35, commit: null,
+        id: "F11", issue: 8, epic: "EP-03.3", mod: "MOD-03", moscow: "Could", size: "L", milestone: "R2",
+        title: "פירוק קבצי סוכן מונוליטיים לתתי-מודולים",
+        value: "הקטנת מורכבות הקוד והסיכון לרגרסיות בהרחבת חוקי NLU או ממשק הצ'אט בעתיד.",
+        outcome: "קבצי NLUParser, BotService ו-ChatBot מחולקים למודולים ממוקדים (<500 שורות כל אחד).",
+        deps: "F03, F08",
+        tasks: [
+          "F11-01 [מנוע AI] פיצול AgentNLUParser.js (2,112 שורות) לפרסרים ממוקדים (L)",
+          "F11-02 [מנוע AI] פיצול AgentBotService.js למכונת מצבים ובונה תשובות (M)",
+          "F11-03 [מסך] פיצול AgentChatBot.jsx ל-Header, ContextPillBar, ProposalCard, Composer (M)",
+          "F11-04 [בדיקות] BDD: אימות 100% מעבר ללא שינוי התנהגות (S)"
+        ],
+        spec: "docs/product-spec/04-module-map-and-epics.md"
+      },
+      {
+        horizon: "later", status: "ready", estMin: 45, commit: null,
+        id: "F12", issue: 11, epic: "EP-02.2", mod: "MOD-02", moscow: "Could", size: "L", milestone: "R2",
+        title: "השלמת צילומים אמיתיים ל-75 אתרים ותרגום תיאורים מלא לאנגלית",
+        value: "הפיכת האפליקציה למדריך טיולים עשיר עם צילום מאומת ותיאור שטח מלא באנגלית בכל 129 האתרים.",
+        outcome: "129/129 אתרים כוללים photo_url מ-Wikimedia Commons ו-description_en מלא.",
+        deps: "F07",
+        tasks: [
+          "F12-01 [נתונים] איסוף ואימות תמונות חופשיות ל-75 אתרים ב-assets_db.json (L)",
+          "F12-02 [נתונים] הוספת description_en ו-tips_en לכל 129 האתרים (M)",
+          "F12-03 [בדיקות] BDD: בדיקת HTTP 200 לתמונות + test_skills.py (S)"
+        ],
+        spec: "docs/product-spec/04-module-map-and-epics.md"
+      },
+      {
+        horizon: "later", status: "ready", estMin: 15, commit: null,
+        id: "F13", issue: 14, epic: "EP-01.3", mod: "MOD-01", moscow: "Could", size: "M", milestone: "R2",
+        title: "שמירת מועדפים מקומית ושיתוף מסלול מוכן לוואטסאפ",
+        value: "הגדלת ויראליות אורגנית ושימוש חוזר בקבוצות וואטסאפ משפחתיות ללא התחברות וב-$0.",
+        outcome: "שמירת מועדפים ב-localStorage וכפתור שיתוף מסלול + מזג אוויר + Waze בוואטסאפ.",
+        deps: "F04, F07",
+        tasks: [
+          "F13-01 [מסך] שמירת מועדפים מקומית ופילטר 'המועדפים שלי' (S)",
+          "F13-02 [מסך] כפתור שיתוף וואטסאפ/העתקה + אירוע GA4 trip_shared (S)",
+          "F13-03 [בדיקות] BDD: התמדת מועדפים ופורמט הודעת שיתוף (S)"
+        ],
+        spec: "docs/product-spec/04-module-map-and-epics.md"
+      },
+      {
+        horizon: "later", status: "backlog", estMin: 0, commit: null,
+        id: "OUT", issue: null, epic: "EP-05.2", mod: "MOD-05", moscow: "Won't", size: "—", milestone: "Later",
+        title: "חשבונות משתמשים, סנכרון ענן וביקורות חברתיות",
+        value: "מחוץ להיקף במכוון כדי לשמור על $0 עלות וחוויית דמו מיידית ללא הרשמה (D-012).",
+        outcome: "דחוי לגרסה עתידית בלבד אם תחליט לעבור לארכיטקטורת Backend.",
+        deps: "שינוי מדיניות $0",
+        tasks: ["אין — Won't להשקה הנוכחית"],
+        spec: "docs/product-spec/01-product-vision.md"
+      }
+    ];
+
+    const MODULES = [
+      { id: "MOD-01", name: "Shell, Localization & Navigation", desc: "מעטפת האפליקציה, מיתוג צרכני, מתג HE (RTL) ↔ EN (LTR), Light/Dark, 6 אזורים, Onboarding ו-PWA.", deps: "MOD-05, MOD-06" },
+      { id: "MOD-02", name: "Map Exploration & Site Detail Card", desc: "מפת Leaflet ל-129 אתרים, וקטור ניתוב חירום, וכרטיס FloatingMapCard עם תמונה/Hero, תחזית 4 ימים, סליידר שעות ו-Waze.", deps: "MOD-01, MOD-04, MOD-05, MOD-06" },
+      { id: "MOD-03", name: "Conversational AI Hiking Agent", desc: "פרסר NLU לוקאלי, מכונת מצבים, 5 שכבות Guardrails, סינון מכתשים קשיח, Lazy Semantic Worker ותגיות הקשר עטופות.", deps: "MOD-01, MOD-04, MOD-05, MOD-06" },
+      { id: "MOD-04", name: "Weather Fusion & Crisis Rerouting", desc: "מזג אוויר ב-3 שכבות ($0), הסלמת חום, סימולציות What-If, ניתוב Haversine ל-Safe Haven ומרכז בטיחות AI.", deps: "MOD-01, MOD-05, MOD-06" },
+      { id: "MOD-05", name: "Analytics, Privacy & QA Audit", desc: "Google Analytics 4 בהסכמה מראש (Opt-In Pill), מעקב 9 אירועי משפך ללא PII וייצוא יומן JSON ב-⋯.", deps: "MOD-01" },
+      { id: "MOD-06", name: "GIS Data, Repo Hygiene & CI/CD", desc: "129 אתרים מאומתים, סקריפטי Python, ניקוי סודות CI, מחיקת 7 רכיבים מתים, README ל-LinkedIn ו-GH Pages.", deps: "תשתית בסיס" }
+    ];
+
+    const STATUS_LABEL = {
+      done: "✅ DONE",
+      in_progress: "🔵 IN PROGRESS",
+      ready: "🟡 READY",
+      backlog: "⚪ BACKLOG"
+    };
+
+    let activeMod = "ALL";
+    let activeView = "nnl";
+
+    function badgeClass(m) {
+      if (m === 'Must') return 'b-must';
+      if (m === 'Should') return 'b-should';
+      if (m === 'Could') return 'b-could';
+      return 'b-wont';
+    }
+
+    function sumMin(arr) { return arr.reduce((s, x) => s + (x.estMin || 0), 0); }
+
+    function cardHtml(item) {
+      const gh = item.issue
+        ? `<a class="gh-pill" href="https://github.com/allavol/Tiyul/issues/${item.issue}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()">GH #${item.issue} ↗</a>`
+        : `<span class="gh-pill">Out of Scope</span>`;
+      const est = item.estMin > 0 ? `<span class="est-chip">⏱ ~${item.estMin} דק׳</span>` : "";
+      const stateCls = item.status === 'done' ? 'is-done' : item.status === 'in_progress' ? 'is-progress' : '';
+      return `
+        <article class="card ${stateCls}" onclick="openModal('${item.id}')">
+          <div class="card-top">
+            <span class="card-id">${item.id} · ${item.mod}</span>
+            <div style="display:flex;gap:5px;align-items:center">
+              <span class="badge st-${item.status}">${STATUS_LABEL[item.status]}</span>
+              ${gh}
+            </div>
+          </div>
+          <h3 class="card-title">${item.title}</h3>
+          <p class="card-val">${item.value}</p>
+          <div class="card-meta">
+            <span class="badge ${badgeClass(item.moscow)}">${item.moscow}</span>
+            <span class="chip">גודל ${item.size}</span>
+            ${est}
+          </div>
+          <div class="card-dep">
+            <span><strong>תלות:</strong> ${item.deps}</span>
+            ${item.commit ? `<span class="mono">git ${item.commit}</span>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      const mvpItems = ITEMS.filter(i => i.milestone === "LinkedIn Launch MVP");
+      const mvpDone = mvpItems.filter(i => i.status === "done");
+      const pct = Math.round((mvpDone.length / mvpItems.length) * 100);
+      const remMin = sumMin(mvpItems.filter(i => i.status !== "done"));
+      document.getElementById("mvpProgressText").textContent = `התקדמות LinkedIn MVP: ${mvpDone.length} / ${mvpItems.length} הושלמו (${pct}%)`;
+      document.getElementById("mvpProgressFill").style.width = `${pct}%`;
+      document.getElementById("remainingEstText").textContent = `זמן משוער שנותר ל-MVP: ~${remMin} דק׳`;
+
+      const filtered = ITEMS.filter(i => activeMod === "ALL" || i.mod === activeMod);
+      const now = filtered.filter(i => i.horizon === "now");
+      const next = filtered.filter(i => i.horizon === "next");
+      const later = filtered.filter(i => i.horizon === "later");
+
+      document.getElementById("countNow").textContent = `${now.length} · ~${sumMin(now)} דק׳`;
+      document.getElementById("countNext").textContent = `${next.length} · ~${sumMin(next)} דק׳`;
+      document.getElementById("countLater").textContent = `${later.length} · ~${sumMin(later)} דק׳`;
+
+      document.getElementById("colNow").innerHTML = now.map(cardHtml).join("") || `<p class="col-sub">אין אייטמים במודול זה</p>`;
+      document.getElementById("colNext").innerHTML = next.map(cardHtml).join("") || `<p class="col-sub">אין אייטמים במודול זה</p>`;
+      document.getElementById("colLater").innerHTML = later.map(cardHtml).join("") || `<p class="col-sub">אין אייטמים במודול זה</p>`;
+
+      // Roadmap Gantt Bars
+      const activeTimeline = filtered.filter(i => i.estMin > 0);
+      const totalMin = Math.max(1, sumMin(activeTimeline));
+      let cursor = 0;
+      const colors = { now: "#0ea5a4", next: "#6366f1", later: "#64748b" };
+      document.getElementById("roadmapBars").innerHTML = activeTimeline.map(item => {
+        const startPct = (cursor / totalMin) * 100;
+        const widthPct = Math.max(5, (item.estMin / totalMin) * 100);
+        cursor += item.estMin;
+        return `
+          <div class="rm-row" style="cursor:pointer" onclick="openModal('${item.id}')">
+            <div><strong>${item.id}</strong> · ${item.title.slice(0, 34)}${item.title.length > 34 ? '…' : ''}</div>
+            <div class="bar-track" dir="ltr">
+              <div class="bar-fill" style="left:${startPct}%;width:${widthPct}%;background:${item.status==='done' ? '#16a34a' : colors[item.horizon]}">~${item.estMin}m</div>
+            </div>
+            <div><span class="badge st-${item.status}">${STATUS_LABEL[item.status]}</span></div>
+            <div class="mono" style="text-align:end">${item.milestone === 'LinkedIn Launch MVP' ? 'MVP' : item.milestone}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("modulesGrid").innerHTML = MODULES.map(m => `
+        <div class="mod-card">
+          <div class="card-top"><span class="card-id">${m.id}</span><span class="chip">תלויות: ${m.deps}</span></div>
+          <h3 class="card-title">${m.name}</h3>
+          <p class="card-val">${m.desc}</p>
+        </div>
+      `).join("");
+
+      const hLabel = { now: "🟢 NOW", next: "🟣 NEXT", later: "⚪ LATER" };
+      document.getElementById("epicsBody").innerHTML = filtered.map(i => `
+        <tr style="cursor:pointer" onclick="openModal('${i.id}')">
+          <td><span class="badge st-${i.status}">${STATUS_LABEL[i.status]}</span></td>
+          <td style="white-space:nowrap;font-weight:700">${hLabel[i.horizon]}</td>
+          <td class="mono">${i.id}${i.issue ? ` / <a href="https://github.com/allavol/Tiyul/issues/${i.issue}" target="_blank" onclick="event.stopPropagation()">#${i.issue}</a>` : ''}</td>
+          <td class="mono">${i.mod}</td>
+          <td><strong>${i.title}</strong><br/><span style="color:var(--muted)">${i.value}</span></td>
+          <td class="mono">${i.estMin > 0 ? `~${i.estMin} דק׳` : '—'}</td>
+        </tr>
+      `).join("");
+    }
+
+    function openModal(id) {
+      const item = ITEMS.find(x => x.id === id);
+      if (!item) return;
+      const ghLink = item.issue
+        ? `<a class="btn active" href="https://github.com/allavol/Tiyul/issues/${item.issue}" target="_blank" rel="noreferrer">פתח Issue #${item.issue} ב-GitHub ↗</a>`
+        : `<span class="chip">מחוץ להיקף MVP</span>`;
+      document.getElementById("modalContent").innerHTML = `
+        <div class="modal-head">
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <span class="card-id">${item.id} · ${item.epic} · ${item.mod}</span>
+              <span class="badge st-${item.status}">${STATUS_LABEL[item.status]}</span>
+              ${item.estMin > 0 ? `<span class="est-chip">⏱ הערכה: ~${item.estMin} דק׳</span>` : ''}
+            </div>
+            <h2 style="margin-top:8px">${item.title}</h2>
+          </div>
+          <button class="btn btn-sm" onclick="closeModal()">✕ סגור</button>
+        </div>
+        <h4>ערך עסקי ללקוח</h4>
+        <p style="margin:0;font-size:0.9rem">${item.value}</p>
+        <h4>מה המשתמש יוכל לעשות בתום הפיתוח</h4>
+        <p style="margin:0;font-size:0.9rem">${item.outcome}</p>
+        <h4>משימות</h4>
+        <ul>${item.tasks.map(t => `<li>${t}</li>`).join("")}</ul>
+        <h4>תלות</h4>
+        <p style="margin:0;font-size:0.88rem;color:var(--muted)">${item.deps}</p>
+        <div class="modal-foot">
+          <span class="chip">📄 ${item.spec}</span>
+          ${ghLink}
+        </div>
+      `;
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeModal() { document.getElementById("detailModal").classList.add("hidden"); }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    document.querySelectorAll("#viewTabs .btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#viewTabs .btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeView = btn.dataset.view;
+        document.getElementById("nnlSection").classList.toggle("hidden", activeView !== "nnl" && activeView !== "all");
+        document.getElementById("roadmapSection").classList.toggle("hidden", activeView !== "roadmap" && activeView !== "all");
+        document.getElementById("archSection").classList.toggle("hidden", activeView !== "arch" && activeView !== "all");
+      });
+    });
+
+    document.querySelectorAll("#modFilters .btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modFilters .btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMod = btn.dataset.mod;
+        renderAll();
+      });
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+    }
+
+    mermaid.initialize({ startOnLoad: true, theme: "default" });
+    renderAll();
+  </script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import L from 'leaflet';
 import FloatingMapCard from './FloatingMapCard';
 import NationalRadarCard from './NationalRadarCard';
 import { isWaterAsset, getCategoryIconChar } from '../utils/weatherUtils';
+import { t } from '../i18n/translations';
 
 export default function TacticalMap({
   assets = [],
@@ -15,6 +16,7 @@ export default function TacticalMap({
   showNationalRadar = false,
   onCloseNationalRadar,
   isLightMode = false,
+  lang = 'he',
   recommendedAssetIds = null,
   onAskAgentAboutSite = null,
   onClearRecommendations = null,
@@ -76,26 +78,26 @@ export default function TacticalMap({
       zoomControl: false,
     });
 
-    // Map Basemap with Hebrew labels and zero watermarks
-    const primaryTileLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=he', {
-      attribution: '&copy; Google Maps',
+    // Fast, clean, zero-API-key basemap tiles with dynamic Hebrew/English labels (BUG-06: Carto now stamps API KEY REQUIRED)
+    const getTileUrl = (activeLang) =>
+      `https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=${activeLang === 'en' ? 'en' : 'he'}`;
+
+    const primaryTileLayer = L.tileLayer(getTileUrl(lang), {
+      attribution: '&copy; Map Data',
       subdomains: ['0', '1', '2', '3'],
       maxZoom: 20,
       className: isLightMode ? '' : 'dark-map-tiles',
     });
 
-    // Finding H10: Tile error detection & automatic failover to CartoDB tiles
+    // Tile error detection & automatic failover to Esri World Street Map ($0 free, no API key)
     let consecutiveTileErrors = 0;
     primaryTileLayer.on('tileerror', () => {
       consecutiveTileErrors++;
       if (consecutiveTileErrors >= 3 && !fallbackTriggeredRef.current) {
         fallbackTriggeredRef.current = true;
         setIsFallbackTiles(true);
-        console.warn('Primary Google tiles unavailable. Switching to CartoDB Dark Matter fallback tiles ($0 Cost).');
         primaryTileLayer.setUrl(
-          isLightMode
-            ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
         );
       }
     });
@@ -146,9 +148,14 @@ export default function TacticalMap({
     };
   }, []);
 
-  // Update map theme dynamically when isLightMode changes
+  // Update map theme & label language dynamically when isLightMode or lang changes
   useEffect(() => {
     if (tileLayerRef.current) {
+      if (!fallbackTriggeredRef.current) {
+        tileLayerRef.current.setUrl(
+          `https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=${lang === 'en' ? 'en' : 'he'}`
+        );
+      }
       const container = tileLayerRef.current.getContainer();
       if (container) {
         if (isLightMode) {
@@ -158,7 +165,12 @@ export default function TacticalMap({
         }
       }
     }
-  }, [isLightMode]);
+    if (mapInstanceRef.current) {
+      requestAnimationFrame(() => {
+        mapInstanceRef.current?.invalidateSize({ animate: false });
+      });
+    }
+  }, [isLightMode, lang]);
 
   // Update Badge Pins — Surfline Teal Circular Data Points
   useEffect(() => {
@@ -261,7 +273,7 @@ export default function TacticalMap({
     }
   }, [recommendedAssetIds, assets, mapReady]);
 
-  // Handle flyTo when a single asset is selected
+  // Handle flyTo + zoom-in when a single asset is selected
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -270,8 +282,8 @@ export default function TacticalMap({
       prevSelectedIdRef.current = selectedAssetId;
       const targetAsset = assets.find((a) => a.id === selectedAssetId);
       if (targetAsset && typeof targetAsset.lat === 'number' && typeof targetAsset.lng === 'number') {
-        map.flyTo([targetAsset.lat, targetAsset.lng], 10, {
-          duration: 0.8,
+        map.flyTo([targetAsset.lat, targetAsset.lng], 14, {
+          duration: 0.9,
         });
       }
     } else if (!selectedAssetId) {
@@ -313,18 +325,18 @@ export default function TacticalMap({
     }
   }, [activeRoute, assets]);
 
-  const selectedAsset = filteredAssets.find((a) => a.id === selectedAssetId);
+  const selectedAsset = assets.find((a) => a.id === selectedAssetId);
 
   return (
     <div className="w-full h-full relative">
       {/* Map Container */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* Fallback tiles indicator banner (Finding H10) */}
+      {/* Fallback tiles indicator banner */}
       {isFallbackTiles && (
         <div className="absolute top-4 left-4 z-[1000] px-3 py-1.5 bg-amber-500/90 text-zinc-950 font-bold text-[11px] rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5 pointer-events-none">
           <span>🌐</span>
-          <span>מפת גיבוי פעילה (CartoDB Dark Matter)</span>
+          <span>{lang === 'en' ? 'Fallback Basemap Active (Esri)' : 'מפת גיבוי פעילה (Esri)'}</span>
         </div>
       )}
 
@@ -340,35 +352,35 @@ export default function TacticalMap({
             }`}
           >
             <span>✨</span>
-            <span>הצעות ({recommendedAssetIds.length})</span>
+            <span>{t(lang, 'mapProposals')} ({recommendedAssetIds.length})</span>
           </button>
         )}
         <button 
           onClick={() => setActiveFilter('all')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${activeFilter === 'all' ? 'bg-accent text-white shadow-[0_0_10px_rgba(45,212,191,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
-          הכל
+          {t(lang, 'mapAll')}
         </button>
         <button 
           onClick={() => setActiveFilter('water')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'water' ? 'bg-blue-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>💧</span>
-          <span>מים</span>
+          <span>{t(lang, 'mapWater')}</span>
         </button>
         <button 
           onClick={() => setActiveFilter('stroller')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'stroller' ? 'bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>👶</span>
-          <span>עגלות</span>
+          <span>{t(lang, 'mapStroller')}</span>
         </button>
         <button 
           onClick={() => setActiveFilter('safe')}
           className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${activeFilter === 'safe' ? 'bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.5)]' : 'text-zinc-400 hover:text-white'}`}
         >
           <span>🛡️</span>
-          <span>בטוח כעת</span>
+          <span>{t(lang, 'mapSafeNow')}</span>
         </button>
       </div>
 
@@ -382,6 +394,7 @@ export default function TacticalMap({
           onSelectAlternative={(alt) => onSelectAsset(alt.id)}
           onAskAgentAboutSite={onAskAgentAboutSite}
           isLightMode={isLightMode}
+          lang={lang}
         />
       )}
 

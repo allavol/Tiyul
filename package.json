@@ -1,6 +1,6 @@
 {
   "name": "tiyul-geo-guard",
-  "description": "לאן נטייל? // Autonomous AI Weather & Tactical Hiking Recommender System",
+  "description": "Tiyuli (לאן נטייל?) — Autonomous $0-Cost AI Family Hiking & Weather Safety Advisor for Israel",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -15,6 +15,7 @@
     "audit:logs": "python scripts/agent_log_auditor.py"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",

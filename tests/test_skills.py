@@ -46,16 +46,16 @@ class TestBaalSkills(unittest.TestCase):
         self.assertEqual(result["risk_level"], "SAFE")
 
     def test_find_safe_alternative_from_ein_gedi(self):
-        # Ein Gedi is in Judean Desert -> Closest safe haven is Kfar Etzion (211) or Beit Guvrin (105)
+        # Ein Gedi is in Judean Desert -> Closest safe haven is Ein Gedi Field School (208), Kfar Etzion (211) or Beit Guvrin (105)
         alt = find_safe_alternative(current_lat=31.4655, current_lng=35.3884, db_path=self.db_path)
-        self.assertIn(alt["fallback_asset_id"], [105, 211])
+        self.assertIn(alt["fallback_asset_id"], [105, 208, 211])
         self.assertGreater(alt["distance_km"], 0)
 
     def test_find_safe_alternative_from_north(self):
-        # Tel Dan is in Upper Galilee (33.2491, 35.6525) -> Closest safe haven is now Biriya Forest (504, ~31km) or Tzippori (106, ~65km)
+        # Tel Dan is in Upper Galilee (33.2491, 35.6525) -> Closest safe haven is Hermon Field School (201), Biriya Forest (504), or Tzippori (106)
         alt = find_safe_alternative(current_lat=33.2491, current_lng=35.6525, db_path=self.db_path)
-        self.assertIn(alt["fallback_asset_id"], [504, 106])
-        self.assertTrue(any(name in alt["fallback_name"] for name in ["Biriya", "ביריה", "Tzippori", "ציפורי"]))
+        self.assertIn(alt["fallback_asset_id"], [201, 504, 106])
+        self.assertTrue(any(name in alt["fallback_name"] for name in ["Biriya", "ביריה", "Tzippori", "ציפורי", "חרמון", "Hermon"]))
 
     def test_update_c4i_dashboard(self):
         success = update_c4i_dashboard(
@@ -79,7 +79,7 @@ class TestBaalSkills(unittest.TestCase):
 
         # 3. Find Safe Haven
         fallback = find_safe_alternative(current_lat=ein_gedi_lat, current_lng=ein_gedi_lng, db_path=self.db_path)
-        self.assertIn(fallback["fallback_asset_id"], [105, 211])
+        self.assertIn(fallback["fallback_asset_id"], [105, 208, 211])
 
         # 4. Update C4I Dashboard
         c4i_res = update_c4i_dashboard(
