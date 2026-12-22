@@ -1,0 +1,114 @@
+name: Weekly Site Discovery (Agent Sayari)
+
+on:
+  schedule:
+    # Runs every Sunday at 06:00 UTC (~08:00-09:00 Israel time) at $0 cost
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      max_batch:
+        description: 'Maximum new verified sites to stage in this PR (1-20)'
+        required: false
+        default: '15'
+      enrich_existing:
+        description: 'Also enrich existing sites with missing difficulty / Wikimedia photos'
+        type: boolean
+        required: false
+        default: true
+      dry_run:
+        description: 'Run verification & report only without modifying assets_db.json'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  discover-and-verify:
+    name: Sayari Discovery, Geo-Safety & Full CI Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 🐍 Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ⬢ Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🧭 Run Agent Sayari Discovery & Enrichment
+        run: |
+          MAX_BATCH="${{ github.event.inputs.max_batch || '15' }}"
+          ENRICH_FLAG="--enrich-existing"
+          if [ "${{ github.event.inputs.enrich_existing }}" = "false" ]; then
+            ENRICH_FLAG=""
+          fi
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python scripts/sayari_discovery_agent.py --max-batch "$MAX_BATCH" --target-cap 300 $ENRICH_FLAG $DRY_FLAG
+
+      - name: 🔍 Check if assets_db.json changed
+        id: diff_check
+        run: |
+          if git diff --quiet assets_db.json; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      # Mandatory Full Quality Gate (PR is ONLY opened if 100% green)
+      - name: 🧪 Verify Python Skills & Sayari Geo-Fence Tests
+        if: steps.diff_check.outputs.changed == 'true'
+        run: python -m unittest discover -s tests -p "test_*.py"
+
+      - name: 🧪 Verify Vitest Suite (Unit, NLU, F14 & Bodki)
+        if: steps.diff_check.outputs.changed == 'true'
+        run: npm test
+
+      - name: 🛡️ Verify Resilience Suite
+        if: steps.diff_check.outputs.changed == 'true'
+        run: npm run test:resilience
+
+      - name: 🕵️‍♂️ Verify Agent Bodki Human-Persona QA
+        if: steps.diff_check.outputs.changed == 'true'
+        run: npm run test:bodki
+
+      - name: 🏗️ Verify Production Vite Build
+        if: steps.diff_check.outputs.changed == 'true'
+        env:
+          VITE_TOMORROW_IO_API_KEY: ${{ secrets.VITE_TOMORROW_IO_API_KEY }}
+          VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
+        run: npm run build
+
+      - name: 📬 Open or Update Single Rolling Staging PR
+        if: steps.diff_check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/site-discovery-weekly
+          base: main
+          delete-branch: true
+          commit-message: 'data(sayari): stage verified Israeli hiking sites & enrichment batch'
+          title: '🧭 [Sayari Weekly] גילוי והעשרת אתרי טיול מאומתים (Staging PR)'
+          body-path: logs/discovery_staging_report.md
+          labels: |
+            enhancement
+          add-paths: |
+            assets_db.json
+            logs/discovery_staging_report.md

@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:resilience": "node tests/test_agent_bot_resilience.js",
     "test:bodki": "node scripts/bodki_qa_runner.mjs",
+    "discover:sites": "python scripts/sayari_discovery_agent.py --max-batch 15 --enrich-existing",
+    "discover:dry-run": "python scripts/sayari_discovery_agent.py --max-batch 15 --dry-run",
     "eval:judge": "python scripts/eval_xai_judge.py",
     "audit:logs": "python scripts/agent_log_auditor.py"
   },
