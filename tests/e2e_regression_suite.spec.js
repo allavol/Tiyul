@@ -180,4 +180,25 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     const chatText = await page.locator('aside').first().innerText();
     expect(chatText).not.toMatch(/[\u0590-\u05FF]/);
   });
+
+  test('BUG-09 (#28): Hebrew mobile age typo "טיול בשבת לרמת הגולן עם ילד ב-6" extracts age 6 and never re-asks for age', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Click reset so we start clean
+    await page.locator('button[title*="איפוס"], button[aria-label*="איפוס"], button:has(svg.lucide-rotate-ccw)').nth(1).click();
+
+    const input = page.locator('input[type="text"]').first();
+    const sendBtn = page.locator('button:has(svg.lucide-send)').first();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+
+    await input.fill('טיול בשבת לרמת הגולן עם ילד ב-6');
+    await sendBtn.click();
+
+    // Context bar must show 4+ age pill AND bot must ask for trail style (not age!)
+    const contextBar = page.locator('[data-testid="context-filter-bar"]').first();
+    await expect(contextBar).toContainText('4+', { timeout: 10000 });
+    const asideText = await page.locator('aside').first().innerText();
+    expect(asideText).not.toContain('מה גיל המטייל הצעיר ביותר');
+  });
 });
