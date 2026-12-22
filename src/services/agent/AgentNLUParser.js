@@ -1625,9 +1625,20 @@ export function extractParameters(message, currentState) {
   // 5. Subregion / destination keyword tracking
   if (text.includes('מכתש') || text.includes('מכתשים') || text.includes('רמון') || text.includes('מנסרה')) {
     updated.subRegionKeyword = 'crater';
-    if (!updated.region) {
-      updated.region = 'south';
-      updated.regionLabel = 'מכתש רמון והנגב';
+    updated.region = 'south';
+    updated.regionLabel = 'מכתש רמון והנגב';
+    updated.originCoords = null;
+    updated.originCity = null;
+    updated.maxDistanceKm = null;
+    // Clear stale unrelated feature (e.g. 'history'/archaeology from a prior turn) unless explicitly requested here
+    const explicitFeatureInCraterMsg = (
+      text.includes('ארכיאולוג') || text.includes('עתיקות') || text.includes('היסטור') ||
+      text.includes('מים') || text.includes('מעיין') || text.includes('גב') ||
+      text.includes('אתגר') || text.includes('סנפלינג') || text.includes('עגלה')
+    );
+    if (!explicitFeatureInCraterMsg) {
+      updated.feature = 'any';
+      updated.featureLabel = 'נוף ומכתשים';
     }
   } else if (text.includes('יהב') || text.includes('עין יהב') || text.includes('ספיר') || text.includes('שיזף')) {
     updated.subRegionKeyword = 'yahav';

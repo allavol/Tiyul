@@ -535,11 +535,14 @@ export default function AgentChatBot({
           </div>
         </div>
 
-        {/* Live Context Filter Bar (Spotify Filter Pills) */}
+        {/* Live Context Filter Bar (Spotify Filter Pills — wrapped to prevent RTL/LTR edge clipping) */}
         {(sessionState.regionLabel || sessionState.timingLabel || sessionState.minAgeLabel || sessionState.featureLabel) && (
-          <div className={`px-4 py-2 border-b flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
-            isLightMode ? 'bg-slate-50/70 border-slate-200/80' : 'bg-brand-deep/60 border-white/[0.05]'
-          }`}>
+          <div
+            data-testid="context-filter-bar"
+            className={`px-3 py-2 border-b flex flex-wrap items-center gap-1.5 ${
+              isLightMode ? 'bg-slate-50/70 border-slate-200/80' : 'bg-brand-deep/60 border-white/[0.05]'
+            }`}
+          >
             {[
               sessionState.regionLabel ? { key: 'region', icon: '📍', label: sessionState.regionLabel } : null,
               sessionState.timingLabel ? { key: 'timing', icon: '📅', label: sessionState.timingLabel } : null,

@@ -182,6 +182,19 @@ export function filterCandidatesByGeo(candidates, state) {
       if (state.region === 'south' && site.region_group !== 'south') return false;
     }
 
+    // 1b. Strict subregion filter for craters (Makhtesh Ramon / Great Crater)
+    if (state.subRegionKeyword === 'crater') {
+      if (site.region_group !== 'south') return false;
+      const craterText = `${site.name || ''} ${site.region || ''} ${(site.type || []).join(' ')}`;
+      const isCraterSite = (
+        craterText.includes('מכתש') || craterText.includes('רמון') || craterText.includes('מנסרה') ||
+        craterText.includes('יורקעם') || craterText.includes('ארדון') || craterText.includes('סהרונים') ||
+        craterText.includes('חרוט') || craterText.includes('ערוד') || craterText.includes('נקרות') ||
+        craterText.includes('מעלה אברהם')
+      );
+      if (!isCraterSite) return false;
+    }
+
     // 2. Distance radius calculation and filter
     if (state.originCoords) {
       const [oLat, oLng] = state.originCoords;

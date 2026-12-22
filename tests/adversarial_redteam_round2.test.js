@@ -275,5 +275,19 @@ describe('Adversarial Red-Team Suite — Round 2', () => {
       expect(t2.text).toContain('הר רמון');
       expect(t2.proposals.length).toBe(1);
     });
+
+    it('RT2-LOG-05 (F03): "בא לי מסלול במכתש" strictly returns Makhtesh/crater sites even after prior archaeology/Beer Sheva context', async () => {
+      const t1 = await AgentBotService.processUserMessage('מה עם אתרים ארכיאולוגיים ליד באר שבע בשבת לגיל 4');
+      const t2 = await AgentBotService.processUserMessage('בא לי מסלול במכתש', t1.state);
+      expect(t2.state.subRegionKeyword).toBe('crater');
+      expect(t2.proposals.length).toBeGreaterThan(0);
+      for (const p of t2.proposals) {
+        const hay = `${p.name} ${p.region || ''} ${(p.type || []).join(' ')}`;
+        expect(hay).toMatch(/מכתש|רמון|מנסרה|יורקעם|ארדון|סהרונים|חרוט|ערוד|נקרות|מעלה אברהם/);
+        expect(p.name).not.toContain('תל ערד');
+        expect(p.name).not.toContain('תל באר שבע');
+        expect(p.name).not.toContain('ממשית');
+      }
+    });
   });
 });
