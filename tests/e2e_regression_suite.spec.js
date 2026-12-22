@@ -237,11 +237,15 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     test.setTimeout(30000);
     await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
 
-    // Masada FloatingMapCard should auto-open via ?site=102 deep-link
-    await expect(page.locator('[data-testid="whatsapp-share-btn"]')).toBeVisible({ timeout: 10000 });
-    const waHref = await page.locator('[data-testid="whatsapp-share-btn"]').getAttribute('href');
+    // Masada FloatingMapCard should auto-open via ?site=102 deep-link with real photo & authentic WhatsApp button
+    const waBtn = page.locator('[data-testid="whatsapp-share-btn"]');
+    await expect(waBtn).toBeVisible({ timeout: 10000 });
+    await expect(waBtn).toHaveAttribute('aria-label', 'שתפו אתר בוואטסאפ');
+    await expect(waBtn.locator('svg')).toBeVisible();
+    const waHref = await waBtn.getAttribute('href');
     expect(waHref).toContain('https://wa.me/?text=');
     expect(decodeURIComponent(waHref)).toContain('site=102');
+    await expect(page.locator('.animate-floating-card img').first()).toBeVisible({ timeout: 8000 });
 
     // Click favorite heart -> Saved filter pill appears in map capsule
     const favBtn = page.locator('[data-testid="favorite-toggle-btn"]');
@@ -249,5 +253,72 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await favBtn.click();
     await expect(page.locator('[data-testid="map-favorites-filter"]')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('[data-testid="map-favorites-filter"]')).toContainText('1');
+  });
+
+  test('What-If Visual Reroute UX: clicking What-If on Masada shows clear map banner, card explanation banner, dashed route line, and Return button', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+
+    const whatIfBtn = page.locator('.animate-floating-card button:has-text("What-If")').first();
+    await expect(whatIfBtn).toBeVisible({ timeout: 10000 });
+    await whatIfBtn.click();
+
+    // Both map banner and FloatingMapCard explanation banner must clearly explain the reroute
+    await expect(page.locator('[data-testid="what-if-map-banner"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="what-if-card-banner"]')).toBeVisible({ timeout: 10000 });
+
+    // Dashed reroute polyline must be rendered on the map overlay pane
+    await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible({ timeout: 8000 });
+
+    // Clicking "חזור לאתר המקורי" restores Masada cleanly and hides the What-If card banner
+    const returnBtn = page.locator('[data-testid="what-if-return-btn"]');
+    await expect(returnBtn).toBeVisible({ timeout: 5000 });
+    await returnBtn.click();
+
+    await expect(page.locator('[data-testid="what-if-card-banner"]')).toHaveCount(0, { timeout: 5000 });
+    const waHref = await page.locator('[data-testid="whatsapp-share-btn"]').getAttribute('href');
+    expect(decodeURIComponent(waHref || '')).toContain('site=102');
+  });
+
+  test('Map Pin Consistency Across Zoom (RTL & LTR): fixed 28x28 centered anchors, zero RTL label drift, smooth compact class toggle', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+
+    const selectedPin = page.locator('.tiyuli-pin-selected').first();
+    await expect(selectedPin).toBeVisible({ timeout: 10000 });
+
+    // Selected pin icon wrapper MUST be strictly 28x28 and centered inside its Leaflet marker box (no RTL offset jump!)
+    const geom = await page.evaluate(() => {
+      const wrap = document.querySelector('.tiyuli-pin-selected');
+      const markerIcon = wrap?.closest('.leaflet-marker-icon');
+      const dot = wrap?.querySelector('.tiyuli-pin-dot');
+      if (!wrap || !markerIcon || !dot) return null;
+      const mRect = markerIcon.getBoundingClientRect();
+      const dRect = dot.getBoundingClientRect();
+      return {
+        markerW: Math.round(mRect.width),
+        markerH: Math.round(mRect.height),
+        centerDx: Math.abs((dRect.left + dRect.width / 2) - (mRect.left + mRect.width / 2)),
+        centerDy: Math.abs((dRect.top + dRect.height / 2) - (mRect.top + mRect.height / 2)),
+        standardCount: document.querySelectorAll('.tiyuli-pin-standard').length,
+      };
+    });
+    expect(geom).not.toBeNull();
+    expect(geom.markerW).toBe(28);
+    expect(geom.markerH).toBe(28);
+    expect(geom.centerDx).toBeLessThanOrEqual(2);
+    expect(geom.centerDy).toBeLessThanOrEqual(2);
+    expect(geom.standardCount).toBeGreaterThan(20);
+
+    // Zoom out repeatedly to confirm tiyuli-zoom-compact toggles cleanly WITHOUT recreating or dropping markers
+    const beforeCount = geom.standardCount;
+    const zoomOutBtn = page.locator('.leaflet-control-zoom-out');
+    for (let i = 0; i < 6; i++) {
+      await zoomOutBtn.click();
+    }
+    await page.waitForTimeout(400);
+    const afterCount = await page.locator('.tiyuli-pin-standard').count();
+    expect(afterCount).toBe(beforeCount);
+    await expect(page.locator('.leaflet-container')).toHaveClass(/tiyuli-zoom-compact/);
   });
 });

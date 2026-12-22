@@ -107,6 +107,7 @@ export default function AgentChatBot({
   onClose,
   onSelectSite,
   onProposalsUpdate,
+  onWhatIfResult = null,
   assets = [],
   favoriteIds = [],
   onToggleFavorite = null,
@@ -381,16 +382,21 @@ export default function AgentChatBot({
 
       setMessages((prev) => [...prev, botMsg]);
 
-      // If recommendations were generated, notify parent map to show ONLY them!
-      if (response.proposals && response.proposals.length > 0 && onProposalsUpdate) {
-        onProposalsUpdate(response.proposals);
-      }
+      // Coordinated What-If Crisis UX (red source pin + dashed reroute vector + safe destination + clear banners)
+      if (response.whatIfMeta && onWhatIfResult) {
+        onWhatIfResult(response.whatIfMeta);
+      } else {
+        // If recommendations were generated, notify parent map to show ONLY them!
+        if (response.proposals && response.proposals.length > 0 && onProposalsUpdate) {
+          onProposalsUpdate(response.proposals);
+        }
 
-      // If a single site was directly requested/returned, automatically select and pop it up on the map!
-      if (response.proposals && response.proposals.length === 1 && onSelectSite) {
-        const singleSite = response.proposals[0];
-        const fullAsset = assets.find((a) => a.id === singleSite.id) || singleSite;
-        onSelectSite(fullAsset);
+        // If a single site was directly requested/returned, automatically select and pop it up on the map!
+        if (response.proposals && response.proposals.length === 1 && onSelectSite) {
+          const singleSite = response.proposals[0];
+          const fullAsset = assets.find((a) => a.id === singleSite.id) || singleSite;
+          onSelectSite(fullAsset);
+        }
       }
     } catch (err) {
       console.error('Agent bot processing error:', err);
@@ -740,6 +746,7 @@ export default function AgentChatBot({
                                   src={photoUrl}
                                   alt={prop.name}
                                   loading="lazy"
+                                  referrerPolicy="no-referrer"
                                   onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
                                   className="w-full h-full object-cover"
                                 />
@@ -1003,8 +1010,22 @@ export default function AgentChatBot({
                                       : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
                                   }`}
                                 >
-                                  <Share2 className="w-3 h-3 flex-shrink-0" />
-                                  <span className="truncate">{isEn ? 'WhatsApp' : 'שתף'}</span>
+                                  <svg
+                                    className="w-3.5 h-3.5 shrink-0"
+                                    viewBox="0 0 32 32"
+                                    fill="none"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.46 1.65 6.33L3 29l6.87-1.6A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3Z"
+                                      fill="#25D366"
+                                    />
+                                    <path
+                                      d="M22.2 19.35c-.34-.17-2.02-.99-2.33-1.1-.31-.12-.54-.17-.77.17-.23.34-.88 1.1-1.08 1.33-.2.23-.4.25-.74.08-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.02-1.9-2.36-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.77-1.85-1.05-2.53-.28-.66-.56-.57-.77-.58h-.66c-.23 0-.6.09-.91.43-.31.34-1.2 1.17-1.2 2.85s1.23 3.3 1.4 3.53c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.3-1.63.28-.8.28-1.48.2-1.63-.09-.14-.31-.23-.65-.4Z"
+                                      fill="#FFFFFF"
+                                    />
+                                  </svg>
+                                  <span className="truncate">{isEn ? 'WhatsApp' : 'וואטסאפ'}</span>
                                 </a>
 
                                 <button

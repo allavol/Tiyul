@@ -234,6 +234,14 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
       ],
       proposals: sessionState?.lastProposals?.length > 0 ? sessionState.lastProposals : [affectedSite],
       toolActivity: `🛡️ ${affectedSite.name} מוגדר כמקלט בטוח מאומת • אין צורך בפינוי`,
+      whatIfMeta: {
+        type: 'SAFE_VERIFIED',
+        fromSiteId: affectedSite.id,
+        fromSiteName: affectedSite.name,
+        fromSiteNameEn: affectedSite.name_en || affectedSite.name,
+        hazard: 'בדיקת עמידות מקלט בטוח',
+        rationale: `${affectedSite.name} הינו מקלט בטוח מאומת — בטוח ומוגן בתרחיש שנבדק, ואין צורך בחלופה.`,
+      },
     };
   }
 
@@ -281,6 +289,14 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
         ],
         proposals: siteProps,
         toolActivity: `🛡️ בדיקת עמידות ל-${affectedSite.name}: תנאים תקינים • אין צורך בחלופה`,
+        whatIfMeta: {
+          type: 'SAFE_VERIFIED',
+          fromSiteId: affectedSite.id,
+          fromSiteName: affectedSite.name,
+          fromSiteNameEn: affectedSite.name_en || affectedSite.name,
+          hazard,
+          rationale: `${affectedSite.name} בטוח ומוגן בתרחיש שנבדק — אין צורך בחלופה.`,
+        },
       };
     }
   }
@@ -400,5 +416,18 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
     options,
     proposals: [proposal],
     toolActivity: `🚨 תרחיש What-If זוהה • ⚠️ ${affectedSite.name} נפסל • 🛡️ חושב וקטור מילוט ל-${nearestHaven.name} (${minDistanceKm.toFixed(1)} ק"מ)`,
+    whatIfMeta: {
+      type: 'REROUTED',
+      fromSiteId: affectedSite.id,
+      fromSiteName: affectedSite.name,
+      fromSiteNameEn: affectedSite.name_en || affectedSite.name,
+      toSiteId: nearestHaven.id,
+      toSiteName: nearestHaven.name,
+      toSiteNameEn: nearestHaven.name_en || nearestHaven.name,
+      hazard,
+      hazardType,
+      distanceKm: Number(minDistanceKm.toFixed(1)),
+      rationale,
+    },
   };
 }

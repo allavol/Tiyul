@@ -1,15 +1,21 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  X, 
-  Sparkles, 
-  AlertTriangle, 
+import {
+  X,
+  Sparkles,
+  AlertTriangle,
   ShieldCheck,
   ShieldAlert,
   Radio,
   Heart,
-  Share2,
 } from 'lucide-react';
-import { getSiteWeather, getWaterAdvisory, getAgeBadge, getCategoryIconChar, getSafeAlternatives, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
+import {
+  getSiteWeather,
+  getWaterAdvisory,
+  getAgeBadge,
+  getCategoryIconChar,
+  getSafeAlternatives,
+  isWaterAsset,
+} from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
 import { getSiteHazardScenario } from '../services/AgentBotService';
@@ -20,15 +26,10 @@ import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import assetsData from '../../assets_db.json';
 
 /**
- * FloatingMapCard - Simplified, High-Clarity Parent Sentinel Card
- * Features:
- * - Waze as an icon-only button (swapped with X on the far edge)
- * - 4 universal, site-intrinsic metrics (no irrelevant Tel Aviv distance)
- * - Specific hour timeline slider (06:00 - 20:00) with dynamic diurnal temperature & safety indicator
- * - Clean 4-day forecast
- * - Clean text-only trail specs
- * - Subtle, elegant legal disclaimer
- * - 100% theme support (Dark / Light mode)
+ * FloatingMapCard — Option B: "2 Smart Tabs" (Zero-Scroll Redesign by Ariel)
+ * Fits comfortably inside standard desktop/laptop viewports (~495px, no scrolling!)
+ * while preserving 100% of site facts, live 4-day forecast, 06:00–20:00 hourly slider,
+ * What-If reroute UX, Waze navigation, favorites, paid-entry links, and WhatsApp share.
  */
 export default function FloatingMapCard({
   asset,
@@ -36,6 +37,8 @@ export default function FloatingMapCard({
   activeScenario = 'NORMAL',
   selectedDayIndex = 0,
   onSelectAlternative,
+  whatIfAlert = null,
+  onReturnFromWhatIf = null,
   isFavorite = false,
   onToggleFavorite = null,
   isLightMode = false,
@@ -44,19 +47,22 @@ export default function FloatingMapCard({
 }) {
   if (!asset) return null;
 
+  const isEn = lang === 'en';
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'weather'
   const [activeDay, setActiveDay] = useState(selectedDayIndex);
   const [selectedHour, setSelectedHour] = useState(14); // 06 to 20
   const [liveWeather, setLiveWeather] = useState(null);
   const [driveInfo, setDriveInfo] = useState(null);
   const [showCityPicker, setShowCityPicker] = useState(false);
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
-  const [showAlternatives, setShowAlternatives] = useState(false);
   const [alternatives, setAlternatives] = useState([]);
   const [imgFailed, setImgFailed] = useState(false);
 
-  // Reset image error state whenever user selects a different site
+  // Reset transient states when switching sites
   useEffect(() => {
     setImgFailed(false);
+    setActiveTab('overview');
+    setShowCityPicker(false);
   }, [asset?.id]);
 
   // Fetch travel time incorporating origin city and target hour traffic
@@ -88,13 +94,19 @@ export default function FloatingMapCard({
   const fourDaysForecast = useMemo(() => {
     const days = [];
     const now = new Date();
-    const dayNames = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'שבת'];
+    const heDayNames = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'שבת'];
+    const enDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     for (let i = 0; i < 4; i++) {
       const d = new Date(now);
       d.setDate(now.getDate() + i);
 
-      const label = i === 0 ? 'היום' : i === 1 ? 'מחר' : `יום ${dayNames[d.getDay()]}`;
+      const label = isEn
+        ? (i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : enDayNames[d.getDay()])
+        : (i === 0 ? 'היום' : i === 1 ? 'מחר' : `יום ${heDayNames[d.getDay()]}`);
+      const shortLabel = isEn
+        ? (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : enDayNames[d.getDay()])
+        : (i === 0 ? 'היום' : i === 1 ? 'מחר' : heDayNames[d.getDay()]);
       const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
       const weather = getSiteWeather(asset, activeScenario, i);
       const waterAdv = getWaterAdvisory(asset);
@@ -115,6 +127,7 @@ export default function FloatingMapCard({
       days.push({
         index: i,
         label,
+        shortLabel,
         dateStr,
         weather,
         weatherIcon,
@@ -124,14 +137,15 @@ export default function FloatingMapCard({
       });
     }
     return days;
-  }, [asset, activeScenario]);
+  }, [asset, activeScenario, isEn]);
 
   const fallbackWeather = getSiteWeather(asset, activeScenario, activeDay);
   const waterAdvisory = getWaterAdvisory(asset);
   const ageBadge = getAgeBadge(asset.min_age, isLightMode);
   const categoryIcon = getCategoryIconChar(asset);
+  const hasWater = isWaterAsset(asset);
 
-  // Fetch live Open-Meteo / Tomorrow.io forecast for ANY selected trip day (0..3)
+  // Fetch live Open-Meteo / Tomorrow.io forecast for selected day (0..3)
   useEffect(() => {
     let isMounted = true;
     if (activeScenario === 'NORMAL') {
@@ -146,7 +160,6 @@ export default function FloatingMapCard({
     return () => { isMounted = false; };
   }, [asset?.id, activeDay, activeScenario]);
 
-  // Base weather calculation (uses live forecast on any chosen day when available)
   const effectiveWeather = (liveWeather && activeScenario === 'NORMAL')
     ? {
         ...fallbackWeather,
@@ -154,16 +167,15 @@ export default function FloatingMapCard({
         isTempSafe: liveWeather.isTempSafe,
         isRainSafe: liveWeather.isRainSafe,
         isLive: liveWeather.isLive ?? true,
-        sourceLabel: liveWeather.badgeText || `${liveWeather.source || 'Live Weather'} (${liveWeather.fetchTime})`,
+        sourceLabel: liveWeather.badgeText || `${liveWeather.source || 'Live Weather'}`,
       }
     : {
         ...fallbackWeather,
         isLive: false,
-        sourceLabel: activeDay === 0 ? 'מודל מקומי (Open-Meteo)' : `תחזית ליום ${activeDay + 1}`,
+        sourceLabel: isEn ? 'Open-Meteo Forecast' : 'מודל Open-Meteo',
       };
 
-  // Diurnal hourly calculation based on selectedHour (06:00 to 20:00)
-  // Peak at 14:00, coolest at 06:00
+  // Diurnal hourly calculation (06:00 to 20:00)
   const hourDelta = useMemo(() => {
     if (selectedHour <= 8) return -6;
     if (selectedHour <= 11) return -3;
@@ -177,7 +189,7 @@ export default function FloatingMapCard({
   const isSafe = isPeriodTempSafe && effectiveWeather.isRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
   const isWarning = waterAdvisory && waterAdvisory.level === 'warning';
 
-  // Compute nearest weather-safe alternatives automatically whenever extreme weather is forecasted on the trip day
+  // Nearest weather-safe alternatives automatically when extreme weather is forecasted
   const extremeWeatherScenario = !effectiveWeather.isRainSafe
     ? 'FLOOD'
     : (!isPeriodTempSafe || !effectiveWeather.isTempSafe)
@@ -186,131 +198,143 @@ export default function FloatingMapCard({
 
   useEffect(() => {
     if (!isSafe && asset) {
-      setAlternatives(getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 3));
-      // Automatically surface the nearest weather-safe alternative without requiring a manual click
-      setShowAlternatives(true);
+      setAlternatives(getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 2));
     } else {
       setAlternatives([]);
-      setShowAlternatives(false);
     }
   }, [isSafe, asset, extremeWeatherScenario, activeDay]);
 
-  // Entry fee label + official payment/booking link for paid sites
   const isFree = !asset.entry_fee || asset.entry_fee.includes('חינם') || asset.entry_fee.toLowerCase().includes('free');
-  const entryFeeLabel = isFree
-    ? (lang === 'en' ? 'Free' : 'חינם')
-    : (lang === 'en' ? 'Paid Entry' : 'בתשלום');
   const paymentUrl = !isFree
     ? (asset.payment_url || asset.booking_url || asset.website || `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`)
     : null;
 
-  // Format hour label
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
+  const activeDayLabel = fourDaysForecast[activeDay]?.label || (isEn ? 'Today' : 'היום');
 
-  // Dynamic Theme Palette Tokens — Option 2: Limestone & Single Deep Cypress (אבן וברוש)
+  // Primary highlight for the 4th fact cell (avoids duplicating difficulty)
+  const highlightFact = (() => {
+    if (asset.type?.includes('אתר מורשת עולמית')) {
+      return { icon: '🏛️', label: isEn ? 'UNESCO Heritage' : 'מורשת עולמית' };
+    }
+    if (hasWater) {
+      return { icon: '💧', label: isEn ? 'Springs & Water' : 'מעיינות ומים' };
+    }
+    const fallbackType = isEn ? (asset.type_en?.[0] || 'Nature Reserve') : (asset.type?.[0] || 'שמורת טבע');
+    return { icon: categoryIcon, label: fallbackType };
+  })();
+
+  const trailFactLabel = asset.trail_length_km
+    ? (isEn ? `${asset.trail_length_km} km (${asset.difficulty || 'Easy'})` : `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})`)
+    : (isEn ? (asset.difficulty || 'Easy Loop Trail') : `${asset.difficulty || 'מסלול קל'} · מעגלי`);
+
+  const strollerLabel = asset.stroller_accessible
+    ? (isEn ? 'Stroller Friendly' : 'נגיש לעגלות')
+    : (isEn ? 'No Strollers' : 'ללא עגלות');
+
+  const ageLabel = isEn
+    ? (asset.min_age === 0 ? 'Ages 0+ (Stroller)' : `Ages ${asset.min_age}+`)
+    : (asset.min_age === 0 ? 'מתאים מגיל 0+' : `מתאים מגיל ${asset.min_age}+`);
+
+  // Theme tokens — Option 2: Limestone & Single Deep Cypress (אבן וברוש)
   const theme = {
     cardBg: isLightMode
-      ? 'bg-white/98 text-[#181D1A] border-[#D8DFD9] shadow-[0_16px_40px_rgba(24,29,26,0.12)]'
-      : 'bg-[#171C19]/98 text-[#ECEFEA] border-[#2B352F] shadow-[0_20px_50px_rgba(0,0,0,0.55)]',
+      ? 'bg-white/98 text-[#181D1A] border-[#D8DFD9] shadow-[0_18px_42px_rgba(24,29,26,0.12)]'
+      : 'bg-[#171C19]/98 text-[#ECEFEA] border-[#2B352F] shadow-[0_22px_50px_rgba(0,0,0,0.55)]',
     boxBg: isLightMode
       ? 'bg-[#F6F7F5] border-[#D8DFD9]'
       : 'bg-[#111513]/85 border-[#2B352F]',
     titleColor: isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]',
     subTextColor: isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]',
     accentText: isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]',
+    borderColor: isLightMode ? '#D8DFD9' : '#2B352F',
     activeDayBorder: isLightMode
       ? 'bg-[#E8F2EE] border-[#1F5E4B] text-[#181D1A]'
       : 'bg-[#182D26] border-[#3FB58E] text-[#ECEFEA]',
     inactiveDayBg: isLightMode
       ? 'bg-white hover:bg-[#F1F3F0] text-[#535E58] border-[#D8DFD9]'
       : 'bg-[#1E2521]/70 hover:bg-[#1E2521] text-[#95A19A] border-[#2B352F]',
+    tabTrack: isLightMode
+      ? 'bg-[#F6F7F5] border-[#D8DFD9]'
+      : 'bg-[#111513] border-[#2B352F]',
+    tabActive: isLightMode
+      ? 'bg-white text-[#1F5E4B] shadow-xs'
+      : 'bg-[#1F2A24] text-[#3FB58E] shadow-xs',
   };
 
   return (
-    <div 
-      className={`fixed top-20 left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl p-3.5 rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
-      style={{ direction: lang === 'en' ? 'ltr' : 'rtl' }}
+    <div
+      className={`fixed top-20 left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
+      style={{ direction: isEn ? 'ltr' : 'rtl' }}
     >
-      {/* ── 1. Top Header: Clean Title & Isolated Close X (Trail Dossier) ──── */}
-      <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b mb-2.5" style={{ borderColor: isLightMode ? '#DCE2D8' : '#2C3B35' }}>
-        
-        {/* Right side: Site Avatar & Title & Subtitle */}
-        <div className="flex items-start gap-2.5 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border mt-0.5" style={{
-            background: isLightMode ? '#E4F0EB' : 'rgba(76,175,130,0.16)',
-            borderColor: isLightMode ? '#A7D7BE' : 'rgba(76,175,130,0.34)',
-          }}>
-            <span>{categoryIcon}</span>
-          </div>
+      {/* ── 1. Compact Header: Title, Region, Single Drive Time Pill, Heart & Close ── */}
+      <div className="flex items-start justify-between gap-2 px-3.5 pt-3 pb-2">
+        <div className="min-w-0 flex-1">
+          <h3 className={`text-[15.5px] font-extrabold truncate leading-snug font-display tracking-tight flex items-center gap-1.5 ${theme.titleColor}`}>
+            <span className="text-[15px] shrink-0" aria-hidden="true">{categoryIcon}</span>
+            <span className="truncate">{getAssetDisplayName(asset, lang)}</span>
+          </h3>
 
-          <div className="min-w-0 flex-1">
-            <h3 className={`text-base font-extrabold truncate leading-tight font-display tracking-tight ${theme.titleColor}`}>
-              {getAssetDisplayName(asset, lang)}
-            </h3>
+          <div className="flex items-center gap-2 mt-0.5 flex-wrap text-[11px] tabular-nums relative">
+            <span className={`font-bold ${theme.accentText}`}>{asset.region}</span>
+            {driveInfo && (
+              <div className="relative inline-block">
+                <button
+                  type="button"
+                  data-testid="drive-time-btn"
+                  onClick={() => setShowCityPicker((prev) => !prev)}
+                  className={`font-semibold transition flex items-center gap-1 cursor-pointer hover:underline ${theme.subTextColor}`}
+                  title={isEn ? `Drive from ${originCity}. Click to change origin.` : `נסיעה מ${originCity}. לחצו לשינוי נקודת מוצא`}
+                >
+                  <span>🚗 ~{driveInfo.durationMins} {isEn ? `min from ${originCity}` : `דק׳ מ${originCity}`} ▾</span>
+                </button>
 
-            {/* Subtitle row: Region and Travel Time (clean spacing, no middot noise) */}
-            <div className="flex items-center gap-2.5 mt-1 flex-wrap text-[11px] tabular-nums">
-              <span className={`font-bold ${theme.accentText}`}>
-                {asset.region}
-              </span>
-              {driveInfo && (
-                <div className="relative inline-block">
-                  <button
-                    onClick={() => setShowCityPicker((prev) => !prev)}
-                    className={`font-semibold transition flex items-center gap-1 cursor-pointer ${
-                      isLightMode ? 'text-[#1D5B9B] hover:text-[#1B4D3E]' : 'text-[#5EA3E8] hover:text-[#4CAF82]'
-                    }`}
-                    title={`נסיעה מ${originCity}. לחצו לשינוי נקודת מוצא`}
-                  >
-                    <span>~{driveInfo.durationMins} דק׳ מ{originCity}</span>
-                  </button>
-
-                  {/* Inline Origin City Picker Popup */}
-                  {showCityPicker && (
-                    <div className="absolute top-full right-0 mt-1 z-50 p-2.5 rounded-2xl shadow-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 min-w-[200px] text-xs animate-in fade-in zoom-in-95 duration-150">
-                      <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-100 dark:border-slate-800">
-                        <span className="font-bold text-slate-800 dark:text-zinc-200 text-[11px]">מאיפה יוצאים?</span>
-                        <button
-                          onClick={() => setShowCityPicker(false)}
-                          className="text-slate-400 hover:text-slate-600 text-xs font-bold"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <select
-                        value={originCity}
-                        onChange={(e) => {
-                          const c = e.target.value;
-                          setOriginCity(c);
-                          setOriginCityState(c);
-                          setShowCityPicker(false);
-                        }}
-                        className="w-full p-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-zinc-100 font-bold outline-none cursor-pointer text-xs"
+                {showCityPicker && (
+                  <div className="absolute top-full right-0 mt-1 z-50 p-2.5 rounded-2xl shadow-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 min-w-[200px] text-xs">
+                    <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-bold text-slate-800 dark:text-zinc-200 text-[11px]">
+                        {isEn ? 'Departure city?' : 'מאיפה יוצאים?'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowCityPicker(false)}
+                        className="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
                       >
-                        {Object.keys(KNOWN_CITIES).map((city) => (
-                          <option key={city} value={city}>
-                            🚗 מ{city}
-                          </option>
-                        ))}
-                      </select>
+                        ✕
+                      </button>
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    <select
+                      value={originCity}
+                      onChange={(e) => {
+                        const c = e.target.value;
+                        setOriginCity(c);
+                        setOriginCityState(c);
+                        setShowCityPicker(false);
+                      }}
+                      className="w-full p-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-zinc-100 font-bold outline-none cursor-pointer text-xs"
+                    >
+                      {Object.keys(KNOWN_CITIES).map((city) => (
+                        <option key={city} value={city}>
+                          🚗 {isEn ? city : `מ${city}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Left side: Favorite Heart + Isolated Clean Close X */}
-        <div className="shrink-0 pt-0.5 flex items-center gap-1.5">
+        <div className="shrink-0 flex items-center gap-1.5">
           {onToggleFavorite && (
             <button
               type="button"
               data-testid="favorite-toggle-btn"
               onClick={() => onToggleFavorite(asset.id)}
               aria-pressed={isFavorite}
-              aria-label={isFavorite ? (lang === 'en' ? 'Remove from favorites' : 'הסר ממועדפים') : (lang === 'en' ? 'Save to favorites' : 'שמור למועדפים')}
-              title={isFavorite ? (lang === 'en' ? 'Remove from favorites' : 'הסר ממועדפים') : (lang === 'en' ? 'Save to favorites' : 'שמור למועדפים')}
+              aria-label={isFavorite ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
+              title={isFavorite ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
               className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
                 isFavorite
                   ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-500/20 dark:border-rose-500/40 dark:text-rose-300'
@@ -323,13 +347,14 @@ export default function FloatingMapCard({
             </button>
           )}
           <button
+            type="button"
             onClick={onClose}
-            className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 ${
-              isLightMode 
-                ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200' 
-                : 'bg-slate-800/80 hover:bg-slate-700 text-zinc-300 border-white/10'
+            className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+              isLightMode
+                ? 'bg-[#F6F7F5] hover:bg-[#E8ECE9] text-[#535E58] border-[#D8DFD9]'
+                : 'bg-[#1E2521] hover:bg-[#2B352F] text-[#ECEFEA] border-[#2B352F]'
             }`}
-            title={lang === 'en' ? 'Close' : 'סגור'}
+            title={isEn ? 'Close' : 'סגור'}
             aria-label="סגור חלון"
           >
             <X size={15} />
@@ -337,27 +362,111 @@ export default function FloatingMapCard({
         </div>
       </div>
 
-      {/* ── 1.5 Hero Visual Cover (129/129: Verified Photo or Curated Region Hero — F07) ── */}
+      {/* ── 1.2 Prominent What-If Reroute Explanation Banner (when active) ── */}
+      {whatIfAlert && whatIfAlert.type === 'REROUTED' && whatIfAlert.toSiteId === asset.id && (
+        <div
+          data-testid="what-if-card-banner"
+          className={`mx-3 mb-2.5 p-2.5 rounded-xl border space-y-1.5 ${
+            isLightMode
+              ? 'bg-[#FDECEC] border-[#F2B5B2] text-[#7A1B14]'
+              : 'bg-red-950/50 border-red-500/40 text-red-100'
+          }`}
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={15} className="shrink-0 mt-0.5 text-[#C2302B]" />
+            <div className="text-[11px] leading-snug">
+              <strong className="block font-extrabold mb-0.5">
+                {isEn ? '⚠️ What-If Simulation Result' : '⚠️ תוצאת בדיקת What-If (סימולציית חירום)'}
+              </strong>
+              <span>
+                {isEn
+                  ? `If ${whatIfAlert.hazardType} hits ${whatIfAlert.fromSiteNameEn}, that site closes and you are auto-rerouted to this nearest Safe Haven (${whatIfAlert.distanceKm} km away).`
+                  : `במקרה של ${whatIfAlert.hazard} ב-${whatIfAlert.fromSiteName} — האתר נסגר והועברתם לחלופה הבטוחה הקרובה (${whatIfAlert.distanceKm} ק״מ).`}
+              </span>
+            </div>
+          </div>
+          {onReturnFromWhatIf && (
+            <button
+              type="button"
+              data-testid="what-if-return-btn"
+              onClick={() => onReturnFromWhatIf(whatIfAlert.fromSiteId)}
+              className={`w-full py-1 px-2.5 rounded-lg text-[11px] font-bold border transition active:scale-[0.98] cursor-pointer ${
+                isLightMode
+                  ? 'bg-white hover:bg-red-50 text-[#991B1B] border-[#F2B5B2]'
+                  : 'bg-red-900/40 hover:bg-red-900/60 text-red-100 border-red-400/40'
+              }`}
+            >
+              {isEn
+                ? `↩️ Return to ${whatIfAlert.fromSiteNameEn}`
+                : `↩️ חזור לאתר המקורי (${whatIfAlert.fromSiteName})`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* ── 2. Compact Hero Photo + Unclipped Paid Badge + Live Verdict Pill ── */}
       {(() => {
         const photoUrl = getSitePhotoUrl(asset);
         const hero = getRegionHeroTheme(asset);
+        const verdictPill = (
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md shadow-sm ${
+              isSafe && !isWarning
+                ? 'bg-[#145A3E]/90 text-white'
+                : isWarning
+                  ? 'bg-amber-600/95 text-white'
+                  : 'bg-red-700/95 text-white'
+            }`}
+          >
+            {isSafe && !isWarning
+              ? (isEn ? `✓ Safe ${activeDayLabel} · ${displayTemp}°` : `✓ בטוח ${activeDayLabel} · ${displayTemp}°`)
+              : isWarning
+                ? (isEn ? `⚠ Advisory · ${displayTemp}°` : `⚠ זהירות · ${displayTemp}°`)
+                : (isEn ? `⛔ Hazard · ${displayTemp}°` : `⛔ עומס / אזהרה · ${displayTemp}°`)}
+          </span>
+        );
+
+        const entryOverlayBadge = isFree ? (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-white/95 text-[#145A3E] shadow-sm">
+            🎟️ {isEn ? 'Free Entry' : 'כניסה חינם'}
+          </span>
+        ) : (
+          <a
+            href={paymentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="paid-entry-link"
+            onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
+            title={isEn ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#FEF3C7]/98 hover:bg-[#FDE68A] text-[#854D0E] border border-[#F5D08A] shadow-sm transition cursor-pointer"
+          >
+            <span>💳</span>
+            <span>{isEn ? 'Paid · Tickets ↗' : 'בתשלום · פרטים ↗'}</span>
+          </a>
+        );
+
         if (photoUrl && !imgFailed) {
           return (
-            <div className="w-full h-36 rounded-2xl overflow-hidden mb-2.5 bg-slate-900 flex-shrink-0 relative">
+            <div className="mx-3.5 mb-2.5 h-[126px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
               <img
                 src={photoUrl}
                 alt={getAssetDisplayName(asset, lang)}
                 className="w-full h-full object-cover"
                 loading="lazy"
+                referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 pointer-events-none" />
+              <div className={`absolute top-2 ${isEn ? 'left-2' : 'right-2'}`}>{entryOverlayBadge}</div>
+              <div className={`absolute bottom-2 ${isEn ? 'right-2' : 'left-2'}`}>{verdictPill}</div>
             </div>
           );
         }
+
         return (
           <div
             data-testid="region-hero-fallback"
-            className="w-full h-24 rounded-2xl overflow-hidden mb-2.5 flex-shrink-0 relative flex items-end p-3 text-white shadow-inner"
+            className="mx-3.5 mb-2.5 h-[96px] rounded-xl overflow-hidden relative flex items-end p-2.5 text-white shadow-inner"
             style={{ background: hero.gradient }}
           >
             <svg
@@ -368,398 +477,359 @@ export default function FloatingMapCard({
             >
               <path d={hero.silhouette} fill="#0f172a" />
             </svg>
-            <div className="relative z-10 flex items-center gap-2">
-              <span className="text-lg leading-none">{hero.icon}</span>
-              <span className="text-[11px] font-bold tracking-tight drop-shadow-sm">
-                {lang === 'en' ? hero.labelEn : hero.labelHe}
-              </span>
+            <div className={`absolute top-2 ${isEn ? 'left-2' : 'right-2'} z-10`}>{entryOverlayBadge}</div>
+            <div className="relative z-10 flex items-center justify-between w-full gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-base leading-none">{hero.icon}</span>
+                <span className="text-[11px] font-bold truncate drop-shadow-sm">
+                  {isEn ? hero.labelEn : hero.labelHe}
+                </span>
+              </div>
+              {verdictPill}
             </div>
           </div>
         );
       })()}
 
-      {/* ── 2. Upper Metrics: Spotify-Style Horizontal Chips (Option B) ─────── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5">
-        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${ageBadge.color}`}>
-          <span>{ageBadge.icon}</span>
-          <span>{ageBadge.label}</span>
-        </span>
-
-        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${
-          asset.stroller_accessible 
-            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' 
-            : isLightMode ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-slate-800 text-zinc-400 border-white/10'
-        }`}>
-          <span>♿</span>
-          <span>{asset.stroller_accessible ? 'נגיש לעגלות' : 'ללא עגלות'}</span>
-        </span>
-
-        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs ${
-          isLightMode ? 'bg-white text-slate-800 border-slate-200' : 'bg-slate-800 text-zinc-200 border-white/10'
-        }`}>
-          <span>🚶‍♂️</span>
-          <span>{asset.trail_length_km ? `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})` : asset.difficulty || 'מסלול קל'}</span>
-        </span>
-
-        {isFree ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-emerald-700 bg-emerald-500/10 dark:text-emerald-300 border-emerald-500/30">
-            <span>🎟️</span>
-            <span>{entryFeeLabel}</span>
-          </span>
-        ) : (
-          <a
-            href={paymentUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="paid-entry-link"
-            onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
-            title={lang === 'en' ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
-            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs text-amber-900 bg-amber-500/20 hover:bg-amber-500/30 dark:text-amber-200 border-amber-500/40 underline underline-offset-2 transition cursor-pointer"
-          >
-            <span>💳</span>
-            <span>{lang === 'en' ? 'Paid — Fees & Tickets ↗' : 'בתשלום · פרטי תשלום ↗'}</span>
-          </a>
-        )}
-
-        {asset.type?.includes('מים') && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shadow-2xs bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">
-            <span>💧</span>
-            <span>{lang === 'en' ? 'Springs & Water' : 'מעיינות ומים'}</span>
-          </span>
-        )}
+      {/* ── 3. Segmented Tab Switcher (Overview | Forecast & Hours) ── */}
+      <div
+        data-testid="card-tabs"
+        role="tablist"
+        className={`mx-3.5 mb-2.5 grid grid-cols-2 gap-1 p-1 rounded-xl border ${theme.tabTrack}`}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'overview'}
+          data-testid="tab-overview"
+          onClick={() => setActiveTab('overview')}
+          className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            activeTab === 'overview' ? theme.tabActive : theme.subTextColor
+          }`}
+        >
+          {isEn ? 'Overview & Trail' : 'פרטים ומסלול'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'weather'}
+          data-testid="tab-weather"
+          onClick={() => setActiveTab('weather')}
+          className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            activeTab === 'weather' ? theme.tabActive : theme.subTextColor
+          }`}
+        >
+          {isEn ? 'Forecast & Hours' : 'תחזית ושעות'}
+        </button>
       </div>
 
-      {/* English/Hebrew Factual Trail Summary (F12) */}
-      {(lang === 'en' ? asset.description_en : asset.description) && (
-        <p className={`text-[11px] leading-relaxed mb-2.5 px-2.5 py-2 rounded-xl border ${theme.boxBg} ${theme.subTextColor}`}>
-          {lang === 'en' ? asset.description_en : asset.description}
-        </p>
-      )}
-
-      {/* ── 3. Water Advisory Banner (if active) ───────────────────────────── */}
-      {waterAdvisory && (
-        <div className={`p-2 rounded-2xl text-xs flex items-center gap-2 border mb-2.5 ${
-          waterAdvisory.level === 'danger'
-            ? 'bg-red-500/10 text-red-700 dark:text-red-200 border-red-500/30'
-            : 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30'
-        }`}>
-          <AlertTriangle size={15} className="shrink-0 text-red-500" />
-          <div className="min-w-0">
-            <strong className="block text-[10.5px] font-bold">{waterAdvisory.title}</strong>
-            <span className="text-[9.5px] opacity-90">{waterAdvisory.desc}</span>
-          </div>
-        </div>
-      )}
-
-      {/* ── 4. 4-Day Forecast Strip ────────────────────────────────────────── */}
-      <div className={`p-2 rounded-2xl border mb-2.5 ${theme.boxBg}`}>
-        <div className="flex items-center justify-between mb-1.5 px-1 gap-2">
-          <span className={`text-[10px] font-bold uppercase tracking-wider ${theme.subTextColor}`}>
-            תחזית ל-4 ימים
-          </span>
-          <span className={`text-[10px] font-bold truncate ${theme.accentText}`}>
-            {fourDaysForecast[activeDay]?.label} ({fourDaysForecast[activeDay]?.dateStr})
-          </span>
-        </div>
-
-        <div className="grid grid-cols-4 gap-1.5 text-center">
-          {fourDaysForecast.map((day) => {
-            const isSelected = activeDay === day.index;
-            return (
-              <button
-                key={day.index}
-                onClick={() => setActiveDay(day.index)}
-                className={`p-1.5 rounded-xl flex flex-col items-center justify-between border transition-all text-center relative ${
-                  isSelected ? theme.activeDayBorder : theme.inactiveDayBg
-                }`}
-              >
-                <span className={`text-[10px] font-bold leading-tight ${isSelected ? theme.accentText : ''}`}>
-                  {day.label}
-                </span>
-
-                <div className="text-base my-0.5">
-                  {day.weatherIcon}
-                </div>
-
-                <span className={`text-xs font-black font-mono leading-none ${isSelected ? theme.titleColor : theme.subTextColor}`}>
-                  {day.weather.tempVal}°
-                </span>
-
-                <span className={`text-[7.5px] font-bold px-1 py-0.2 mt-1 rounded leading-tight w-full truncate ${
-                  day.isSafe && !day.isWarning
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                    : day.isWarning
-                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                    : 'bg-red-500/15 text-red-600 dark:text-red-300'
-                }`}>
-                  {day.isSafe && !day.isWarning ? 'בטוח' : day.isWarning ? 'זהירות' : 'סגור'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── 5. Hourly Slider Widget (06:00 to 20:00) ───────────────────────── */}
-      <div className={`p-2.5 rounded-2xl border mb-2.5 ${theme.boxBg}`}>
-        <div className="flex items-center justify-between mb-1">
-          <span className={`text-[10px] font-bold uppercase tracking-wider ${theme.subTextColor}`}>
-            סליידר שעות (בדיקת שעה ספציפית)
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className={`text-xs font-black font-mono ${theme.titleColor}`}>
-              {hourString}
-            </span>
-            <span className="text-xs font-black font-mono text-teal-500">
-              {displayTemp}°C
-            </span>
-          </div>
-        </div>
-
-        {/* Slider Input */}
-        <div className="py-1">
-          <input
-            type="range"
-            min="6"
-            max="20"
-            step="1"
-            value={selectedHour}
-            onChange={(e) => setSelectedHour(Number(e.target.value))}
-            className="w-full h-2 rounded-lg cursor-pointer accent-teal-500"
-            aria-label="סליידר בחירת שעה"
-          />
-        </div>
-
-        {/* Time tick labels */}
-        <div className="flex justify-between text-[8.5px] font-mono font-bold text-slate-400 -mt-0.5 px-0.5">
-          <span>06:00</span>
-          <span>09:00</span>
-          <span>12:00</span>
-          <span>15:00</span>
-          <span>18:00</span>
-          <span>20:00</span>
-        </div>
-
-        {/* Dynamic Safety Pill based on selected hour & temp */}
-        <div className={`mt-2 py-1.5 px-2.5 rounded-xl text-center text-[11px] font-black border transition-all flex items-center justify-center gap-1.5 ${
-          isSafe && !isWarning
-            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-            : isWarning
-            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-            : 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30'
-        }`}>
-          {isSafe && !isWarning ? (
-            <>
-              <ShieldCheck size={14} className="text-emerald-500 shrink-0" />
-              <span>
-                {displayTemp >= 33 
-                  ? `בטוח לטיול ב-${hourString} (${displayTemp}°C) — שעות חמות, חובה כובע ומים רבים` 
-                  : `בטוח ומומלץ לטיול ב-${hourString} (${displayTemp}°C) ✓`}
-              </span>
-            </>
-          ) : isWarning ? (
-            <>
-              <AlertTriangle size={14} className="text-amber-500 shrink-0" />
-              <span>זהירות — עומס שטח או אזהרת מים ב-${hourString} ({displayTemp}°C)</span>
-            </>
-          ) : (
-            <>
-              <ShieldAlert size={14} className="text-red-500 shrink-0" />
-              <span>עומס חום כבד ב-${hourString} (${displayTemp}°C) — מומלץ להקדים לבוקר</span>
-            </>
-          )}
-        </div>
-
-        {/* Dynamic Traffic & Drive Time based on selected hour */}
-        {driveInfo && (
-          <div className="mt-2 py-1.5 px-2.5 rounded-xl border flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-white/10">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm">🚗</span>
-              <div className="text-[10.5px] truncate">
-                <span className="font-bold text-slate-700 dark:text-zinc-200">
-                  נסיעה מ{originCity} ({hourString}):
-                </span>{' '}
-                <span className="font-black text-teal-600 dark:text-teal-400 font-mono">
-                  ~{driveInfo.durationMins} דק׳
-                </span>
-                <span className={`mr-1 text-[10px] font-bold ${driveInfo.isPeak ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                  ({driveInfo.trafficStatus} {driveInfo.trafficIcon})
-                </span>
+      {/* ── 4. Active Tab Content (fixed compact footprint = zero scroll) ── */}
+      <div className="px-3.5">
+        {activeTab === 'overview' ? (
+          <div className="min-h-[144px] flex flex-col justify-between gap-2" data-testid="panel-overview">
+            {/* 2x2 Key Facts Grid — zero horizontal scroll, zero clipped badges */}
+            <div className="grid grid-cols-2 gap-1.5">
+              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
+                <span className="shrink-0">{ageBadge.icon}</span>
+                <span className="truncate">{ageLabel}</span>
+              </div>
+              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
+                asset.stroller_accessible
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : theme.boxBg
+              }`}>
+                <span className="shrink-0">♿</span>
+                <span className="truncate">{strollerLabel}</span>
+              </div>
+              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
+                <span className="shrink-0">🚶</span>
+                <span className="truncate">{trailFactLabel}</span>
+              </div>
+              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
+                <span className="shrink-0">{highlightFact.icon}</span>
+                <span className="truncate">{highlightFact.label}</span>
               </div>
             </div>
-            <button
-              onClick={() => setShowCityPicker((prev) => !prev)}
-              className="text-[9.5px] font-bold text-teal-600 hover:text-teal-700 dark:text-teal-400 hover:underline shrink-0 mr-1 cursor-pointer"
-              title="שינוי נקודת מוצא"
+
+            {/* Water Advisory (only when active) */}
+            {waterAdvisory && (
+              <div className={`px-2.5 py-1.5 rounded-lg text-[10.5px] flex items-center gap-1.5 border ${
+                waterAdvisory.level === 'danger'
+                  ? 'bg-red-500/10 text-red-700 dark:text-red-200 border-red-500/30'
+                  : 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30'
+              }`}>
+                <AlertTriangle size={13} className="shrink-0 text-red-500" />
+                <span className="font-bold truncate">{waterAdvisory.title}</span>
+              </div>
+            )}
+
+            {/* Clean 3-line summary (no nested heavy box) */}
+            {(isEn ? asset.description_en : asset.description) && (
+              <p className={`text-[11.5px] leading-relaxed line-clamp-3 ${theme.subTextColor}`}>
+                {isEn ? asset.description_en : asset.description}
+              </p>
+            )}
+
+            {/* Compact 4-day peek + jump to Forecast & Hours tab */}
+            <div
+              className="flex items-center justify-between gap-2 pt-2 border-t text-[10.5px]"
+              style={{ borderColor: theme.borderColor }}
             >
-              שנה עיר ✏️
-            </button>
+              <div className={`flex items-center gap-1.5 truncate ${theme.subTextColor}`}>
+                {fourDaysForecast.map((d) => (
+                  <span
+                    key={d.index}
+                    className={d.index === activeDay ? `font-extrabold ${theme.titleColor}` : ''}
+                  >
+                    {d.shortLabel} {d.weather.tempVal}°
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('weather')}
+                className={`font-bold shrink-0 hover:underline cursor-pointer ${theme.accentText}`}
+              >
+                {isEn ? 'By hour →' : 'בדיקת שעה ←'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="min-h-[144px] flex flex-col justify-between gap-2" data-testid="panel-weather">
+            {/* 4-Day Forecast Selector */}
+            <div className="grid grid-cols-4 gap-1.5 text-center">
+              {fourDaysForecast.map((day) => {
+                const isSelected = activeDay === day.index;
+                return (
+                  <button
+                    type="button"
+                    key={day.index}
+                    onClick={() => setActiveDay(day.index)}
+                    className={`p-1.5 rounded-xl flex flex-col items-center justify-between border transition cursor-pointer ${
+                      isSelected ? theme.activeDayBorder : theme.inactiveDayBg
+                    }`}
+                  >
+                    <span className={`text-[10px] font-bold leading-tight ${isSelected ? theme.accentText : ''}`}>
+                      {day.label}
+                    </span>
+                    <span className="text-sm my-0.5">{day.weatherIcon}</span>
+                    <span className={`text-[11.5px] font-black leading-none ${isSelected ? theme.titleColor : theme.subTextColor}`}>
+                      {day.weather.tempVal}°
+                    </span>
+                    <span className={`text-[8px] font-bold mt-0.5 px-1 rounded leading-tight ${
+                      day.isSafe && !day.isWarning
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : day.isWarning
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-red-500/15 text-red-600 dark:text-red-300'
+                    }`}>
+                      {day.isSafe && !day.isWarning
+                        ? (isEn ? 'Safe' : 'בטוח')
+                        : day.isWarning
+                          ? (isEn ? 'Warn' : 'זהירות')
+                          : (isEn ? 'Risk' : 'אזהרה')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Hourly Slider (06:00–20:00) */}
+            <div>
+              <div className="flex items-center justify-between text-[11px] font-bold mb-0.5">
+                <span className={theme.subTextColor}>
+                  {isEn ? 'Planned departure hour' : 'שעת יציאה משוערת'}
+                </span>
+                <span className={`font-black ${theme.accentText}`}>
+                  {hourString} · {displayTemp}°C
+                </span>
+              </div>
+              <input
+                type="range"
+                min="6"
+                max="20"
+                step="1"
+                value={selectedHour}
+                onChange={(e) => setSelectedHour(Number(e.target.value))}
+                className="w-full h-1.5 rounded-lg cursor-pointer accent-[#1F5E4B]"
+                aria-label="סליידר בחירת שעה"
+              />
+              <div className={`flex justify-between text-[9px] font-semibold -mt-0.5 ${theme.subTextColor}`}>
+                <span>06:00</span>
+                <span>10:00</span>
+                <span>14:00</span>
+                <span>18:00</span>
+                <span>20:00</span>
+              </div>
+            </div>
+
+            {/* Combined Safety + Traffic Verdict */}
+            <div className={`py-1.5 px-2.5 rounded-lg text-center text-[10.5px] font-bold border flex items-center justify-center gap-1.5 ${
+              isSafe && !isWarning
+                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                : isWarning
+                  ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                  : 'bg-red-500/12 text-red-700 dark:text-red-300 border-red-500/30'
+            }`}>
+              {isSafe && !isWarning ? (
+                <ShieldCheck size={13} className="shrink-0" />
+              ) : isWarning ? (
+                <AlertTriangle size={13} className="shrink-0" />
+              ) : (
+                <ShieldAlert size={13} className="shrink-0" />
+              )}
+              <span className="truncate">
+                {isSafe && !isWarning
+                  ? (driveInfo
+                    ? (isEn ? `Safe · ~${driveInfo.durationMins} min from ${originCity}` : `בטוח ומומלץ · ${driveInfo.trafficStatus} מ${originCity} (~${driveInfo.durationMins} דק׳)`)
+                    : (isEn ? `Safe & recommended at ${hourString}` : `בטוח ומומלץ לטיול ב-${hourString}`))
+                  : isWarning
+                    ? (isEn ? `Advisory at ${hourString} (${displayTemp}°C)` : `זהירות ב-${hourString} (${displayTemp}°C) — בדקו אזהרת מים`)
+                    : (isEn ? `High risk at ${hourString} (${displayTemp}°C) — pick morning` : `עומס/סיכון ב-${hourString} (${displayTemp}°C) — מומלץ להקדים`)}
+              </span>
+            </div>
           </div>
         )}
-      </div>
 
-      {/* ── 6. Bottom Specs & Features (Pure Text, No Emojis Next to Words) ─── */}
-      <div className={`p-2 rounded-2xl border mb-2 flex items-center justify-between text-[11px] font-bold ${theme.boxBg}`}>
-        <span className={theme.titleColor}>
-          {asset.trail_length_km ? `${asset.trail_length_km} ק״מ` : 'מסלול מעגלי'}
-        </span>
-        <span className="text-slate-300 dark:text-slate-600">•</span>
-        <span className={theme.accentText}>
-          {asset.type?.includes('מים') ? 'מעיינות ומים זורמים' : asset.type?.[0] || 'שמורת טבע'}
-        </span>
-        <span className="text-slate-300 dark:text-slate-600">•</span>
-        <span className={theme.subTextColor}>
-          {asset.difficulty || 'קל למשפחות'}
-        </span>
-      </div>
-
-      {/* ── Dual Action Hub: Waze Navigation & What-If Simulation (Option B) ── */}
-      <div className="grid grid-cols-2 gap-2 mb-2.5">
-        {/* Waze Primary CTA Button */}
-        <a
-          href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
-          title={t(lang, 'wazeCta')}
-          aria-label={t(lang, 'wazeCta')}
-          className="py-2.5 px-3 rounded-2xl font-bold text-xs bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-md flex items-center justify-center gap-1.5 transition active:scale-98 border border-[#1cb8e8]/40"
-        >
-          {/* Authentic Waze Vector */}
-          <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none">
-            <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
-            <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
-            <path 
-              d="M26 15c0-5.523-4.477-10-10-10S6 9.477 6 15c0 2.2.71 4.23 1.92 5.88L6.5 24.5l4.15-1.12C12.18 24.36 14.04 25 16 25c5.523 0 10-4.477 10-10z" 
-              fill="#ffffff" 
-              stroke="#0f172a" 
-              strokeWidth="1.6" 
-              strokeLinejoin="round"
-            />
-            <circle cx="12" cy="14" r="1.5" fill="#0f172a" />
-            <circle cx="20" cy="14" r="1.5" fill="#0f172a" />
-            <path 
-              d="M12.5 17.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8" 
-              stroke="#0f172a" 
-              strokeWidth="1.6" 
-              strokeLinecap="round" 
-            />
-          </svg>
-          <span className="truncate font-black">{t(lang, 'wazeCta')}</span>
-        </a>
-
-        {/* What-If Simulation Button */}
-        {onAskAgentAboutSite && (() => {
-          const scenario = getSiteHazardScenario(asset);
-          return (
-            <button
-              onClick={() => {
-                AnalyticsService.track('what_if_crisis_triggered', {
-                  scenario: scenario.type || 'hazard',
-                  site_id: asset.id,
-                  region_group: asset.region_group || 'unknown',
-                  lang,
-                });
-                onAskAgentAboutSite(asset, scenario.prompt);
-              }}
-              className={`py-2.5 px-3 rounded-2xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-98 shadow-xs cursor-pointer ${
-                isLightMode
-                  ? 'bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300'
-                  : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
-              }`}
-              title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
-            >
-              <ShieldAlert size={14} className="text-amber-500 shrink-0" />
-              <span className="truncate">{t(lang, 'whatIfBtn')}</span>
-            </button>
-          );
-        })()}
-      </div>
-
-      {/* One-Tap WhatsApp Family Itinerary Share (F13 / #14) */}
-      <a
-        href={buildWhatsAppShareUrl(asset, lang, { temp: `${displayTemp}°C` })}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="whatsapp-share-btn"
-        onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: asset.id, source: 'floating_card', lang })}
-        className={`w-full mb-2.5 py-2 px-3 rounded-xl font-bold text-xs border flex items-center justify-center gap-2 transition active:scale-[0.98] ${
-          isLightMode
-            ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C9DED5]'
-            : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
-        }`}
-      >
-        <Share2 size={13} className="shrink-0" />
-        <span>{lang === 'en' ? 'Share Trail Plan on WhatsApp' : 'שתפו מסלול מוכן בוואטסאפ'}</span>
-      </a>
-
-      {/* ── 7. Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) ── */}
-      {!isSafe && alternatives.length > 0 && (
-        <div className="mb-2" data-testid="auto-safe-alternatives">
-          <div className={`p-2.5 rounded-2xl border space-y-1.5 ${
-            isLightMode
-              ? 'bg-emerald-50/80 border-emerald-300'
-              : 'bg-emerald-950/30 border-emerald-500/30'
-          }`}>
-            <div className="flex items-center justify-between gap-2">
-              <h5 className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                <Sparkles size={13} />
+        {/* Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) */}
+        {!isSafe && alternatives.length > 0 && (
+          <div className="mt-2.5" data-testid="auto-safe-alternatives">
+            <div className={`p-2 rounded-xl border space-y-1 ${
+              isLightMode ? 'bg-emerald-50/85 border-emerald-300' : 'bg-emerald-950/35 border-emerald-500/30'
+            }`}>
+              <h5 className="text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                <Sparkles size={12} />
                 <span>
-                  {lang === 'en'
-                    ? 'Extreme weather forecast — Nearest safe alternative:'
-                    : 'זוהה מזג אוויר קיצוני ביום הטיול — החלופה הבטוחה הקרובה ביותר:'}
+                  {isEn ? 'Extreme weather — Closest safe alternative:' : 'זוהה מזג אוויר קיצוני — חלופה בטוחה קרובה:'}
                 </span>
               </h5>
-            </div>
-            {alternatives.map((alt, idx) => (
-              <div
-                key={alt.id}
-                onClick={() => onSelectAlternative && onSelectAlternative(alt)}
-                className={`flex items-center justify-between p-2 rounded-xl border cursor-pointer transition ${
-                  idx === 0
-                    ? isLightMode
-                      ? 'bg-white hover:bg-emerald-100/70 border-emerald-400 shadow-xs'
-                      : 'bg-slate-900/90 hover:bg-emerald-900/40 border-emerald-400/50'
-                    : isLightMode
-                      ? 'bg-white/80 hover:bg-emerald-50 border-slate-200'
-                      : 'bg-slate-950/60 hover:bg-slate-900 border-white/[0.04]'
-                }`}
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-sm shrink-0">{getCategoryIconChar(alt)}</span>
-                  <div className="flex flex-col min-w-0">
-                    <span className={`text-[11px] font-bold truncate ${theme.titleColor}`}>
+              {alternatives.map((alt, idx) => (
+                <div
+                  key={alt.id}
+                  onClick={() => onSelectAlternative && onSelectAlternative(alt)}
+                  className={`flex items-center justify-between px-2 py-1 rounded-lg border cursor-pointer transition ${
+                    idx === 0
+                      ? isLightMode ? 'bg-white hover:bg-emerald-50 border-emerald-400' : 'bg-slate-900/90 border-emerald-400/50'
+                      : isLightMode ? 'bg-white/80 hover:bg-emerald-50 border-slate-200' : 'bg-slate-950/60 border-white/[0.06]'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs shrink-0">{getCategoryIconChar(alt)}</span>
+                    <span className={`text-[10.5px] font-bold truncate ${theme.titleColor}`}>
                       {getAssetDisplayName(alt, lang)}
                     </span>
-                    <span className={`text-[9px] truncate ${theme.subTextColor}`}>{alt.region}</span>
                   </div>
-                </div>
-                <div className="flex flex-col items-end shrink-0">
-                  <span className={`text-[9.5px] font-mono ${theme.subTextColor}`}>
-                    {alt.distanceKm.toFixed(1)} {lang === 'en' ? 'km' : 'ק"מ'}
-                  </span>
-                  <span className="text-[8px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded font-bold">
-                    {idx === 0 ? (lang === 'en' ? 'Closest Safe ✓' : 'הכי קרוב ובטוח ✓') : (lang === 'en' ? 'Safe ✓' : 'בטוח ✓')}
+                  <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                    {alt.distanceKm.toFixed(1)} {isEn ? 'km' : 'ק״מ'} ✓
                   </span>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
+        )}
+
+        {/* ── 5. Unified 1-Row Action Dock: Waze + What-If + WhatsApp ── */}
+        <div className="flex items-center gap-1.5 mt-2.5">
+          <a
+            href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
+            title={t(lang, 'wazeCta')}
+            aria-label={t(lang, 'wazeCta')}
+            className="flex-[1.5] h-[38px] px-2.5 rounded-xl font-black text-[12px] bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] border border-[#1cb8e8]/40"
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
+              <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
+              <path
+                d="M26 15c0-5.523-4.477-10-10-10S6 9.477 6 15c0 2.2.71 4.23 1.92 5.88L6.5 24.5l4.15-1.12C12.18 24.36 14.04 25 16 25c5.523 0 10-4.477 10-10z"
+                fill="#ffffff"
+                stroke="#0f172a"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="14" r="1.5" fill="#0f172a" />
+              <circle cx="20" cy="14" r="1.5" fill="#0f172a" />
+              <path
+                d="M12.5 17.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"
+                stroke="#0f172a"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="truncate">{t(lang, 'wazeCta')}</span>
+          </a>
+
+          {onAskAgentAboutSite && (() => {
+            const scenario = getSiteHazardScenario(asset);
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  AnalyticsService.track('what_if_crisis_triggered', {
+                    scenario: scenario.type || 'hazard',
+                    site_id: asset.id,
+                    region_group: asset.region_group || 'unknown',
+                    lang,
+                  });
+                  onAskAgentAboutSite(asset, scenario.prompt);
+                }}
+                className={`flex-1 h-[38px] px-2 rounded-xl font-bold text-[11.5px] border flex items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer ${
+                  isLightMode
+                    ? 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border-[#F5D08A]'
+                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35'
+                }`}
+                title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
+              >
+                <ShieldAlert size={13} className="text-amber-500 shrink-0" />
+                <span className="truncate">What-If</span>
+              </button>
+            );
+          })()}
+
+          <a
+            href={buildWhatsAppShareUrl(asset, lang, { temp: `${displayTemp}°C` })}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="whatsapp-share-btn"
+            aria-label={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
+            title={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
+            onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: asset.id, source: 'floating_card', lang })}
+            className={`shrink-0 h-[38px] px-2.5 rounded-xl font-extrabold text-[11.5px] border flex items-center justify-center gap-1 transition active:scale-[0.98] ${
+              isLightMode
+                ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C4DAD0]'
+                : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
+            }`}
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.46 1.65 6.33L3 29l6.87-1.6A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3Z"
+                fill="#25D366"
+              />
+              <path
+                d="M22.2 19.35c-.34-.17-2.02-.99-2.33-1.1-.31-.12-.54-.17-.77.17-.23.34-.88 1.1-1.08 1.33-.2.23-.4.25-.74.08-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.02-1.9-2.36-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.77-1.85-1.05-2.53-.28-.66-.56-.57-.77-.58h-.66c-.23 0-.6.09-.91.43-.31.34-1.2 1.17-1.2 2.85s1.23 3.3 1.4 3.53c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.3-1.63.28-.8.28-1.48.2-1.63-.09-.14-.31-.23-.65-.4Z"
+                fill="#FFFFFF"
+              />
+            </svg>
+            <span>{isEn ? 'Share' : 'שתפו'}</span>
+          </a>
         </div>
-      )}
 
-      {/* ── 8. Compact Safety Disclaimer (Subtle 1-Line Text) ──────────────── */}
-      <div className={`text-[9.5px] leading-relaxed text-center pt-1.5 pb-0.5 border-t ${theme.subTextColor}`} style={{ borderColor: isLightMode ? '#e2e8f0' : 'rgba(255,255,255,0.08)' }}>
-        {t(lang, 'cardDisclaimer')}
-      </div>
-
-      {/* ── 9. Live Source & Attribution Footer ────────────────────────────── */}
-      <div className="pt-1 text-[8px] flex items-center justify-between opacity-70" style={{ color: isLightMode ? '#64748b' : '#94a3b8' }}>
-        <span className={`flex items-center gap-1 ${effectiveWeather.isLive ? 'text-teal-600 dark:text-teal-400 font-bold' : ''}`}>
-          <Radio size={8} className={effectiveWeather.isLive ? 'animate-pulse' : ''} />
-          <span>{effectiveWeather.sourceLabel}</span>
-        </span>
-        <span>{asset.org || 'רט"ג ומשרד הבריאות'}</span>
+        {/* ── 6. Single-Line Micro-Footer ── */}
+        <div
+          className={`flex items-center justify-between gap-2 text-[9.5px] py-2 mt-2 border-t opacity-80 ${theme.subTextColor}`}
+          style={{ borderColor: theme.borderColor }}
+          title={t(lang, 'cardDisclaimer')}
+        >
+          <span className={`flex items-center gap-1 truncate ${effectiveWeather.isLive ? theme.accentText + ' font-bold' : ''}`}>
+            <Radio size={9} className={effectiveWeather.isLive ? 'animate-pulse shrink-0' : 'shrink-0'} />
+            <span className="truncate">{effectiveWeather.sourceLabel}</span>
+          </span>
+          <span className="truncate shrink-0">
+            {asset.org || (isEn ? 'INPA · Verify before departure' : 'רט״ג · יש לאמת פתיחה')}
+          </span>
+        </div>
       </div>
     </div>
   );

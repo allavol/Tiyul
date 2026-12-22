@@ -131,10 +131,11 @@ export const isWaterAsset = (asset) => {
     return false;
   }
 
-  // Exclude false positive substrings (כרמים, אדומים, תמרים, תאומים, בורות מים קדומים)
+  // Exclude false positive substrings (כרמים, אדומים, תמרים, תאומים, בורות מים קדומים, מפעל מים קדום, באר מים)
   const isFalsePositiveTag = (t) => (
     t.includes('כרמים') || t.includes('אדומים') || t.includes('תמרים') || 
-    t.includes('תאומים') || t.includes('בורות מים קדומים') || t.includes('דרך היין')
+    t.includes('תאומים') || t.includes('בורות מים קדומים') || t.includes('דרך היין') ||
+    t.includes('מפעל מים קדום') || t.includes('באר מים')
   );
 
   const hasIsolatedWaterWord = types.some(t => !isFalsePositiveTag(t) && /(?:^|[^\u0590-\u05fe])מים(?=[^\u0590-\u05fe]|$)/.test(t));
@@ -155,6 +156,7 @@ export const getCategoryIconChar = (asset) => {
   if (asset.category === 'spni') return '🦅';
 
   const types = (asset.type || []).join(' ');
+  if (types.includes('ארכיאולוגיה') || types.includes('עתיקות') || types.includes('תל מקראי') || types.includes('אתר מורשת עולמית')) return '🏛️';
   if (types.includes('הרים') || types.includes('שלג') || types.includes('מכתש')) return '⛰️';
   if (types.includes('מדבר') || asset.category === 'desert' || types.includes('דיונות')) return '☀️';
   if (types.includes('חורש') || types.includes('טבע') || types.includes('יער')) return '🌲';

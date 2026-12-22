@@ -71,8 +71,14 @@ test.describe('Bodki v2 Full UI & Performance Audit — Every Control, Filter, C
     // 1. Verify Masada FloatingMapCard controls (?site=102)
     await expect(page.locator('[data-testid="paid-entry-link"]')).toBeVisible({ timeout: 8000 });
     await expect(page.locator('[data-testid="whatsapp-share-btn"]')).toBeVisible();
+    await expect(page.locator('[data-testid="card-tabs"]')).toBeVisible();
 
-    // 2. Move hourly comfort slider (06:00 -> 18:00) and verify displayed hour updates
+    // Verify Option B zero-scroll desktop height (<= 600px)
+    const cardBox = await page.locator('.animate-floating-card').boundingBox();
+    expect(cardBox.height).toBeLessThanOrEqual(600);
+
+    // 2. Switch to "תחזית ושעות" tab -> move hourly slider (06:00 -> 18:00) & click Tomorrow
+    await page.locator('[data-testid="tab-weather"]').click();
     const slider = page.locator('input[type="range"]').first();
     await expect(slider).toBeVisible();
     await slider.fill('18');

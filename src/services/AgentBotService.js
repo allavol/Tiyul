@@ -773,6 +773,7 @@ export class AgentBotService {
           stroller_accessible: matchedSite.stroller_accessible,
           category: matchedSite.category,
           types: matchedSite.type || [],
+          photo_url: matchedSite.photo_url || null,
           weather: weather ? { 
             temp: weather.temp, 
             conditions: weather.conditions, 
