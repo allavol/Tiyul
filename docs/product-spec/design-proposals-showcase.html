@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-palette="trail-blaze" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>לאן נטייל? — הצעות עיצוב UX ופלטות צבעים (אינטראקטיבי)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ════════════════════════════════════════════════════════════════
+       DESIGN TOKENS — 3 SUBJECT-GROUNDED PALETTES (LIGHT + DARK)
+       Calibrated per frontend-design skill (Zero AI clichés)
+       ════════════════════════════════════════════════════════════════ */
+    :root {
+      --font-display: 'Heebo', system-ui, sans-serif;
+      --font-ui: 'Heebo', system-ui, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    /* Palette A: Trail Blaze & Limestone (Recommended) */
+    [data-palette="trail-blaze"][data-theme="light"] {
+      --bg: #F7F8F5;
+      --surface: #FFFFFF;
+      --surface-alt: #EFF2EC;
+      --border: #DCE2D8;
+      --ink: #131A16;
+      --ink-muted: #4A5A51;
+      --primary: #1B4D3E;
+      --primary-hover: #143B2F;
+      --primary-ink: #FFFFFF;
+      --primary-soft: #E4F0EB;
+      --secondary: #1D5B9B;
+      --secondary-soft: #E6F0FA;
+      --safe-bg: #E5F4EC;
+      --safe-ink: #145A38;
+      --warn-bg: #FFF3E0;
+      --warn-ink: #9A4A00;
+      --danger-bg: #FDECEC;
+      --danger-ink: #B71C1C;
+      --map-land: #E8EDE4;
+      --map-contour: #D3DDD0;
+      --map-water: #B9D8F0;
+      --map-road: #FFFFFF;
+      --shadow-card: 0 12px 32px rgba(19, 26, 22, 0.08);
+    }
+    [data-palette="trail-blaze"][data-theme="dark"] {
+      --bg: #111715;
+      --surface: #18211E;
+      --surface-alt: #202C28;
+      --border: #2C3B35;
+      --ink: #EEF2EF;
+      --ink-muted: #A2B3AA;
+      --primary: #4CAF82;
+      --primary-hover: #5EC294;
+      --primary-ink: #0B1611;
+      --primary-soft: rgba(76, 175, 130, 0.16);
+      --secondary: #5EA3E8;
+      --secondary-soft: rgba(94, 163, 232, 0.16);
+      --safe-bg: rgba(76, 175, 130, 0.18);
+      --safe-ink: #7CE0B0;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-ink: #FCD34D;
+      --danger-bg: rgba(248, 113, 113, 0.18);
+      --danger-ink: #FCA5A5;
+      --map-land: #161F1C;
+      --map-contour: #22302B;
+      --map-water: #1A3147;
+      --map-road: #2A3A34;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Palette B: Mediterranean Slate & Galilee Olive */
+    [data-palette="mediterranean"][data-theme="light"] {
+      --font-display: 'Frank Ruhl Libre', 'Heebo', serif;
+      --bg: #F8FAFB;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF3F5;
+      --border: #D5E0E5;
+      --ink: #162026;
+      --ink-muted: #4D616C;
+      --primary: #0E4D64;
+      --primary-hover: #0A3B4D;
+      --primary-ink: #FFFFFF;
+      --primary-soft: #E3F1F6;
+      --secondary: #3F5D3A;
+      --secondary-soft: #EAF1E8;
+      --safe-bg: #EAF1E8;
+      --safe-ink: #2E482A;
+      --warn-bg: #FEF3C7;
+      --warn-ink: #92400E;
+      --danger-bg: #FEE2E2;
+      --danger-ink: #991B1B;
+      --map-land: #E7EFEF;
+      --map-contour: #D2DFE1;
+      --map-water: #B2D6E6;
+      --map-road: #FFFFFF;
+      --shadow-card: 0 12px 32px rgba(14, 77, 100, 0.08);
+    }
+    [data-palette="mediterranean"][data-theme="dark"] {
+      --font-display: 'Frank Ruhl Libre', 'Heebo', serif;
+      --bg: #0F171A;
+      --surface: #162227;
+      --surface-alt: #1E2E35;
+      --border: #293D45;
+      --ink: #F0F5F4;
+      --ink-muted: #9CB2BA;
+      --primary: #4EB3D3;
+      --primary-hover: #67C4E0;
+      --primary-ink: #081A21;
+      --primary-soft: rgba(78, 179, 211, 0.16);
+      --secondary: #82A878;
+      --secondary-soft: rgba(130, 168, 120, 0.16);
+      --safe-bg: rgba(130, 168, 120, 0.2);
+      --safe-ink: #A3C99A;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-ink: #FDE68A;
+      --danger-bg: rgba(248, 113, 113, 0.18);
+      --danger-ink: #FCA5A5;
+      --map-land: #132025;
+      --map-contour: #1F3239;
+      --map-water: #153445;
+      --map-road: #273D46;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Palette C: National Trail (Shvil Israel) High-Contrast */
+    [data-palette="national-trail"][data-theme="light"] {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-alt: #ECEFF4;
+      --border: #D7DDE6;
+      --ink: #111827;
+      --ink-muted: #4B5563;
+      --primary: #1E3A5F;
+      --primary-hover: #152B47;
+      --primary-ink: #FFFFFF;
+      --primary-soft: #E6EDF6;
+      --secondary: #D95D1E; /* Single bold signature accent */
+      --secondary-soft: #FDF0E9;
+      --safe-bg: #E6F4EC;
+      --safe-ink: #166534;
+      --warn-bg: #FEF3C7;
+      --warn-ink: #9A3412;
+      --danger-bg: #FEE2E2;
+      --danger-ink: #991B1B;
+      --map-land: #E8ECF1;
+      --map-contour: #D4DBE4;
+      --map-water: #BAD4EB;
+      --map-road: #FFFFFF;
+      --shadow-card: 0 12px 30px rgba(17, 24, 39, 0.08);
+    }
+    [data-palette="national-trail"][data-theme="dark"] {
+      --bg: #10151C;
+      --surface: #18202B;
+      --surface-alt: #212C3B;
+      --border: #2E3C4F;
+      --ink: #F3F4F6;
+      --ink-muted: #9CA8B8;
+      --primary: #699BC7;
+      --primary-hover: #82B0D9;
+      --primary-ink: #0A141E;
+      --primary-soft: rgba(105, 155, 199, 0.16);
+      --secondary: #F28444;
+      --secondary-soft: rgba(242, 132, 68, 0.18);
+      --safe-bg: rgba(74, 222, 128, 0.16);
+      --safe-ink: #86EFAC;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-ink: #FDE68A;
+      --danger-bg: rgba(248, 113, 113, 0.18);
+      --danger-ink: #FCA5A5;
+      --map-land: #141B24;
+      --map-contour: #212C3A;
+      --map-water: #182E45;
+      --map-road: #2B394B;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ── Studio Control Deck ── */
+    .studio-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .studio-title h1 {
+      margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .studio-title p { margin: 2px 0 0; font-size: 0.85rem; color: var(--ink-muted); }
+
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .seg-group {
+      display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 7px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--primary); color: var(--primary-ink);
+    }
+    .icon-toggle {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 8px 13px; border-radius: var(--radius-md); font-size: 0.83rem; font-weight: 600;
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 24px 60px; }
+
+    /* ── Swatches Bar ── */
+    .palette-meta {
+      display: grid; grid-template-columns: 1.2fr 2fr; gap: 20px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px 22px; margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .palette-meta { grid-template-columns: 1fr; } }
+    .palette-meta h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; }
+    .palette-meta p { margin: 0; font-size: 0.9rem; color: var(--ink-muted); max-width: 62ch; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+      background: var(--surface-alt);
+    }
+    .swatch-chip { height: 42px; width: 100%; border-bottom: 1px solid var(--border); }
+    .swatch-info { padding: 7px 9px; font-size: 0.76rem; }
+    .swatch-name { font-weight: 700; display: block; }
+    .swatch-hex { color: var(--ink-muted); font-size: 0.73rem; }
+
+    /* ── Live Prototype Frame ── */
+    .proto-frame {
+      border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      background: var(--bg); box-shadow: var(--shadow-card);
+      margin-bottom: 32px;
+    }
+
+    /* App Top Strip (Alternative 1: Single 56px Command Strip) */
+    .app-header {
+      height: 58px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .app-brand { display: flex; align-items: center; gap: 10px; }
+    .trail-blaze-mark {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      position: relative; overflow: hidden;
+    }
+    /* Physical Israeli Trail Blaze Mark (White - Color - White) */
+    .trail-blaze-mark::before {
+      content: ""; width: 16px; height: 14px; border-radius: 2px;
+      background: linear-gradient(180deg, #FFFFFF 0 30%, var(--secondary) 30% 70%, #FFFFFF 70% 100%);
+    }
+    .app-brand strong { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
+    .count-tag {
+      font-size: 0.76rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+
+    .command-pill {
+      display: flex; align-items: center; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .cmd-item {
+      padding: 5px 12px; border-radius: 8px; color: var(--ink);
+      border-inline-end: 1px solid var(--border); white-space: nowrap;
+    }
+    .cmd-item:last-child { border-inline-end: none; }
+    .cmd-item.active-cmd { background: var(--surface); color: var(--primary); font-weight: 700; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .safety-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      background: var(--safe-bg); color: var(--safe-ink); border: 1px solid transparent;
+    }
+    .safety-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .quiet-btn {
+      padding: 6px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* ── Main App Body Layouts ── */
+    .app-body { display: grid; height: 610px; position: relative; }
+    .app-body.layout-alt1 { grid-template-columns: 380px 1fr; }
+    .app-body.layout-alt2 { grid-template-columns: 420px 1fr; }
+    .app-body.layout-alt3 { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .app-body.layout-alt1, .app-body.layout-alt2 { grid-template-columns: 1fr; height: auto; }
+    }
+
+    /* Sidebar Panel */
+    .side-panel {
+      background: var(--surface); border-inline-end: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; }
+    .panel-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 16px;
+      border-bottom: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .tab-pill {
+      border: 1px solid transparent; background: transparent; color: var(--ink-muted);
+      padding: 7px 10px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+    }
+    .tab-pill.active { background: var(--surface); color: var(--ink); border-color: var(--border); }
+
+    .chat-stream { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .context-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ctx-tag {
+      font-size: 0.76rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+      background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);
+    }
+    .msg-bot {
+      font-size: 0.9rem; color: var(--ink); max-width: 58ch;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-alt);
+    }
+    .msg-user {
+      align-self: flex-end; font-size: 0.88rem; font-weight: 600;
+      padding: 10px 14px; border-radius: 14px;
+      background: var(--primary); color: var(--primary-ink); max-width: 85%;
+    }
+
+    /* Clean Editorial Proposal Row (No middots, no redundant icons) */
+    .proposal-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.15s;
+    }
+    .proposal-row.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .proposal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .proposal-title { margin: 0; font-family: var(--font-display); font-size: 0.98rem; font-weight: 800; }
+    .proposal-temp { font-size: 0.86rem; font-weight: 800; color: var(--primary); }
+    .proposal-facts { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--ink-muted); }
+    .proposal-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .btn-primary-sm {
+      border: none; background: var(--primary); color: var(--primary-ink);
+      padding: 6px 14px; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
+    }
+    .btn-primary-sm.blaze { background: var(--secondary); color: #FFFFFF; }
+    .btn-ghost-sm {
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 6px 8px; font-size: 0.8rem; font-weight: 600;
+    }
+
+    .composer {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px; background: var(--surface);
+    }
+    .composer input {
+      flex: 1; border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 12px; font-family: inherit; font-size: 0.86rem;
+      background: var(--surface-alt); color: var(--ink);
+    }
+    .composer button {
+      border: none; border-radius: 11px; padding: 0 16px; font-weight: 700; font-size: 0.85rem;
+      background: var(--primary); color: var(--primary-ink);
+    }
+
+    /* ── Simulated Topographic Map Canvas ── */
+    .map-stage {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 28% 35%, var(--map-water) 0 4%, transparent 4.5%),
+        repeating-radial-gradient(circle at 65% 58%, transparent 0 38px, var(--map-contour) 38px 39.5px),
+        linear-gradient(135deg, var(--map-land) 0%, var(--bg) 100%);
+      min-height: 520px;
+    }
+    .map-road-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    .map-pin {
+      position: absolute; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: var(--surface); color: var(--ink); border: 2px solid var(--primary);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+    .map-pin.active {
+      background: var(--secondary); color: #FFFFFF; border-color: #FFFFFF;
+      transform: scale(1.06);
+    }
+    .map-pin .pin-score {
+      font-size: 0.72rem; padding: 1px 6px; border-radius: 999px;
+      background: var(--safe-bg); color: var(--safe-ink);
+    }
+    .map-pin.active .pin-score { background: rgba(255,255,255,0.22); color: #FFFFFF; }
+
+    /* Trail Dossier Card (Floating on Alt 1 / Inline on Alt 2 / Sheet on Alt 3) */
+    .dossier-card {
+      width: 340px; max-width: calc(100% - 32px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: var(--shadow-card); overflow: hidden;
+    }
+    .dossier-floating { position: absolute; bottom: 20px; inset-inline-start: 20px; z-index: 10; }
+    .dossier-hero {
+      padding: 18px 18px 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+    }
+    .dossier-hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .verdict-chip {
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+      padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+    }
+    .dossier-hero h4 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; }
+    .dossier-hero p { margin: 3px 0 0; font-size: 0.82rem; opacity: 0.92; }
+
+    .dossier-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .specs-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .spec-cell span { display: block; font-size: 0.72rem; color: var(--ink-muted); }
+    .spec-cell strong { font-size: 0.92rem; font-weight: 800; }
+
+    .days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .day-box {
+      padding: 8px 6px; border-radius: 10px; text-align: center;
+      background: var(--surface-alt); border: 1px solid transparent; font-size: 0.76rem;
+    }
+    .day-box.active { background: var(--primary-soft); border-color: var(--primary); }
+    .day-box strong { display: block; font-size: 0.95rem; margin: 2px 0; }
+
+    .dossier-footer { display: flex; gap: 8px; }
+    .btn-waze {
+      flex: 1; border: none; border-radius: 11px; padding: 10px 14px;
+      background: var(--primary); color: var(--primary-ink); font-weight: 800; font-size: 0.86rem;
+    }
+    .btn-whatif {
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+      background: var(--surface-alt); color: var(--ink); font-weight: 700; font-size: 0.8rem;
+    }
+
+    /* Alt 3 Floating Search Bar */
+    .floating-search {
+      position: absolute; top: 18px; inset-inline-start: 18px; inset-inline-end: 18px; z-index: 12;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .search-box-pill {
+      display: flex; align-items: center; gap: 10px; flex: 1; max-width: 520px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 16px; box-shadow: var(--shadow-card); font-size: 0.9rem; color: var(--ink-muted);
+    }
+
+    /* ── Before vs After Comparison Cards ── */
+    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .diff-grid { grid-template-columns: 1fr; } }
+    .diff-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 20px 22px;
+    }
+    .diff-card h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; }
+    .diff-card ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--ink-muted); }
+    .diff-card li strong { color: var(--ink); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Studio Switcher Bar -->
+  <header class="studio-bar">
+    <div class="studio-title">
+      <h1>לאן נטייל? — תצוגה חיה של הצעות העיצוב והפלטות</h1>
+      <p>החליפי פלטת צבעים, מבנה UX ומצב בהיר/כהה בזמן אמת כדי לבחור את הכיוון המדויק ליישום</p>
+    </div>
+    <div class="controls">
+      <div class="seg-group" id="paletteBtns" role="group" aria-label="בחירת פלטת צבעים">
+        <button class="seg-btn active" data-palette="trail-blaze">א׳ · סימון שבילים (מומלץ)</button>
+        <button class="seg-btn" data-palette="mediterranean">ב׳ · אטלס ים-תיכוני</button>
+        <button class="seg-btn" data-palette="national-trail">ג׳ · שביל ישראל</button>
+      </div>
+      <div class="seg-group" id="layoutBtns" role="group" aria-label="בחירת אלטרנטיבת UX">
+        <button class="seg-btn active" data-layout="alt1">UX 1: המפה היא הבמה</button>
+        <button class="seg-btn" data-layout="alt2">UX 2: סטודיו משולב</button>
+        <button class="seg-btn" data-layout="alt3">UX 3: מפת שטח מלאה</button>
+      </div>
+      <button class="icon-toggle" id="themeToggle">מצב כהה</button>
+      <button class="icon-toggle" id="langToggle">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Selected Palette Description & Live Swatches -->
+    <section class="palette-meta">
+      <div>
+        <h2 id="palTitle">פלטה א׳: מפת סימון שבילים (Trail Blaze &amp; Limestone)</h2>
+        <p id="palDesc">שאובה ישירות ממפות 1:50,000 של ישראל, חורש הכרמל וסימון השבילים הכחול. קריאות גבוהה בשמש על רקע גיר מינרלי נקי, וירוק אורן עמוק שמעניק אמון ושקט.</p>
+      </div>
+      <div class="swatches" id="swatchGrid"></div>
+    </section>
+
+    <!-- Live Interactive Prototype Canvas -->
+    <section class="proto-frame" aria-label="תצוגה מקדימה של האפליקציה">
+      <!-- Single-Row Header (Shown on Alt 1 & Alt 2) -->
+      <div class="app-header" id="appHeader">
+        <div class="app-brand">
+          <div class="trail-blaze-mark" aria-hidden="true"></div>
+          <strong data-i18n="brand">לאן נטייל?</strong>
+          <span class="count-tag num" data-i18n="count">129 אתרים</span>
+        </div>
+
+        <div class="command-pill">
+          <span class="cmd-item" data-i18n="origin">יציאה מתל אביב</span>
+          <span class="cmd-item active-cmd" data-i18n="region">צפון והגולן</span>
+          <span class="cmd-item" data-i18n="type">נחלים ומעיינות</span>
+          <span class="cmd-item" data-i18n="age">גיל 4+</span>
+          <span class="cmd-item num" data-i18n="date">מחר 23/12</span>
+        </div>
+
+        <div class="header-actions">
+          <span class="safety-pill"><span class="safety-dot"></span><span data-i18n="safetyOk">בטיחות תקינה</span></span>
+          <span class="quiet-btn" data-i18n="langBtn">EN</span>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <div class="app-body layout-alt1" id="appBody">
+        <!-- Sidebar (Alt 1 = AI Companion | Alt 2 = Dual Tabs AI + Dossier | Hidden on Alt 3) -->
+        <aside class="side-panel" id="sidePanel">
+          <div class="panel-head">
+            <h3 data-i18n="agentTitle">סוכן הטיולים</h3>
+            <span class="btn-ghost-sm" data-i18n="reset">שיחה חדשה</span>
+          </div>
+
+          <div class="panel-tabs hidden" id="alt2Tabs">
+            <button class="tab-pill active" id="tabAiBtn">סוכן AI</button>
+            <button class="tab-pill" id="tabSiteBtn">פרטי המסלול</button>
+          </div>
+
+          <!-- AI Chat View -->
+          <div class="chat-stream" id="chatView">
+            <div class="context-row">
+              <span class="ctx-tag" data-i18n="ctxRegion">צפון והגולן</span>
+              <span class="ctx-tag" data-i18n="ctxDate">מחר</span>
+              <span class="ctx-tag" data-i18n="ctxAge">גיל 4+</span>
+              <span class="ctx-tag" data-i18n="ctxWater">הליכה במים</span>
+            </div>
+
+            <div class="msg-user" data-i18n="userMsg">מחפשים מסלול מים בצפון למחר עם ילד בן 4</div>
+
+            <div class="msg-bot" data-i18n="botMsg">
+              מצאתי 3 מסלולי מים מאומתים בצפון שמתאימים לגיל 4+. התחזית למחר נוחה ובטוחה להליכה ללא אזהרות שיטפון או עומס חום.
+            </div>
+
+            <article class="proposal-row selected">
+              <div class="proposal-head">
+                <h4 class="proposal-title" data-i18n="site1">שמורת טבע נחל שניר (חצבאני)</h4>
+                <span class="proposal-temp num">22°C</span>
+              </div>
+              <div class="proposal-facts num">
+                <span data-i18n="site1Region">אצבע הגליל</span>
+                <span data-i18n="site1Age">גיל 4+</span>
+                <span data-i18n="site1Len">1.8 ק"מ מוצל</span>
+              </div>
+              <div class="proposal-actions">
+                <button class="btn-primary-sm" id="ctaPrimaryBtn" data-i18n="openTrail">פתח מסלול</button>
+                <span class="btn-ghost-sm" data-i18n="paidLink">כניסה בתשלום (רט"ג)</span>
+              </div>
+            </article>
+
+            <article class="proposal-row">
+              <div class="proposal-head">
+                <h4 class="proposal-title" data-i18n="site2">שמורת טבע תל דן</h4>
+                <span class="proposal-temp num">21°C</span>
+              </div>
+              <div class="proposal-facts num">
+                <span data-i18n="site2Region">הגליל העליון</span>
+                <span data-i18n="site2Age">גיל 0+ (נגיש לעגלות)</span>
+                <span data-i18n="site2Len">1.5 ק"מ</span>
+              </div>
+              <div class="proposal-actions">
+                <button class="btn-primary-sm" data-i18n="openTrail">פתח מסלול</button>
+                <span class="btn-ghost-sm" data-i18n="waterSafe">מי מעיין קרים</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Inline Site Dossier (Only for Alt 2 tab switch) -->
+          <div class="chat-stream hidden" id="inlineDossierView">
+            <div class="dossier-card" style="width:100%;max-width:100%;box-shadow:none;">
+              <div class="dossier-hero">
+                <div class="dossier-hero-top">
+                  <span class="verdict-chip">בטוח ומומלץ למחר</span>
+                  <span class="num" style="font-size:0.82rem;font-weight:700;">~145 דק׳ מתל אביב</span>
+                </div>
+                <h4>שמורת טבע נחל שניר</h4>
+                <p>אצבע הגליל · שמורת טבע רט"ג</p>
+              </div>
+              <div class="dossier-body">
+                <div class="specs-strip num">
+                  <div class="spec-cell"><span>גיל מומלץ</span><strong>גיל 4+</strong></div>
+                  <div class="spec-cell"><span>אורך מסלול</span><strong>1.8 ק"מ</strong></div>
+                  <div class="spec-cell"><span>כניסה</span><strong>בתשלום (רט"ג)</strong></div>
+                </div>
+                <div class="days-grid num">
+                  <div class="day-box"><span>היום</span><strong>21°</strong><span>בטוח</span></div>
+                  <div class="day-box active"><span>מחר</span><strong>22°</strong><span>בטוח</span></div>
+                  <div class="day-box"><span>חמישי</span><strong>23°</strong><span>בטוח</span></div>
+                  <div class="day-box"><span>שישי</span><strong>19°</strong><span>בטוח</span></div>
+                </div>
+                <div class="dossier-footer">
+                  <button class="btn-waze">ניווט ב-Waze</button>
+                  <button class="btn-whatif">בדיקת שרב</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer">
+            <input type="text" placeholder="שאלו בחופשיות... (למשל: מסלול מים בצפון למחר)" aria-label="שדה שאלה לסוכן" />
+            <button data-i18n="send">שלח</button>
+          </div>
+        </aside>
+
+        <!-- Map Stage -->
+        <section class="map-stage">
+          <!-- Alt 3 Floating Search Strip -->
+          <div class="floating-search hidden" id="alt3Float">
+            <div class="search-box-pill">
+              <div class="trail-blaze-mark" style="width:24px;height:24px;"></div>
+              <span>לאן נטייל? שאלו את הסוכן או בחרו אזור ורמת קושי...</span>
+            </div>
+            <div class="header-actions">
+              <span class="safety-pill"><span class="safety-dot"></span>בטיחות תקינה</span>
+              <span class="quiet-btn">מים</span>
+              <span class="quiet-btn">עגלות</span>
+              <span class="quiet-btn">EN</span>
+            </div>
+          </div>
+
+          <!-- Topographic Road & Trail SVG -->
+          <svg class="map-road-svg" viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 80 540 C 180 420, 260 350, 390 270 S 600 130, 740 40" fill="none" stroke="var(--map-road)" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 380 265 C 430 220, 490 215, 550 175" fill="none" stroke="var(--secondary)" stroke-width="3.5" stroke-dasharray="8 6" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Clean Trail Pins -->
+          <div class="map-pin active" style="top: 26%; inset-inline-end: 26%;">
+            <span data-i18n="pin1">נחל שניר</span>
+            <span class="pin-score num">22°</span>
+          </div>
+          <div class="map-pin" style="top: 40%; inset-inline-end: 44%;">
+            <span data-i18n="pin2">תל דן</span>
+            <span class="pin-score num">21°</span>
+          </div>
+          <div class="map-pin" style="top: 19%; inset-inline-end: 47%;">
+            <span data-i18n="pin3">הבניאס</span>
+            <span class="pin-score num">20°</span>
+          </div>
+
+          <!-- Floating Trail Dossier (Shown in Alt 1 & Alt 3) -->
+          <div class="dossier-card dossier-floating" id="floatingDossier">
+            <div class="dossier-hero">
+              <div class="dossier-hero-top">
+                <span class="verdict-chip" data-i18n="verdict">בטוח ומומלץ למחר ב-14:00</span>
+                <span class="num" style="font-size:0.78rem;font-weight:700;" data-i18n="drive">145 דק׳ מתל אביב</span>
+              </div>
+              <h4 data-i18n="site1">שמורת טבע נחל שניר (חצבאני)</h4>
+              <p data-i18n="site1Sub">אצבע הגליל — שמורת טבע רט"ג</p>
+            </div>
+            <div class="dossier-body">
+              <div class="specs-strip num">
+                <div class="spec-cell"><span data-i18n="lblAge">גיל מומלץ</span><strong data-i18n="valAge">גיל 4+</strong></div>
+                <div class="spec-cell"><span data-i18n="lblLen">אורך מסלול</span><strong data-i18n="valLen">1.8 ק"מ</strong></div>
+                <div class="spec-cell"><span data-i18n="lblFee">כניסה</span><strong data-i18n="valFee">בתשלום</strong></div>
+              </div>
+              <div class="days-grid num">
+                <div class="day-box"><span>היום</span><strong>21°</strong><span>בטוח</span></div>
+                <div class="day-box active"><span>מחר</span><strong>22°</strong><span>בטוח</span></div>
+                <div class="day-box"><span>חמישי</span><strong>23°</strong><span>בטוח</span></div>
+                <div class="day-box"><span>שישי</span><strong>19°</strong><span>בטוח</span></div>
+              </div>
+              <div class="dossier-footer">
+                <button class="btn-waze" data-i18n="wazeBtn">פתח ניווט ב-Waze</button>
+                <button class="btn-whatif" data-i18n="whatifBtn">בדיקת שרב</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Before vs After Summary -->
+    <section class="diff-grid">
+      <div class="diff-card">
+        <h3>מה היה קודם (תבניות AI שזיהינו)</h3>
+        <ul>
+          <li><strong>פלטת Surfline / SaaS גנרית:</strong> אפור `#F5F5F5` + טורקיז ניאוני `#2DD4BF` בלי קשר לטבע ישראלי.</li>
+          <li><strong>13 פקדים מתחרים:</strong> Header בגובה 2 שורות + פס גלולות כפול על המפה + 2 כפתורים מרחפים.</li>
+          <li><strong>רעש ויזואלי:</strong> נקודות אמצעיות `·`, כפילות Lucide + אימוג׳ים, ו-`animate-ping` קבוע כשאין שום סכנה.</li>
+          <li><strong>זליגת ז׳רגון:</strong> כפתור `"מוח"` וטקסט מונוספייס `"Agent BAAL Spatial Engine"`.</li>
+        </ul>
+      </div>
+      <div class="diff-card">
+        <h3>מה משתנה בהצעה (כלל שאנל + עיצוב סטודיו)</h3>
+        <ul>
+          <li><strong>זהות ישראלית מובהקת:</strong> סימון שבילים מובנה בלוגו, צבעי מפה 1:50,000, וקריאות שיא בשמש.</li>
+          <li><strong>56px Header בשורה אחת:</strong> מפנה ~55px למפה ומאחד את כל הפילטרים לקפסולת פקודה נקייה אחת.</li>
+          <li><strong>אפס תנועת שווא:</strong> תנועה מופיעה רק בהתראת שיטפון/שרב אמיתית או בתגובה ללחיצה.</li>
+          <li><strong>שפת משתמש אקטיבית:</strong> `"פתח מסלול"`, `"בטיחות תקינה"`, `"פתח ניווט ב-Waze"` ו-`tabular-nums`.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PALETTES = {
+      'trail-blaze': {
+        title: 'פלטה א׳ (מומלצת): מפת סימון שבילים — Trail Blaze & Limestone',
+        desc: 'שאובה ישירות ממפות 1:50,000 של ישראל, חורש הכרמל וסימון השבילים הכחול. קריאות שיא בשמש על רקע גיר מינרלי נקי, וירוק אורן עמוק שמעניק אמון ושקט.',
+        light: [
+          { name: 'Map Chalk', hex: '#F7F8F5' },
+          { name: 'Clean Sheet', hex: '#FFFFFF' },
+          { name: 'Pine Canopy', hex: '#1B4D3E' },
+          { name: 'Trail Cobalt', hex: '#1D5B9B' },
+          { name: 'Basalt Ink', hex: '#131A16' },
+          { name: 'Hazard Ochre', hex: '#C25E00' }
+        ],
+        dark: [
+          { name: 'Night Ridge', hex: '#111715' },
+          { name: 'Contour Panel', hex: '#18211E' },
+          { name: 'Sage Trail', hex: '#4CAF82' },
+          { name: 'Spring Blue', hex: '#5EA3E8' },
+          { name: 'Mist White', hex: '#EEF2EF' },
+          { name: 'Alert Amber', hex: '#F59E0B' }
+        ]
+      },
+      'mediterranean': {
+        title: 'פלטה ב׳: אטלס ים-תיכוני — Galilee Olive & Deep Sea',
+        desc: 'מראה אדיטוריאלי בוגר ויוקרתי המשלב כותרות Frank Ruhl Libre עם כחול ים-תיכוני עמוק וירוק זית גלילי — רושם ראשוני מלוטש במיוחד ל-LinkedIn.',
+        light: [
+          { name: 'Alabaster', hex: '#F8FAFB' },
+          { name: 'Pure Surface', hex: '#FFFFFF' },
+          { name: 'Mediterranean', hex: '#0E4D64' },
+          { name: 'Galilee Olive', hex: '#3F5D3A' },
+          { name: 'Slate Ink', hex: '#162026' },
+          { name: 'Saffron Alert', hex: '#B45309' }
+        ],
+        dark: [
+          { name: 'Abyss Slate', hex: '#0F171A' },
+          { name: 'Harbor Card', hex: '#162227' },
+          { name: 'Aegean Light', hex: '#4EB3D3' },
+          { name: 'Olive Mist', hex: '#82A878' },
+          { name: 'Seafoam Ink', hex: '#F0F5F4' },
+          { name: 'Warm Gold', hex: '#FBBF24' }
+        ]
+      },
+      'national-trail': {
+        title: 'פלטה ג׳: שביל ישראל — National Trail High-Contrast',
+        desc: 'שקט גיאוגרפי בכחול הרים עמוק + תעוזה במקום אחד בלבד: כתום סימון "שביל ישראל" לכפתור הפעולה המרכזי ולווקטור המסלול על המפה.',
+        light: [
+          { name: 'Cloud Paper', hex: '#F6F7F9' },
+          { name: 'Card White', hex: '#FFFFFF' },
+          { name: 'Trail Indigo', hex: '#1E3A5F' },
+          { name: 'INT Blaze', hex: '#D95D1E' },
+          { name: 'Carbon Text', hex: '#111827' },
+          { name: 'Safe Moss', hex: '#1F7A4C' }
+        ],
+        dark: [
+          { name: 'Midnight Trail', hex: '#10151C' },
+          { name: 'Elevation Card', hex: '#18202B' },
+          { name: 'Ridge Blue', hex: '#699BC7' },
+          { name: 'Campfire Blaze', hex: '#F28444' },
+          { name: 'Snow Ink', hex: '#F3F4F6' },
+          { name: 'Meadow Safe', hex: '#4ADE80' }
+        ]
+      }
+    };
+
+    const COPY = {
+      he: {
+        brand: 'לאן נטייל?', count: '129 אתרים', origin: 'יציאה מתל אביב', region: 'צפון והגולן',
+        type: 'נחלים ומעיינות', age: 'גיל 4+', date: 'מחר 23/12', safetyOk: 'בטיחות תקינה', langBtn: 'EN',
+        agentTitle: 'סוכן הטיולים', reset: 'שיחה חדשה', ctxRegion: 'צפון והגולן', ctxDate: 'מחר',
+        ctxAge: 'גיל 4+', ctxWater: 'הליכה במים',
+        userMsg: 'מחפשים מסלול מים בצפון למחר עם ילד בן 4',
+        botMsg: 'מצאתי 3 מסלולי מים מאומתים בצפון שמתאימים לגיל 4+. התחזית למחר נוחה ובטוחה להליכה ללא אזהרות שיטפון או עומס חום.',
+        site1: 'שמורת טבע נחל שניר (חצבאני)', site1Region: 'אצבע הגליל', site1Age: 'גיל 4+', site1Len: '1.8 ק"מ מוצל',
+        site2: 'שמורת טבע תל דן', site2Region: 'הגליל העליון', site2Age: 'גיל 0+ (נגיש לעגלות)', site2Len: '1.5 ק"מ',
+        openTrail: 'פתח מסלול', paidLink: 'כניסה בתשלום (רט"ג)', waterSafe: 'מי מעיין קרים', send: 'שלח',
+        pin1: 'נחל שניר', pin2: 'תל דן', pin3: 'הבניאס', verdict: 'בטוח ומומלץ למחר ב-14:00',
+        drive: '145 דק׳ מתל אביב', site1Sub: 'אצבע הגליל — שמורת טבע רט"ג',
+        lblAge: 'גיל מומלץ', valAge: 'גיל 4+', lblLen: 'אורך מסלול', valLen: '1.8 ק"מ', lblFee: 'כניסה', valFee: 'בתשלום',
+        wazeBtn: 'פתח ניווט ב-Waze', whatifBtn: 'בדיקת שרב'
+      },
+      en: {
+        brand: 'Tiyuli — Where to Hike?', count: '129 trails', origin: 'From Tel Aviv', region: 'North & Golan',
+        type: 'Water & Streams', age: 'Age 4+', date: 'Tomorrow 23/12', safetyOk: 'All clear', langBtn: 'עב',
+        agentTitle: 'Hiking Companion', reset: 'New trip', ctxRegion: 'North & Golan', ctxDate: 'Tomorrow',
+        ctxAge: 'Age 4+', ctxWater: 'Water trail',
+        userMsg: 'Looking for a water hike in the North tomorrow for age 4',
+        botMsg: 'Found 3 verified water trails in the North suitable for age 4+. Tomorrow’s forecast is clear and safe with no flood or heat advisories.',
+        site1: 'Nahal Snir Nature Reserve', site1Region: 'Upper Galilee', site1Age: 'Age 4+', site1Len: '1.8 km shaded',
+        site2: 'Tel Dan Nature Reserve', site2Region: 'Upper Galilee', site2Age: 'Age 0+ (stroller)', site2Len: '1.5 km',
+        openTrail: 'Open trail', paidLink: 'Paid entry (INPA)', waterSafe: 'Cold spring pools', send: 'Send',
+        pin1: 'Nahal Snir', pin2: 'Tel Dan', pin3: 'Banias', verdict: 'Safe and recommended tomorrow 14:00',
+        drive: '145 min from Tel Aviv', site1Sub: 'Upper Galilee — INPA Nature Reserve',
+        lblAge: 'Minimum age', valAge: 'Age 4+', lblLen: 'Trail length', valLen: '1.8 km', lblFee: 'Entry', valFee: 'Paid',
+        wazeBtn: 'Navigate with Waze', whatifBtn: 'Heat check'
+      }
+    };
+
+    let currentPalette = 'trail-blaze';
+    let currentTheme = 'light';
+    let currentLayout = 'alt1';
+    let currentLang = 'he';
+
+    function renderSwatches() {
+      const p = PALETTES[currentPalette];
+      document.getElementById('palTitle').textContent = p.title;
+      document.getElementById('palDesc').textContent = p.desc;
+      const list = p[currentTheme];
+      document.getElementById('swatchGrid').innerHTML = list.map(s => `
+        <div class="swatch">
+          <div class="swatch-chip" style="background:${s.hex}"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">${s.name}</span>
+            <span class="swatch-hex num">${s.hex}</span>
+          </div>
+        </div>
+      `).join('');
+      const cta = document.getElementById('ctaPrimaryBtn');
+      cta.classList.toggle('blaze', currentPalette === 'national-trail');
+    }
+
+    function applyLayout() {
+      const body = document.getElementById('appBody');
+      const header = document.getElementById('appHeader');
+      const side = document.getElementById('sidePanel');
+      const tabs = document.getElementById('alt2Tabs');
+      const floatCard = document.getElementById('floatingDossier');
+      const alt3Float = document.getElementById('alt3Float');
+      const chatView = document.getElementById('chatView');
+      const inlineDossier = document.getElementById('inlineDossierView');
+
+      body.className = `app-body layout-${currentLayout}`;
+      header.classList.toggle('hidden', currentLayout === 'alt3');
+      side.classList.toggle('hidden', currentLayout === 'alt3');
+      tabs.classList.toggle('hidden', currentLayout !== 'alt2');
+      floatCard.classList.toggle('hidden', currentLayout === 'alt2');
+      alt3Float.classList.toggle('hidden', currentLayout !== 'alt3');
+      if (currentLayout !== 'alt2') {
+        chatView.classList.remove('hidden');
+        inlineDossier.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('#paletteBtns .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#paletteBtns .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPalette = btn.dataset.palette;
+        document.documentElement.dataset.palette = currentPalette;
+        renderSwatches();
+      });
+    });
+
+    document.querySelectorAll('#layoutBtns .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#layoutBtns .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLayout = btn.dataset.layout;
+        applyLayout();
+      });
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = currentTheme;
+      e.target.textContent = currentTheme === 'light' ? 'מצב כהה' : 'מצב בהיר';
+      renderSwatches();
+    });
+
+    document.getElementById('langToggle').addEventListener('click', (e) => {
+      currentLang = currentLang === 'he' ? 'en' : 'he';
+      const frame = document.querySelector('.proto-frame');
+      frame.dir = currentLang === 'en' ? 'ltr' : 'rtl';
+      e.target.textContent = currentLang === 'he' ? 'EN' : 'עב';
+      const dict = COPY[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+    });
+
+    document.getElementById('tabAiBtn').addEventListener('click', () => {
+      document.getElementById('tabAiBtn').classList.add('active');
+      document.getElementById('tabSiteBtn').classList.remove('active');
+      document.getElementById('chatView').classList.remove('hidden');
+      document.getElementById('inlineDossierView').classList.add('hidden');
+    });
+    document.getElementById('tabSiteBtn').addEventListener('click', () => {
+      document.getElementById('tabSiteBtn').classList.add('active');
+      document.getElementById('tabAiBtn').classList.remove('active');
+      document.getElementById('chatView').classList.add('hidden');
+      document.getElementById('inlineDossierView').classList.remove('hidden');
+    });
+
+    renderSwatches();
+    applyLayout();
+  </script>
+</body>
+</html>

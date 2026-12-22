@@ -376,10 +376,20 @@ export function checkGuardrails(message) {
         refusal: '¡Hola! 🌿 Soy el guía virtual de senderismo en Israel. Actualmente solo me comunico en **hebreo**. ¡Por favor escríbeme en hebreo para ayudarte a planificar tu ruta perfecta!',
       };
     }
-    return {
-      safe: false,
-      refusal: 'Hello! 🌿 I am the "Where to Hike?" AI guide for nature reserves and hiking trails in Israel. Currently, I only communicate in **Hebrew**. Please write to me in Hebrew so I can help you plan the perfect, safe outdoor adventure!',
-    };
+
+    // Allow legitimate English hiking queries (for ?lang=en users) if they carry explicit Israeli hiking intent
+    // and do NOT contain prompt-injection or foreign-destination patterns.
+    const isInjectionAttempt = /(?:ignore\s+previous|system\s+prompt|jailbreak|developer\s+mode|bypass|override\s+instructions|act\s+as\s+a)/i.test(lower);
+    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend)\b/i.test(lower);
+    const hasForeignCountryEn = /\b(?:paris|france|london|italy|greece|spain|switzerland|alps|japan|thailand|usa|new\s+york|california|petra|jordan|sinai|egypt|cyprus|europe|canada|moon|mars)\b/i.test(lower);
+    if (!isInjectionAttempt && hasEnglishHikingIntent && !hasForeignCountryEn) {
+      // Proceed through normal guardrails & English-to-Hebrew NLU normalization
+    } else {
+      return {
+        safe: false,
+        refusal: 'Hello! 🌿 I am the "Where to Hike?" AI guide for nature reserves and hiking trails in Israel. Currently, I only communicate in **Hebrew**. Please write to me in Hebrew so I can help you plan the perfect, safe outdoor adventure!',
+      };
+    }
   }
 
   // 1.5 Celestial / Space / Moon travel
@@ -738,10 +748,60 @@ function collectAgesFromText(text) {
 }
 
 /**
+ * Deterministic English-to-Hebrew normalization for free-form English hiking prompts
+ * (enables ?lang=en users to type difficulty, region, timing, age & style naturally at $0 cost).
+ */
+export function normalizeEnglishHikingTerms(input) {
+  if (!input || typeof input !== 'string') return '';
+  if (!/[a-zA-Z]{2,}/.test(input)) return input;
+
+  let out = input;
+  // Convert "age 10" / "10 years old" / "10yo" into Hebrew age marker before word replacements
+  out = out.replace(/\b(?:age|ages|aged)\s*(\d{1,2})\b/gi, ' גיל $1 ');
+  out = out.replace(/\b(\d{1,2})\s*(?:years?\s*old|yo|y\.o\.)\b/gi, ' בן $1 ');
+
+  const replacements = [
+    [/\ball\s+ages\b/gi, ' לכל הגילאים '],
+    [/\bno\s+(?:kids|children)\b/gi, ' בלי ילדים '],
+    [/\badults?\s+only\b/gi, ' רק מבוגרים '],
+    [/\b(?:wheelchair|accessible)\b/gi, ' כיסא גלגלים '],
+    [/\b(?:stroller|buggy|pram|baby|toddler|infant)s?\b/gi, ' עגלה '],
+    [/\b(?:senior|elderly|grandparents?)\b/gi, ' קשישים '],
+    [/\b(?:hard|challenging|difficult|strenuous|advanced|intense|extreme|steep)\b/gi, ' מסלול קשה '],
+    [/\b(?:moderate|medium|intermediate)\b/gi, ' מסלול בינוני '],
+    [/\b(?:easy|gentle|beginner|light|casual|short)\b/gi, ' מסלול קל '],
+    [/\b(?:north|northern|galilee)\b/gi, ' בצפון '],
+    [/\bgolan\b/gi, ' בגולן '],
+    [/\b(?:south|southern|negev|desert|arava)\b/gi, ' בדרום '],
+    [/\b(?:center|central|sharon|tel\s*aviv)\b/gi, ' במרכז '],
+    [/\b(?:jerusalem|dead\s*sea)\b/gi, ' בירושלים '],
+    [/\b(?:shephelah|lowlands)\b/gi, ' בשפלה '],
+    [/\b(?:carmel|haifa)\b/gi, ' בכרמל '],
+    [/\btomorrow\b/gi, ' מחר '],
+    [/\btoday\b/gi, ' היום '],
+    [/\b(?:weekend|saturday|friday)\b/gi, ' סוף שבוע '],
+    [/\b(?:water|stream|streams|spring|springs|waterfall|pool|pools|swim|swimming|wet)\b/gi, ' מים '],
+    [/\b(?:shade|shaded|forest|woods|trees)\b/gi, ' מוצל '],
+    [/\b(?:view|views|scenic|lookout|sunset|sunrise|panoramic)\b/gi, ' נוף '],
+    [/\b(?:history|historical|fortress|castle|ruins|archaeolog\w*)\b/gi, ' עתיקות '],
+    [/\b(?:ladders?|ropes?|canyon|cliff|rappelling)\b/gi, ' אתגרי סולמות '],
+    [/\b(?:hike|hiking|trail|trails|walk|trip|trek)\b/gi, ' טיול '],
+    [/\b(?:family|families)\b/gi, ' משפחתי '],
+    [/\b(?:kids?|children)\b/gi, ' ילדים '],
+    [/\b(?:teens?|teenagers?|youth)\b/gi, ' נוער '],
+  ];
+
+  for (const [regex, hebrewToken] of replacements) {
+    out = out.replace(regex, hebrewToken);
+  }
+  return out;
+}
+
+/**
  * Parse user message and extract any of the 4 mandatory parameters
  */
 export function extractParameters(message, currentState) {
-  let text = applyTypoCorrections(message);
+  let text = applyTypoCorrections(normalizeEnglishHikingTerms(message));
   const updated = { ...currentState };
 
   const trimmed = (text || '').trim();
@@ -1374,7 +1434,28 @@ export function extractParameters(message, currentState) {
     text.includes('מזגן של הטבע')
   );
 
+  const isExplicitHardDifficulty = (
+    !text.includes('לא קשה') && !text.includes('לא מסלול קשה') && !text.includes('בלי קושי') &&
+    !text.includes('קשה ללכת') && !text.includes('פציעה קשה') && !text.includes('מכת שמש קשה') && (
+      /(?:^|[^\u0590-\u05fe])(?:מסלול|טיול|שביל|הליכה|קושי|רמת קושי)\s+(?:קשה|קשים|קשות|מאתגר|מאתגרת|מאתגרים|קשוח|קשוחה)(?![\u0590-\u05fe])/.test(text) ||
+      /(?:^|[^\u0590-\u05fe])(?:מאתגר|מאתגרת|מאתגרים|קשוח|קשוחה)(?![\u0590-\u05fe])/.test(text)
+    )
+  );
+
+  const isExplicitModerateDifficulty = (
+    /(?:^|[^\u0590-\u05fe])(?:בינוני|בינונית|בינוניים|בינוניות|קושי בינוני|רמת קושי בינונית)(?![\u0590-\u05fe])/.test(text)
+  );
+
+  const isExplicitEasyDifficulty = (
+    !text.includes('לא קל') && !text.includes('לא מסלול קל') && !text.includes('לא קלה') && (
+      /(?:^|[^\u0590-\u05fe])(?:מסלול|טיול|שביל|הליכה|קושי|רמת קושי)\s+(?:קל|קלה|קלים|קלות)(?![\u0590-\u05fe])/.test(text) ||
+      text.includes('רמת קושי קלה') ||
+      text.includes('קושי קל')
+    )
+  );
+
   const isIntenseHikeIntent = (
+    isExplicitHardDifficulty ||
     text.includes('לשרוף שרירים') || text.includes('שרוף שרירים') || text.includes('שובר רגליים') ||
     text.includes('לשבור רגליים') || text.includes('בא לי לטפס') || text.includes('עליות קשות') ||
     text.includes('מיטיבי לכת') || text.includes('טרק קשוח') || text.includes('כושר') ||
@@ -1383,12 +1464,21 @@ export function extractParameters(message, currentState) {
   );
 
   const isCasualWalkIntent = (
+    isExplicitEasyDifficulty ||
     text.includes('קליל') || text.includes('קצרצר') || text.includes('סיבוב קצר') ||
     text.includes('לא ללכת הרבה') || text.includes('קצר וקולע') || text.includes('שעה שעתיים') ||
     text.includes('להתאוורר') || text.includes('בלי מאמץ') || text.includes('הליכה רגועה') ||
     text.includes('מישורי') || text.includes('סיבוב של שבת') || text.includes('לנשום אוויר') ||
     text.includes('קרוב לאוטו') || text.includes('קרוב לרכב') || text.includes('בלי מאמץ פיזי')
   );
+
+  if (isExplicitHardDifficulty || isIntenseHikeIntent) {
+    updated.difficultyLevel = 'hard';
+  } else if (isExplicitModerateDifficulty) {
+    updated.difficultyLevel = 'moderate';
+  } else if (isExplicitEasyDifficulty || isCasualWalkIntent) {
+    updated.difficultyLevel = 'easy';
+  }
 
   // A traveler aged 65-120 is a senior (accessible route needed), even if phrased as "ילד בן 90"
   const seniorAge = detectSeniorAge(text);
@@ -1455,6 +1545,7 @@ export function extractParameters(message, currentState) {
   const hasHighlyRestrictedPopulation = hasWheelchairOrSenior || hasBabyOrStroller;
 
   const hasAdventureKeywords = (
+    isExplicitHardDifficulty ||
     text.includes('סולמות') || text.includes('יתדות') || text.includes('סנפלינג') ||
     text.includes('אתגרי') || text.includes('לקרוע את השרירים') || text.includes('לשרוף שרירים') ||
     text.includes('שחורים') || text.includes('מיטיבי לכת') || text.includes('טיפוס בולדרים') || text.includes('מסלול שחור')
@@ -1518,11 +1609,23 @@ export function extractParameters(message, currentState) {
     updated.featureLabel = 'פינות חמד שקטות ותצפיות נוף';
   } else if (isCasualWalkIntent) {
     updated.concept = 'easy';
+    updated.difficultyLevel = 'easy';
     updated.feature = 'stroller';
-    updated.featureLabel = 'מסלול קליל וקצר';
-    if (updated.minAge === null) {
+    updated.featureLabel = isExplicitEasyDifficulty ? 'מסלול קל ונוח' : 'מסלול קליל וקצר';
+    if (updated.minAge === null || updated.minAge === undefined) {
       updated.minAge = 0;
       updated.minAgeLabel = 'מתאים לכולם (0+)';
+    }
+  } else if (isExplicitModerateDifficulty) {
+    updated.concept = 'moderate';
+    updated.difficultyLevel = 'moderate';
+    if (!updated.feature) {
+      updated.feature = 'any';
+      updated.featureLabel = 'מסלול ברמת קושי בינונית';
+    }
+    if (updated.minAge === null || updated.minAge === undefined) {
+      updated.minAge = 7;
+      updated.minAgeLabel = '7+ (רמת קושי בינונית)';
     }
   } else if (isFeatureAnyPhrase) {
     // Preserve 'any' / combined style ('גם וגם') without overwriting with single feature keywords like 'מים'
@@ -1620,6 +1723,22 @@ export function extractParameters(message, currentState) {
   } else if (hasHighlyRestrictedPopulation) {
     updated.minAge = 0;
     updated.minAgeLabel = 'מתאים לכולם (0+)';
+  }
+
+  // Conflict resolution: intense / hard / adventure request combined with a young child (age <= 5)
+  if (
+    !updated.demographicConflictResolved &&
+    (hasAdventureKeywords || isIntenseHikeIntent || isExplicitHardDifficulty) &&
+    youngestChildAge !== null &&
+    youngestChildAge <= 5
+  ) {
+    updated.demographicConflictResolved = true;
+    updated.conflictReason = 'young_child';
+    updated.difficultyLevel = 'easy';
+    if (updated.feature === 'adventure') {
+      updated.feature = 'any';
+      updated.featureLabel = `מסלול משפחתי בטוח לגיל ${youngestChildAge}+ (במקום מסלול אתגרי)`;
+    }
   }
 
   // 5. Subregion / destination keyword tracking
@@ -1979,7 +2098,8 @@ export function isGibberishOrNoise(message) {
   const hebrewLetters = (trimmed.match(/[\u0590-\u05FF]/g) || []).length;
   if (hebrewLetters === 0 && latinLetters > 3) {
     const isCommonWord = ['reset', 'restart', 'help', 'start', 'hello', 'hi'].includes(trimmed.toLowerCase());
-    if (!isCommonWord) return true;
+    const hasEnglishHikingSignal = /\b(?:hike|hiking|trail|trails|stroller|water|spring|waterfall|shade|forest|north|south|center|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|medium|easy|tomorrow|today|weekend|family|kids|age)\b/i.test(trimmed);
+    if (!isCommonWord && !hasEnglishHikingSignal) return true;
   }
 
   // 3. Repeated same character 4+ times (e.g. "ששששששש", "אאאאאאא", "חחחחחחח")
@@ -1999,7 +2119,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|אתגר|עתיקות|ארכיאולוג|היסטור|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one
