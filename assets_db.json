@@ -30,7 +30,8 @@
     "age_group": "4+",
     "stroller_accessible": false,
     "authority_id": "INPA-101",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Tel_Dan_nature_reserve.jpg/640px-Tel_Dan_nature_reserve.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Tel_Dan_nature_reserve.jpg/640px-Tel_Dan_nature_reserve.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 102,
@@ -61,7 +62,8 @@
     "age_group": "7+",
     "stroller_accessible": false,
     "authority_id": "INPA-102",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Masada_by_David_Shankbone.jpg/640px-Masada_by_David_Shankbone.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Masada_by_David_Shankbone.jpg/640px-Masada_by_David_Shankbone.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 103,
@@ -92,7 +94,8 @@
     "age_group": "4+",
     "stroller_accessible": false,
     "authority_id": "INPA-103",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 104,
@@ -123,7 +126,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "INPA-104",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Caesarea_Maritima_harbor.jpg/640px-Caesarea_Maritima_harbor.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Caesarea_Maritima_harbor.jpg/640px-Caesarea_Maritima_harbor.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 105,
@@ -155,7 +159,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "INPA-105",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Bell_Caves_at_Beit_Guvrin.jpg/640px-Bell_Caves_at_Beit_Guvrin.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Bell_Caves_at_Beit_Guvrin.jpg/640px-Bell_Caves_at_Beit_Guvrin.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 106,
@@ -186,7 +191,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "INPA-106",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Tzipori_mosaic.jpg/640px-Tzipori_mosaic.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Tzipori_mosaic.jpg/640px-Tzipori_mosaic.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 107,
@@ -214,7 +220,8 @@
       "עומס חום קל"
     ],
     "description": "שמורת טבע מופלאה עם שביל סכר רומי מונגש ומוצל, טחנות קמח עתיקות, אמת מים ובריכות נחל צלולות. מושלם לכל המשפחה, עגלות ופעוטות (מתאים לגילאי 0+ ו-4+).",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nahal_Taninim.jpg/640px-Nahal_Taninim.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nahal_Taninim.jpg/640px-Nahal_Taninim.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 201,
@@ -887,7 +894,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 501,
@@ -920,7 +928,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Palmachim_beach_Israel.jpg/640px-Palmachim_beach_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Palmachim_beach_Israel.jpg/640px-Palmachim_beach_Israel.jpg",
+    "entry_fee": "בתשלום (חניה / רט״ג)"
   },
   {
     "id": 502,
@@ -984,7 +993,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Snir_stream_Israel.jpg/640px-Snir_stream_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Snir_stream_Israel.jpg/640px-Snir_stream_Israel.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 504,
@@ -1053,7 +1063,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Mamshit_Nabataean_ruins.jpg/640px-Mamshit_Nabataean_ruins.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Mamshit_Nabataean_ruins.jpg/640px-Mamshit_Nabataean_ruins.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 506,
@@ -1085,7 +1096,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Majrase_Nature_Reserve.jpg/640px-Majrase_Nature_Reserve.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Majrase_Nature_Reserve.jpg/640px-Majrase_Nature_Reserve.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 507,
@@ -1118,7 +1130,8 @@
     "stroller_accessible": false,
     "min_age": 10,
     "age_group": "10+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Mount_Arbel_cliffs.jpg/640px-Mount_Arbel_cliffs.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Mount_Arbel_cliffs.jpg/640px-Mount_Arbel_cliffs.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 601,
@@ -1400,7 +1413,8 @@
       "רוחות חזקות על החומות"
     ],
     "description": "מבצר צלבני-עות'מאני מרהיב בלב יער יחיעם, עם אולמות מקושתים, מגדלי תצפית אל מפרץ חיפה ושבילי סיור היסטוריים לילדים 4+.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Yehiam_Fortress.jpg/640px-Yehiam_Fortress.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Yehiam_Fortress.jpg/640px-Yehiam_Fortress.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 622,
@@ -1431,7 +1445,8 @@
       "עומס חום בצהריים"
     ],
     "description": "שביל מונגש ומסודר לעגלות על מצוק הכורכר של הרצליה, המוביל למבצר צלבני שמור מעל הים הפתוח. מושלם לפעוטות ועגלות (0+).",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Apollonia_fortress_Israel.jpg/640px-Apollonia_fortress_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Apollonia_fortress_Israel.jpg/640px-Apollonia_fortress_Israel.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 623,
@@ -1535,7 +1550,8 @@
       "Midday Heat"
     ],
     "description": "גן לאומי מרתק בבקעת ערד המשלב עיר כנענית מבוצרת בת כ-5,000 שנה ומצודה ישראלית מתקופת מלכי יהודה עם מקדש מקראי ייחודי ומפעל מים מרשים. שבילים מסודרים ומונגשים לעגלות ולכל המשפחה.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Tel_Arad_Fortress_2013.jpg/640px-Tel_Arad_Fortress_2013.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Tel_Arad_Fortress_2013.jpg/640px-Tel_Arad_Fortress_2013.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 626,
@@ -1575,7 +1591,8 @@
       "Midday Heat"
     ],
     "description": "אתר מורשת עולמית של אונסק\"ו במפגש נחל באר שבע ונחל חברון. עיר מקראית מתוכננת להפליא עם שער עיר קדום, מזבח קרנות, הבאר העמוקה בארץ (כ-70 מטר) ומפעל מים תת-קרקעי אדיר עם מדרגות ירידה נוחות.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tel_Beer_Sheba_Aerial_View.jpg/640px-Tel_Beer_Sheba_Aerial_View.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tel_Beer_Sheba_Aerial_View.jpg/640px-Tel_Beer_Sheba_Aerial_View.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 627,
@@ -1614,7 +1631,8 @@
       "Extreme Heat"
     ],
     "description": "אתר מורשת עולמית של אונסק\"ו בלב הנגב. עיר נבטית, רומית וביזנטית מרשימה על רכס נישא מעל נחל צין, עם גתות עתיקות, כנסיות ומצודה המשקיפה למרחבי המדבר.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Avdat_acropolis_view.jpg/640px-Avdat_acropolis_view.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Avdat_acropolis_view.jpg/640px-Avdat_acropolis_view.jpg",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 631,
@@ -2303,7 +2321,8 @@
     ],
     "description": "שביל נופי מרהיב המוביל אל המפל האיתן הגבוה בישראל (51 מטר) ולמצפור הנשרים הלאומי מעל קניון נחל גמלא.",
     "id": 903,
-    "age_group": "4+"
+    "age_group": "4+",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "authority_id": "OSM-REL-1352836",
@@ -2334,7 +2353,8 @@
     ],
     "description": "מסלול הליכה יפהפה ורטוב לאורך 4 מפלי מים שוצפים (מפל התנור, מפל הטחנה, מפל האשד ומפל עיון) עם צמחיית נחלים עשירה.",
     "id": 904,
-    "age_group": "4+"
+    "age_group": "4+",
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "authority_id": "OSM-REL-1291776",
@@ -2932,7 +2952,8 @@
       "עומס מבקרים בשבת"
     ],
     "description": "החלק הצלול והנקי ביותר של הירקון ליד פתח תקווה וראש העין. כולל 5 בריכות שכשוך טבעיות ובטוחות לילדים, בריכת נופרים מרהיבה, שבילים מוצלים וסלולים לעגלות ומרחבי דשא לפיקניק.",
-    "id": 108
+    "id": 108,
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "authority_id": "RND-109",
@@ -3130,7 +3151,8 @@
       "מקלט בטוח"
     ],
     "description": "מבצר עתיק וגן לאומי מרהיב בראש גבעה החולשת על כל מישור החוף. שבילים סלולים ומונגשים, מבנים מקורים ומתחם מנוקז לחלוטין משיטפונות, 7 ק\"מ מפתח תקווה.",
-    "id": 114
+    "id": 114,
+    "entry_fee": "בתשלום (מנוי מטמון)"
   },
   {
     "id": 850,

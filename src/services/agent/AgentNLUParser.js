@@ -677,7 +677,7 @@ function collectAgesFromText(text) {
   const isStandaloneBaby = (
     text.includes('0+') || 
     ((text.includes('עגלה') || text.includes('עגלות')) && !hasNegativeStroller) ||
-    (/(?:תינוק|תינוקת|פעוט)/.test(text) && !/(?:תינוק|תינוקת|פעוט)\s+(?:בן|בת|בגיל)/.test(text))
+    (/(?:תינוק|תינוקת|פעוט)/.test(text) && !/(?:תינוק|תינוקת|פעוט)\s+(?:בן|בת|בגיל|ב(?:\s*[-–]\s*|\s*)\d)/.test(text))
   );
   if (isStandaloneBaby) {
     foundAges.push(0);
@@ -709,18 +709,37 @@ function collectAgesFromText(text) {
     foundAges.push(2);
   }
 
-  // 2. Numeric age matches & compound multiple ages/ranges
-  const compoundRegex = /(?:בן|בת|בני|בנות|בגיל|בגילאי|לגיל|לגילאי|גיל|גילאי|כיל|יד|מגיל|ילד\s+בן|ילדה\s+בת|הילד(?:\s+שלי)?\s+בן|הילדה(?:\s+שלי)?\s+בת)\s*(?:של|ה-?|ה)?\s*(\d+(?:\.\d+)?)\s*(?:-|–|עד|ו-|ו\s*|,|\s+וגם\s+)\s*(?:ה-?|ה)?(\d+(?:\.\d+)?)/gi;
+  // 2. Numeric age matches & compound multiple ages/ranges (including hyphenated בן-6 / בת-6)
+  const compoundRegex = /(?:בן|בת|בני|בנות|בגיל|בגילאי|לגיל|לגילאי|גיל|גילאי|כיל|יד|מגיל|ילד\s+בן|ילדה\s+בת|הילד(?:\s+שלי)?\s+בן|הילדה(?:\s+שלי)?\s+בת)\s*(?:של|ה-?|ה|[-–])?\s*(\d+(?:\.\d+)?)\s*(?:-|–|עד|ו-|ו\s*|,|\s+וגם\s+)\s*(?:ה-?|ה)?(\d+(?:\.\d+)?)/gi;
   let match;
   while ((match = compoundRegex.exec(text)) !== null) {
     if (match[1]) foundAges.push(parseFloat(match[1]));
     if (match[2]) foundAges.push(parseFloat(match[2]));
   }
 
-  const singleNumericRegex = /(?:בן|בת|בני|בנות|בגיל|בגילאי|לגיל|לגילאי|גיל|גילאי|כיל|יד|מגיל|ילד\s+בן|ילדה\s+בת|הילד(?:\s+שלי)?\s+בן|הילדה(?:\s+שלי)?\s+בת)\s*(?:של|ה-?|ה)?\s*(\d+(?:\.\d+)?)/gi;
+  const singleNumericRegex = /(?:בן|בת|בני|בנות|בגיל|בגילאי|לגיל|לגילאי|גיל|גילאי|כיל|יד|מגיל|ילד\s+בן|ילדה\s+בת|הילד(?:\s+שלי)?\s+בן|הילדה(?:\s+שלי)?\s+בת)\s*(?:של|ה-?|ה|[-–])?\s*(\d+(?:\.\d+)?)/gi;
   while ((match = singleNumericRegex.exec(text)) !== null) {
     if (match[1]) {
       foundAges.push(parseFloat(match[1]));
+    }
+  }
+
+  // 2.5 BUG-09 (#28): Common Hebrew mobile typo omitting ן/ת after a child/person noun
+  // e.g. "ילד ב-6", "ילדה ב-8", "ילד ב 6", "ילד ב6", "ילדים ב-4 ו-7", "פעוט ב-3"
+  // Guarded: MUST follow a child/person noun AND not be followed by clock-time markers (בבוקר/בערב/:00)
+  const childTypoCompoundRegex = /(?:ילד|ילדה|ילדים|ילדות|תינוק|תינוקת|פעוט|פעוטה|נער|נערה|מטייל|מטיילת|הילד|הילדה|הילדים|התינוק|הפעוט)(?:\s+(?:שלי|שלנו))?\s+ב(?:\s*[-–]\s*|\s*)(\d+(?:\.\d+)?)\s*(?:-|–|עד|ו-|ו\s*|,|\s+וגם\s+)\s*(?:ב-?|ה-?|ה)?(\d+(?:\.\d+)?)(?!\s*(?:בבוקר|בערב|בצהריים|בלילה|:\d{2}))/gi;
+  while ((match = childTypoCompoundRegex.exec(text)) !== null) {
+    const a1 = parseFloat(match[1]);
+    const a2 = parseFloat(match[2]);
+    if (!Number.isNaN(a1) && a1 >= 0 && a1 <= SENIOR_MAX_AGE) foundAges.push(a1);
+    if (!Number.isNaN(a2) && a2 >= 0 && a2 <= SENIOR_MAX_AGE) foundAges.push(a2);
+  }
+
+  const childTypoSingleRegex = /(?:ילד|ילדה|ילדים|ילדות|תינוק|תינוקת|פעוט|פעוטה|נער|נערה|מטייל|מטיילת|הילד|הילדה|הילדים|התינוק|הפעוט)(?:\s+(?:שלי|שלנו))?\s+ב(?:\s*[-–]\s*|\s*)(\d+(?:\.\d+)?)(?!\s*(?:בבוקר|בערב|בצהריים|בלילה|:\d{2}))/gi;
+  while ((match = childTypoSingleRegex.exec(text)) !== null) {
+    const a = parseFloat(match[1]);
+    if (!Number.isNaN(a) && a >= 0 && a <= SENIOR_MAX_AGE) {
+      foundAges.push(a);
     }
   }
 

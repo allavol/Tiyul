@@ -3,101 +3,104 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
-   F14: Trail Blaze & Limestone Design System
-   Grounded in 1:50,000 Israeli Topographic Maps & SPNI Trail Blazes
-   Light Mode: Map Chalk + Pine Canopy + Trail Cobalt
-   Dark Mode:  Night Ridge + Sage Trail + Spring Blue
+   Option 2: Limestone & Single Deep Cypress (אבן וברוש)
+   Studio 60-30-10 Harmony — Strictly ONE unified Deep Cypress green
+   Light Mode: Limestone #F6F7F5 + White #FFFFFF + Deep Cypress #1F5E4B
+   Dark Mode:  Deep Slate #111513 + Panel #171C19 + Soft Cypress #3FB58E
    ═══════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
-    --bg-deep: #111715;
-    --bg-card: #18211E;
-    --bg-surface: #202C28;
-    --bg-rail: #141C19;
-    --accent: #4CAF82;
-    --accent-dim: #3D9B70;
-    --accent-secondary: #5EA3E8;
-    --accent-ink: #0B1611;
-    --accent-soft: rgba(76, 175, 130, 0.16);
-    --accent-glow: rgba(76, 175, 130, 0.18);
-    --border-subtle: #2C3B35;
-    --border-accent: rgba(76, 175, 130, 0.36);
-    --text-primary: #EEF2EF;
-    --text-secondary: #A2B3AA;
-    --text-muted: #76897F;
+    --bg-deep: #111513;
+    --bg-card: #171C19;
+    --bg-surface: #1E2521;
+    --bg-rail: #141916;
+    --accent: #3FB58E;
+    --accent-dim: #319A77;
+    --accent-secondary: #3FB58E;
+    --accent-ink: #0B1612;
+    --accent-soft: #182D26;
+    --accent-glow: rgba(63, 181, 142, 0.16);
+    --border-subtle: #2B352F;
+    --border-accent: rgba(63, 181, 142, 0.38);
+    --text-primary: #ECEFEA;
+    --text-secondary: #95A19A;
+    --text-muted: #6E7B74;
   }
 
   .light {
-    --bg-deep: #F7F8F5;
+    --bg-deep: #F6F7F5;
     --bg-card: #FFFFFF;
-    --bg-surface: #EFF2EC;
+    --bg-surface: #F1F3F0;
     --bg-rail: #FFFFFF;
-    --accent: #1B4D3E;
-    --accent-dim: #143B2F;
-    --accent-secondary: #1D5B9B;
+    --accent: #1F5E4B;
+    --accent-dim: #174839;
+    --accent-secondary: #1F5E4B;
     --accent-ink: #FFFFFF;
-    --accent-soft: #E4F0EB;
-    --accent-glow: rgba(27, 77, 62, 0.12);
-    --border-subtle: #DCE2D8;
-    --border-accent: rgba(27, 77, 62, 0.32);
-    --text-primary: #131A16;
-    --text-secondary: #4A5A51;
-    --text-muted: #6B7C72;
+    --accent-soft: #E8F2EE;
+    --accent-glow: rgba(31, 94, 75, 0.12);
+    --border-subtle: #D8DFD9;
+    --border-accent: rgba(31, 94, 75, 0.34);
+    --text-primary: #181D1A;
+    --text-secondary: #535E58;
+    --text-muted: #76827B;
   }
 
-  /* Utility overrides for light mode to keep JSX consistent */
-  .light .text-white:not(.text-pure-white):not(.bg-emerald-600):not(.bg-accent):not(.bg-red-600):not(.bg-emerald-700),
-  .light .text-zinc-100:not(.bg-emerald-600):not(.bg-accent),
-  .light .text-zinc-200:not(.bg-emerald-600):not(.bg-accent),
-  .light .text-zinc-300:not(.bg-emerald-600):not(.bg-accent) {
+  /* Light mode utility overrides — NEVER override explicit solid cypress/danger buttons */
+  .light .text-white:not(.text-pure-white):not(.bg-cypress):not(.bg-emerald-600):not(.bg-accent):not(.bg-red-600):not(.bg-emerald-700),
+  .light .text-zinc-100:not(.text-pure-white):not(.bg-cypress):not(.bg-accent),
+  .light .text-zinc-200:not(.text-pure-white):not(.bg-cypress):not(.bg-accent),
+  .light .text-zinc-300:not(.text-pure-white):not(.bg-cypress):not(.bg-accent) {
     color: var(--text-primary) !important;
   }
 
-  /* Solid primary buttons & badges always preserve high-contrast text */
+  /* Guaranteed WCAG AAA crisp white text on solid Cypress / primary buttons */
   .text-pure-white,
-  .light .bg-emerald-600,
-  .light .bg-emerald-600 *,
-  .light button.bg-emerald-600,
-  .light span.bg-emerald-600,
+  .bg-cypress,
+  .bg-cypress *,
+  .light .bg-cypress,
+  .light .bg-cypress *,
   .light .bg-accent,
-  .light .bg-accent * {
+  .light .bg-accent *,
+  .light .bg-emerald-600,
+  .light .bg-emerald-600 * {
     color: #ffffff !important;
   }
+
   .light .text-zinc-400, .light .text-zinc-500, .light .text-zinc-600 {
     color: var(--text-secondary) !important;
   }
   .light .bg-brand-deep\/60, .light .bg-brand-deep\/80, .light .bg-brand-deep\/90 {
-    background-color: rgba(255, 255, 255, 0.94) !important;
+    background-color: rgba(255, 255, 255, 0.96) !important;
   }
   .light .border-white\/\[0\.04\], .light .border-white\/\[0\.06\], .light .border-white\/\[0\.08\] {
     border-color: var(--border-subtle) !important;
   }
 
-  /* Semantic Status Colors — strictly reserved for real safety states */
-  .status-safe { background-color: rgba(76, 175, 130, 0.16); color: #7CE0B0; border-color: rgba(76, 175, 130, 0.34); }
-  .light .status-safe { background-color: #E5F4EC; color: #145A38; border-color: #A7D7BE; }
+  /* Semantic Status Colors — unified with Deep Cypress & warm ochre/crimson warnings */
+  .status-safe { background-color: #182D26; color: #7EE0BC; border-color: rgba(63, 181, 142, 0.36); }
+  .light .status-safe { background-color: #E8F2EE; color: #1F5E4B; border-color: #BDD8CE; }
 
-  .status-warning { background-color: rgba(245, 158, 11, 0.16); color: #FCD34D; border-color: rgba(245, 158, 11, 0.34); }
-  .light .status-warning { background-color: #FFF3E0; color: #9A4A00; border-color: #F3C48A; }
+  .status-warning { background-color: rgba(232, 168, 73, 0.16); color: #F5C26B; border-color: rgba(232, 168, 73, 0.36); }
+  .light .status-warning { background-color: #FEF4E6; color: #9A550B; border-color: #ECCB9E; }
 
-  .status-danger { background-color: rgba(248, 113, 113, 0.18); color: #FCA5A5; border-color: rgba(248, 113, 113, 0.38); }
-  .light .status-danger { background-color: #FDECEC; color: #B71C1C; border-color: #F3B2B2; }
+  .status-danger { background-color: rgba(240, 100, 94, 0.18); color: #FCA5A5; border-color: rgba(240, 100, 94, 0.4); }
+  .light .status-danger { background-color: #FDECEC; color: #B42318; border-color: #F2B5B2; }
 
-  /* Age Badges */
-  .badge-age-0 { background-color: rgba(27, 77, 62, 0.45); color: #8AE3B8; border-color: rgba(76, 175, 130, 0.45); }
-  .light .badge-age-0 { background-color: #E5F4EC; color: #145A38; border-color: #A7D7BE; }
+  /* Age Badges — harmonized neutral-limestone & cypress tones */
+  .badge-age-0 { background-color: #182D26; color: #7EE0BC; border-color: rgba(63, 181, 142, 0.4); }
+  .light .badge-age-0 { background-color: #E8F2EE; color: #1F5E4B; border-color: #BDD8CE; }
 
-  .badge-age-4 { background-color: rgba(29, 91, 155, 0.35); color: #93C5FD; border-color: rgba(94, 163, 232, 0.45); }
-  .light .badge-age-4 { background-color: #E6F0FA; color: #1D5B9B; border-color: #B4D1EE; }
+  .badge-age-4 { background-color: #1E2521; color: #D5DDD6; border-color: #36433C; }
+  .light .badge-age-4 { background-color: #F1F3F0; color: #2D3631; border-color: #D0D8D1; }
 
-  .badge-age-7 { background-color: rgba(154, 74, 0, 0.35); color: #FCD34D; border-color: rgba(245, 158, 11, 0.45); }
-  .light .badge-age-7 { background-color: #FFF3E0; color: #9A4A00; border-color: #F3C48A; }
+  .badge-age-7 { background-color: rgba(181, 104, 18, 0.25); color: #F5C26B; border-color: rgba(232, 168, 73, 0.4); }
+  .light .badge-age-7 { background-color: #FEF4E6; color: #9A550B; border-color: #ECCB9E; }
 
-  .badge-age-10 { background-color: rgba(183, 28, 28, 0.32); color: #FCA5A5; border-color: rgba(248, 113, 113, 0.45); }
-  .light .badge-age-10 { background-color: #FDECEC; color: #991B1B; border-color: #F3B2B2; }
+  .badge-age-10 { background-color: rgba(194, 48, 43, 0.28); color: #FCA5A5; border-color: rgba(240, 100, 94, 0.45); }
+  .light .badge-age-10 { background-color: #FDECEC; color: #B42318; border-color: #F2B5B2; }
 
-  /* Reason Chips & Trail Chips */
+  /* Reason Chips */
   .teal-chip, .reason-chip {
     display: inline-flex;
     align-items: center;
@@ -106,9 +109,9 @@
     border-radius: 8px;
     font-size: 10.5px;
     font-weight: 700;
-    border: 1px solid var(--border-accent);
-    background-color: var(--accent-soft);
-    color: var(--accent);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
     white-space: nowrap;
     line-height: 1.3;
   }
@@ -123,12 +126,11 @@
     font-family: 'Heebo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  /* Accessible visible focus ring for keyboard navigation */
   button:focus-visible,
   a:focus-visible,
   select:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--accent-secondary);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
@@ -137,32 +139,31 @@
   }
 }
 
-/* ─── Physical Israeli Trail Blaze Mark (White - Cobalt - White) ─── */
+/* ─── Unified Single-Cypress Trail Blaze Logo Mark ─────────── */
 .trail-blaze-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background-color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px var(--accent-glow);
 }
 .trail-blaze-mark::before {
   content: "";
-  width: 16px;
-  height: 14px;
+  width: 14px;
+  height: 12px;
   border-radius: 2px;
   background: linear-gradient(
     180deg,
-    #FFFFFF 0 31%,
-    var(--accent-secondary) 31% 69%,
-    #FFFFFF 69% 100%
+    #FFFFFF 0 30%,
+    var(--accent) 30% 70%,
+    #FFFFFF 70% 100%
   );
 }
 
-/* ─── Leaflet Container ────────────────────────────────────── */
+/* ─── Leaflet Container & Muted Limestone Cartography ──────── */
 .leaflet-container {
   width: 100%;
   height: 100%;
@@ -174,13 +175,14 @@
   border: none !important;
 }
 
-/* ─── Dark Map Tiles (Night Ridge organic charcoal) ────────── */
-.dark-map-tiles {
-  filter: brightness(0.64) invert(1) contrast(1.7) hue-rotate(175deg) saturate(0.18) !important;
+/* Softly desaturated topographic daylight map so Limestone & Cypress UI harmonizes cleanly */
+.light-map-tiles {
+  filter: saturate(0.38) contrast(0.96) brightness(1.02) !important;
 }
 
-.light .dark-map-tiles {
-  filter: none !important;
+/* Calm Deep Slate Dark Map */
+.dark-map-tiles {
+  filter: brightness(0.62) invert(1) contrast(1.65) hue-rotate(175deg) saturate(0.14) !important;
 }
 
 /* ─── Custom Scrollbar ─────────────────────────────────────── */
@@ -240,18 +242,18 @@
   }
 }
 
-/* ─── Glass Panel ──────────────────────────────────────────── */
+/* ─── Clean Limestone / Cypress Glass Panel ────────────────── */
 .glass-panel {
-  background: rgba(24, 33, 30, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(23, 28, 25, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
 }
 
 .light .glass-panel {
   background: rgba(255, 255, 255, 0.96);
   border-color: var(--border-subtle);
-  box-shadow: 0 12px 28px rgba(19, 26, 22, 0.08);
+  box-shadow: 0 10px 26px rgba(24, 29, 26, 0.07);
 }
 
 /* ─── Leaflet Zoom Control Override ────────────────────────── */

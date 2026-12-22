@@ -369,7 +369,9 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
   const proposal = {
     id: nearestHaven.id,
     name: `🛡️ מקלט בטוח: ${nearestHaven.name}`,
+    name_en: nearestHaven.name_en ? `Safe Haven: ${nearestHaven.name_en}` : null,
     region: nearestHaven.region,
+    region_group: nearestHaven.region_group || null,
     authority_id: nearestHaven.authority_id || 'SAFE-HAVEN',
     lat: nearestHaven.lat,
     lng: nearestHaven.lng,

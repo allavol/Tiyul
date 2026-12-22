@@ -300,37 +300,113 @@ export function translateAgeLabel(minAge, lang = 'he', fallback = '') {
   return `${age}+ (Adventure)`;
 }
 
-const OPTION_EN_MAP = {
-  'שנה אזור': 'Change Region',
-  'שנה גיל מטיילים': "Change Kids' Age",
-  'בדוק תאריך אחר': 'Check Another Date',
-  'בדיקת בטיחות ומזג אוויר לכל המסלולים': 'Safety & Weather Check for All Picks',
-  'התחל מחדש': 'Start Over',
-  'הכל מתאים': 'Any Style',
-  'צפון': 'North',
-  'מרכז': 'Center',
-  'ירושלים': 'Jerusalem',
-  'דרום': 'South',
-};
+// Ordered most-specific first (e.g. 'מחרתיים' before 'מחר', 'לא משנה לי / כל הארץ' before 'כל הארץ')
+const OPTION_EN_ENTRIES = [
+  ['בדיקת בטיחות ומזג אוויר לכל המסלולים', 'Safety & Weather Check for All Picks'],
+  ['לא משנה לי / כל הארץ', 'Anywhere in Israel'],
+  ['לא משנה לי האזור', 'Anywhere in Israel'],
+  ['בכל הארץ', 'Anywhere in Israel'],
+  ['לא משנה לי / הכל מתאים', 'Any Trail Style'],
+  ['לא משנה לי סגנון המסלול', 'Any Trail Style'],
+  ['לא משנה לי התאריך', 'Any Date (Flexible)'],
+  ['לכל הגילאים / לא משנה', 'All Ages (Flexible)'],
+  ['לכל הגילאים', 'All Ages (0+)'],
+  ['השפלה (שפלת יהודה)', 'Judean Lowlands (Shephelah)'],
+  ['באזור השפלה ושפלת יהודה', 'Judean Lowlands (Shephelah)'],
+  ['שפלת יהודה', 'Judean Lowlands'],
+  ['השפלה', 'Judean Lowlands'],
+  ['צפון (גליל, גולן וכרמל)', 'North & Galilee'],
+  ['באזור הצפון', 'North & Galilee'],
+  ['מרכז והשרון', 'Center & Sharon'],
+  ['באזור המרכז והשרון', 'Center & Sharon'],
+  ['ירושלים וים המלח', 'Jerusalem & Dead Sea'],
+  ['באזור ירושלים וים המלח', 'Jerusalem & Dead Sea'],
+  ['נגב ודרום', 'South & Negev'],
+  ['באזור הנגב והדרום', 'South & Negev'],
+  ['סוף השבוע (שבת)', 'This Weekend (Sat)'],
+  ['מתכננים לסוף השבוע', 'This Weekend'],
+  ['סוף השבוע', 'This Weekend'],
+  ['מתכננים למחרתיים', 'In 2 Days'],
+  ['מחרתיים', 'In 2 Days'],
+  ['מתכננים למחר', 'Tomorrow'],
+  ['מחר', 'Tomorrow'],
+  ['מתכננים להיום', 'Today'],
+  ['היום', 'Today'],
+  ['0+ (תינוק / עגלה)', '0+ (Baby / Stroller)'],
+  ['מטיילים עם עגלה ותינוק', '0+ (Baby / Stroller)'],
+  ['4+ (ילדים קטנים)', '4+ (Young Kids)'],
+  ['הילד הצעיר בן 4', '4+ (Young Kids)'],
+  ['7+ (ילדים בוגרים)', '7+ (Older Kids)'],
+  ['הילד הצעיר בן 7', '7+ (Older Kids)'],
+  ['10+ (נוער / מבוגרים)', '10+ (Teens & Adults)'],
+  ['כולם בני 10 ומעלה', '10+ (Teens & Adults)'],
+  ['הליכה בתוך המים', 'Water & Stream Walk'],
+  ['רוצים מסלול רטוב', 'Water & Stream Walk'],
+  ['מעיין / בריכת שכשוך', 'Spring / Swimming Pool'],
+  ['מחפשים מעיין', 'Spring / Swimming Pool'],
+  ['יער מוצל וקריר', 'Shaded Cool Forest'],
+  ['יער מוצל', 'Shaded Forest'],
+  ['סנפלינג / מסלול אתגרי', 'Adventure / Challenging'],
+  ['מסלול אתגרי', 'Adventure Trail'],
+  ['תצפית ועתיקות', 'Scenic Views & Heritage'],
+  ['תצפית נוף', 'Scenic Views & Heritage'],
+  ['גם וגם / שילוב סגנונות', 'Mix of Styles'],
+  ['גם וגם', 'Mix of Styles'],
+  ['הכל מתאים', 'Any Style'],
+  ['שנה אזור', 'Change Region'],
+  ['אזור אחר בארץ', 'Change Region'],
+  ['שנה גיל מטיילים', "Change Kids' Age"],
+  ['לשנות את גילאי הילדים', "Change Kids' Age"],
+  ['בדוק תאריך אחר', 'Check Another Date'],
+  ['מזג האוויר ביום אחר', 'Check Another Date'],
+  ['בדוק יום אחר', 'Check Another Day'],
+  ['הצע מסלול מוצל במקום', 'Suggest Shaded Alternative'],
+  ['תכנן טיול לכאן', 'Plan Trip Here'],
+  ['חפש מסלול אחר באזור', 'Another Trail Nearby'],
+  ['התחל מחדש', 'Start Over'],
+  ['תפתיע אותי', 'Surprise Me!'],
+  ['צפון', 'North'],
+  ['מרכז', 'Center'],
+  ['ירושלים', 'Jerusalem'],
+  ['דרום', 'South'],
+];
 
 export function translateOptionLabel(label, lang = 'he') {
   if (lang !== 'en' || !label) return label || '';
-  const stripped = label.replace(/^[^\u0590-\u05FFA-Za-z0-9]+/, '').trim();
-  for (const [he, en] of Object.entries(OPTION_EN_MAP)) {
+  const stripped = label.replace(/^[^\u0590-\u05FFA-Za-z0-9+]+/, '').trim();
+  if (!/[\u0590-\u05FF]/.test(stripped)) return stripped || label;
+  for (const [he, en] of OPTION_EN_ENTRIES) {
     if (stripped.includes(he)) return en;
   }
-  return stripped || label;
+  return 'Explore Option';
+}
+
+export function formatUserTextForLang(msg, lang = 'he') {
+  if (!msg) return '';
+  if (lang !== 'en') return msg.text || '';
+  if (msg.displayTextEn) return msg.displayTextEn;
+  const raw = msg.text || '';
+  if (!/[\u0590-\u05FF]/.test(raw)) return raw;
+  for (const [he, en] of OPTION_EN_ENTRIES) {
+    if (raw.includes(he)) return en;
+  }
+  return raw;
 }
 
 const FEATURE_EN_MAP = {
   water: 'Streams & Water',
+  spring: 'Spring & Pool',
   shade: 'Shaded Forest',
   stroller: 'Stroller Accessible',
   view: 'Scenic Views',
   history: 'Heritage & Ruins',
+  adventure: 'Adventure Trail',
   challenge: 'Adventure Trail',
+  dry: 'Dry Trail (No Water)',
   any: 'Best Overall Picks',
 };
+
+const DAY_NUM_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function translateContextPill(key, state, lang = 'he') {
   if (lang !== 'en') {
@@ -347,7 +423,16 @@ export function translateContextPill(key, state, lang = 'he') {
   if (key === 'timing') {
     if (state.timing === 'today') return 'Today';
     if (state.timing === 'tomorrow') return 'Tomorrow';
-    if (state.timing === 'weekend') return 'Weekend';
+    if (state.timing === 'day_after') return 'In 2 Days';
+    if (state.timing === 'weekend') return 'This Weekend';
+    if (typeof state.timing === 'string' && state.timing.startsWith('day_')) {
+      const idx = parseInt(state.timing.slice(4), 10);
+      if (!Number.isNaN(idx) && DAY_NUM_EN[idx]) return DAY_NUM_EN[idx];
+    }
+    if (typeof state.timing === 'string' && state.timing.startsWith('calendar_')) {
+      const [, d, m] = state.timing.split('_');
+      if (d && m) return `${d}/${m}`;
+    }
     return 'Selected Date';
   }
   if (key === 'minAge') return translateAgeLabel(state.minAge, 'en');
@@ -358,18 +443,49 @@ export function translateContextPill(key, state, lang = 'he') {
 export function formatBotTextForLang(msg, lang = 'he') {
   if (lang !== 'en' || !msg) return msg?.text || '';
   if (msg.id === 'welcome') return TRANSLATIONS.en.chatWelcome;
+  const raw = msg.text || '';
   // Already English
-  if (!/[\u0590-\u05FF]/.test(msg.text || '')) return msg.text || '';
+  if (!/[\u0590-\u05FF]/.test(raw)) return raw;
+
   if (Array.isArray(msg.proposals) && msg.proposals.length > 0) {
-    const names = msg.proposals.map((p) => getAssetDisplayName(p, 'en')).join(' · ');
-    return `Found ${msg.proposals.length} safety-verified Israeli trail${msg.proposals.length > 1 ? 's' : ''} matching your filters (weather, age & guardrails checked):\n${names}\n\nTap any trail below to zoom in on the map and inspect live hourly weather & What-If safety.`;
+    const names = msg.proposals.map((p) => getAssetDisplayName(p, 'en')).join(', ');
+    if (raw.includes('What-If') || raw.includes('תרחיש')) {
+      return `Safety Simulation (What-If): Extreme hazard detected on the selected trail. Automatically rerouted to the nearest verified Safe Haven:\n${names}\n\nTap the card below to view it on the map.`;
+    }
+    const safetyNote = raw.includes('התחשבות בבטיחות')
+      ? '\n\nSafety Priority: Adjusted trail difficulty to match the youngest hiker in your group.'
+      : '';
+    return `Found ${msg.proposals.length} safety-verified Israeli trail${msg.proposals.length > 1 ? 's' : ''} matching your filters (weather, age & guardrails checked):\n${names}${safetyNote}\n\nTap any trail below to zoom in on the map and inspect live hourly weather & What-If safety.`;
   }
-  if (msg.text.includes('100') && msg.text.includes('101')) {
-    return '🚨 Emergency Field Protocol 🚨\n100 — Police & Search/Rescue | 101 — MDA Medical | 102 — Fire & Rescue | 112 — Cellular Emergency.\nStay together, move to high ground if flash flooding occurs, and share GPS with emergency services.';
+
+  // Context-aware English clarification prompts (prevents repeating generic text!)
+  if (raw.includes('אופסו בהצלחה')) {
+    return 'Conversation reset! Which region in Israel would you like to explore?';
   }
-  if (msg.text.includes('מחוץ לגבולות') || msg.text.includes('בישראל בלבד')) {
+  if (raw.includes('באיזה') && raw.includes('אזור')) {
+    return 'Got it! Which region of Israel would you like to hike in?';
+  }
+  if (raw.includes('מתי') && raw.includes('מתכננים')) {
+    return 'Got it! When are you planning to go on your hike?';
+  }
+  if (raw.includes('גיל המטייל הצעיר')) {
+    return 'Great! What is the age of the youngest hiker joining you?';
+  }
+  if (raw.includes('סגנון מסלול')) {
+    return 'Almost ready! What trail style fits your group best?';
+  }
+  if (raw.includes('100') && raw.includes('101')) {
+    return 'Emergency Field Protocol: 100 Police & Rescue | 101 MDA Medical | 102 Fire & Rescue | 112 Cellular Emergency. Stay together, move to high ground during floods, and share your GPS coordinates.';
+  }
+  if (raw.includes('מחוץ לגבולות') || raw.includes('בישראל בלבד')) {
     return 'I specialize exclusively in verified nature reserves, national parks, and hiking trails within safe Israeli borders. Pick a region in Israel to get started!';
   }
-  return 'Tell me your preferred region in Israel (North, Center, Jerusalem, South / Makhtesh Ramon), kids\' ages, and trip day — or pick a quick option below.';
+  if (raw.includes('אין סיכוי לראות שיטפון')) {
+    return 'Live hydrological forecast check: No flash flood risk is currently forecasted for the Judean Desert / Dead Sea basins. Desert trails are dry and clear for hiking.';
+  }
+  if (raw.includes('אפשרות לשיטפונות')) {
+    return 'Flash Flood Advisory: Precipitation detected over desert drainage basins. Do not enter canyons or streambeds — view only from elevated official lookouts.';
+  }
+  return 'Tell me your preferred region in Israel (North, Center, Judean Lowlands, Jerusalem, South / Makhtesh Ramon), kids\' ages, and trip day — or pick a quick option below.';
 }
 

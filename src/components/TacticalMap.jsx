@@ -3,7 +3,7 @@ import L from 'leaflet';
 import FloatingMapCard from './FloatingMapCard';
 import NationalRadarCard from './NationalRadarCard';
 import { isWaterAsset, getCategoryIconChar } from '../utils/weatherUtils';
-import { t } from '../i18n/translations';
+import { t, getAssetDisplayName } from '../i18n/translations';
 
 export default function TacticalMap({
   assets = [],
@@ -62,6 +62,7 @@ export default function TacticalMap({
   const [isFallbackTiles, setIsFallbackTiles] = useState(false);
   const fallbackTriggeredRef = useRef(false);
   const [mapReady, setMapReady] = useState(0);
+  const [currentZoom, setCurrentZoom] = useState(8);
 
   // Initialize Map
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function TacticalMap({
       attribution: '&copy; Map Data',
       subdomains: ['0', '1', '2', '3'],
       maxZoom: 20,
-      className: isLightMode ? '' : 'dark-map-tiles',
+      className: isLightMode ? 'light-map-tiles' : 'dark-map-tiles',
     });
 
     // Tile error detection & automatic failover to Esri World Street Map ($0 free, no API key)
@@ -111,6 +112,7 @@ export default function TacticalMap({
 
     // Zoom control at bottom-left
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    map.on('zoomend', () => setCurrentZoom(map.getZoom()));
 
     // Store map instance and signal readiness so marker effects run immediately
     mapInstanceRef.current = map;
@@ -160,7 +162,9 @@ export default function TacticalMap({
       if (container) {
         if (isLightMode) {
           container.classList.remove('dark-map-tiles');
+          container.classList.add('light-map-tiles');
         } else {
+          container.classList.remove('light-map-tiles');
           container.classList.add('dark-map-tiles');
         }
       }
@@ -172,80 +176,122 @@ export default function TacticalMap({
     }
   }, [isLightMode, lang]);
 
-  // Update Badge Pins — Surfline Teal Circular Data Points
+  // Update Map Pins — Option 2: Breathable Limestone & Single Deep Cypress Cartography
+  // Zero giant black circles, zero noisy "100✓" pills; crisp micro-dots at country zoom,
+  // clean white-and-cypress markers when zoomed in or showing curated AI recommendations.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // Clear old markers
     Object.values(markersRef.current).forEach((m) => m.remove());
     markersRef.current = {};
 
+    const cypress = isLightMode ? '#1F5E4B' : '#3FB58E';
+    const pinBg = isLightMode ? '#FFFFFF' : '#171C19';
+    const pinText = isLightMode ? '#181D1A' : '#ECEFEA';
+    const isDenseOverview = currentZoom < 10 && (!recommendedAssetIds || recommendedAssetIds.length === 0) && filteredAssets.length > 20;
+
     filteredAssets.forEach((asset) => {
-      const isSafeHaven = asset.vulnerabilities?.includes('Safe Haven') || asset.category === 'safe_haven';
       const isAlert = asset.status === 'CRITICAL' || asset.status === 'REROUTED';
       const isSelected = selectedAssetId === asset.id;
-
-      // Category Icon (Synchronized with weatherUtils)
+      const isRecommended = recommendedAssetIds && recommendedAssetIds.includes(asset.id);
       const iconChar = getCategoryIconChar(asset);
+      const displayName = getAssetDisplayName(asset, lang);
 
-      // Colors — Surfline teal circular badges
-      const bgColor = isAlert ? '#dc2626' : isSelected ? '#2DD4BF' : '#14B8A6';
-      const borderStyle = isSelected
-        ? 'border: 2.5px solid #2DD4BF; box-shadow: 0 0 18px rgba(45, 212, 191, 0.5);'
-        : isAlert
-        ? 'border: 2.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);'
-        : 'border: 2px solid rgba(45, 212, 191, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.5);';
+      let iconHtml;
+      let iconSize;
+      let iconAnchor;
 
-      const iconHtml = `
-        <div style="width: 42px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; cursor: pointer; pointer-events: auto;">
-          <!-- Teal Circular Badge -->
-          <div style="
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: ${isSelected ? bgColor : '#222228'};
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            ${borderStyle}
-            transition: all 0.2s ease;
-          ">
-            ${iconChar}
+      if (isSelected) {
+        const fill = isAlert ? '#C2302B' : cypress;
+        iconHtml = `
+          <div style="display:flex;align-items:center;gap:6px;cursor:pointer;pointer-events:auto;white-space:nowrap;">
+            <div style="
+              width:32px;height:32px;border-radius:50%;
+              background:${fill};border:2.5px solid #FFFFFF;
+              box-shadow:0 0 0 5px ${isAlert ? 'rgba(194,48,43,0.22)' : 'rgba(31,94,75,0.22)'}, 0 6px 16px rgba(24,29,26,0.22);
+              display:flex;align-items:center;justify-content:center;font-size:14px;color:#FFFFFF;
+            ">${iconChar}</div>
+            <span style="
+              background:${pinBg};color:${pinText};border:1px solid ${isLightMode ? '#D8DFD9' : '#2B352F'};
+              padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:700;
+              font-family:'Heebo',sans-serif;box-shadow:0 4px 12px rgba(24,29,26,0.14);
+              max-width:165px;overflow:hidden;text-overflow:ellipsis;
+            ">${displayName}</span>
           </div>
-
-          <!-- Label Pill Below -->
+        `;
+        iconSize = [190, 34];
+        iconAnchor = [16, 17];
+      } else if (isAlert) {
+        iconHtml = `
           <div style="
-            margin-top: 2px;
-            background-color: #1c1c21;
-            color: ${isAlert ? '#fca5a5' : '#2DD4BF'};
-            border: 1px solid ${isAlert ? 'rgba(239,68,68,0.3)' : 'rgba(45,212,191,0.2)'};
-            padding: 1px 6px;
-            border-radius: 9999px;
-            font-size: 9px;
-            font-weight: 800;
-            font-family: 'Assistant', sans-serif;
-            display: flex;
-            align-items: center;
-            gap: 2px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-            white-space: nowrap;
-          ">
-            <span>${isAlert ? '⚠️' : '✓'}</span>
-            <span>${isAlert ? 'ALERT' : '100'}</span>
+            width:26px;height:26px;border-radius:50%;background:#C2302B;border:2px solid #FFFFFF;
+            box-shadow:0 3px 10px rgba(194,48,43,0.35);display:flex;align-items:center;justify-content:center;
+            font-size:12px;color:#FFFFFF;cursor:pointer;pointer-events:auto;
+          ">!</div>
+        `;
+        iconSize = [26, 26];
+        iconAnchor = [13, 13];
+      } else if (isDenseOverview && !isRecommended) {
+        // Lightweight breathable cypress micro-dot with crisp white halo (no black clutter!)
+        iconHtml = `
+          <div title="${displayName}" style="
+            width:13px;height:13px;border-radius:50%;
+            background:${cypress};border:2px solid #FFFFFF;
+            box-shadow:0 1px 4px rgba(24,29,26,0.28);
+            cursor:pointer;pointer-events:auto;transition:transform 0.15s ease;
+          "></div>
+        `;
+        iconSize = [14, 14];
+        iconAnchor = [7, 7];
+      } else if (isRecommended) {
+        // BUG-10 (#29): High-visibility recommended proposal pin with clean site name pill so results stand out sharply
+        const isPaidSite = Boolean(asset.entry_fee && !asset.entry_fee.includes('חינם') && !asset.entry_fee.toLowerCase().includes('free'));
+        const paidTag = isPaidSite ? ' <span style="color:#9A550B;font-size:10px;">💳</span>' : '';
+        iconHtml = `
+          <div data-recommended-pin="true" title="${displayName}" style="display:flex;align-items:center;gap:5px;cursor:pointer;pointer-events:auto;white-space:nowrap;">
+            <div style="
+              width:30px;height:30px;border-radius:50%;
+              background:${cypress};border:2.5px solid #FFFFFF;
+              box-shadow:0 0 0 4px ${isLightMode ? 'rgba(31,94,75,0.20)' : 'rgba(63,181,142,0.25)'}, 0 4px 12px rgba(24,29,26,0.24);
+              display:flex;align-items:center;justify-content:center;font-size:13px;color:#FFFFFF;flex-shrink:0;
+            ">${iconChar}</div>
+            <span style="
+              background:${pinBg};color:${pinText};border:1.5px solid ${cypress};
+              padding:3px 9px;border-radius:9999px;font-size:11.5px;font-weight:800;
+              font-family:'Heebo',sans-serif;box-shadow:0 4px 12px rgba(24,29,26,0.18);
+              max-width:165px;overflow:hidden;text-overflow:ellipsis;
+            ">${displayName}${paidTag}</span>
           </div>
-        </div>
-      `;
+        `;
+        iconSize = [195, 32];
+        iconAnchor = [15, 16];
+      } else {
+        // Zoomed-in: airy white circular pin with subtle Deep Cypress ring
+        iconHtml = `
+          <div title="${displayName}" style="
+            width:28px;height:28px;border-radius:50%;
+            background:${pinBg};border:2px solid ${cypress};
+            box-shadow:0 3px 10px rgba(24,29,26,0.16);
+            display:flex;align-items:center;justify-content:center;font-size:13px;
+            cursor:pointer;pointer-events:auto;transition:transform 0.15s ease;
+          ">${iconChar}</div>
+        `;
+        iconSize = [28, 28];
+        iconAnchor = [14, 14];
+      }
 
       const customIcon = L.divIcon({
         className: 'reference-badge-pin',
         html: iconHtml,
-        iconSize: [42, 52],
-        iconAnchor: [21, 17], // Anchored to center of the 34px circle
+        iconSize,
+        iconAnchor,
       });
 
-      const marker = L.marker([asset.lat, asset.lng], { icon: customIcon }).addTo(map);
+      const marker = L.marker([asset.lat, asset.lng], {
+        icon: customIcon,
+        zIndexOffset: isSelected ? 1000 : isRecommended ? 500 : 0,
+      }).addTo(map);
 
       marker.on('click', () => {
         onSelectAsset?.(asset.id);
@@ -253,7 +299,7 @@ export default function TacticalMap({
 
       markersRef.current[asset.id] = marker;
     });
-  }, [filteredAssets, selectedAssetId, onSelectAsset, mapReady]);
+  }, [filteredAssets, selectedAssetId, onSelectAsset, mapReady, isLightMode, currentZoom, recommendedAssetIds, lang]);
 
   // Smoothly frame newly recommended proposals when they are first generated
   useEffect(() => {
@@ -269,7 +315,12 @@ export default function TacticalMap({
       map.flyTo([sites[0].lat, sites[0].lng], 12, { duration: 1.0 });
     } else if (sites.length > 1) {
       const bounds = L.latLngBounds(sites.map((a) => [a.lat, a.lng]));
-      map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 11, duration: 1.0 });
+      map.flyToBounds(bounds, {
+        paddingTopLeft: [65, 80],
+        paddingBottomRight: [65, 55],
+        maxZoom: 11,
+        duration: 0.9,
+      });
     }
   }, [recommendedAssetIds, assets, mapReady]);
 
@@ -312,7 +363,7 @@ export default function TacticalMap({
         ];
 
         const polyline = L.polyline(latlngs, {
-          color: '#1D5B9B', // Trail Blaze Cobalt routing line
+          color: '#1F5E4B', // Single Deep Cypress routing line
           weight: 4,
           opacity: 0.95,
           dashArray: '8 6',
@@ -335,71 +386,52 @@ export default function TacticalMap({
 
       {/* Fallback tiles indicator banner */}
       {isFallbackTiles && (
-        <div className="absolute top-3 left-3 z-[1000] px-2.5 py-1 bg-[#FFF3E0] text-[#9A4A00] border border-[#F3C48A] font-bold text-[11px] rounded-lg shadow-sm flex items-center gap-1.5 pointer-events-none">
+        <div className="absolute top-3 left-3 z-[1000] px-2.5 py-1 bg-[#FEF4E6] text-[#9A550B] border border-[#ECCB9E] font-bold text-[11px] rounded-lg shadow-sm flex items-center gap-1.5 pointer-events-none">
           <span>{lang === 'en' ? 'Fallback map active (Esri)' : 'מפת גיבוי פעילה (Esri)'}</span>
         </div>
       )}
 
-      {/* Quiet Map Layer Switcher — Trail Blaze palette, unobtrusive */}
-      <div className={`absolute top-3 left-1/2 transform -translate-x-1/2 z-[1000] flex flex-nowrap items-center gap-1 px-2 py-1.5 rounded-xl border shadow-md pointer-events-auto max-w-[95vw] sm:max-w-max overflow-x-auto no-scrollbar ${
+      {/* Unified Limestone & Single Cypress Map Filter Capsule */}
+      <div className={`absolute top-3 left-1/2 transform -translate-x-1/2 z-[1000] flex flex-nowrap items-center gap-1 px-1.5 py-1 rounded-full border shadow-md pointer-events-auto max-w-[95vw] sm:max-w-max overflow-x-auto no-scrollbar ${
         isLightMode
-          ? 'bg-white/95 border-[#DCE2D8]'
-          : 'bg-[#18211E]/95 border-[#2C3B35]'
+          ? 'bg-white/96 border-[#D8DFD9]'
+          : 'bg-[#171C19]/96 border-[#2B352F]'
       }`}>
         {recommendedAssetIds && recommendedAssetIds.length > 0 && (
           <button
             onClick={() => setActiveFilter('proposals')}
-            className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 tabular-nums ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold transition-colors flex items-center gap-1.5 tabular-nums ${
               activeFilter === 'proposals'
-                ? 'bg-[#C25E00] text-white'
-                : isLightMode
-                  ? 'text-[#9A4A00] bg-[#FFF3E0] hover:bg-[#FDE6C4]'
-                  : 'text-amber-300 bg-amber-500/15 hover:bg-amber-500/25'
+                ? isLightMode ? 'bg-[#1F5E4B] bg-cypress text-pure-white' : 'bg-[#3FB58E] text-[#0B1612]'
+                : isLightMode ? 'text-[#1F5E4B] bg-[#E8F2EE]' : 'text-[#3FB58E] bg-[#182D26]'
             }`}
           >
             <span>{t(lang, 'mapProposals')} ({recommendedAssetIds.length})</span>
           </button>
         )}
-        <button
-          onClick={() => setActiveFilter('all')}
-          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-            activeFilter === 'all'
-              ? isLightMode ? 'bg-[#1B4D3E] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
-              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
-          }`}
-        >
-          {t(lang, 'mapAll')}
-        </button>
-        <button
-          onClick={() => setActiveFilter('water')}
-          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-            activeFilter === 'water'
-              ? isLightMode ? 'bg-[#1D5B9B] text-white' : 'bg-[#5EA3E8] text-[#0B1611]'
-              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
-          }`}
-        >
-          {t(lang, 'mapWater')}
-        </button>
-        <button
-          onClick={() => setActiveFilter('stroller')}
-          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-            activeFilter === 'stroller'
-              ? isLightMode ? 'bg-[#1B4D3E] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
-              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
-          }`}
-        >
-          {t(lang, 'mapStroller')}
-        </button>
-        <button
-          onClick={() => setActiveFilter('safe')}
-          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-            activeFilter === 'safe'
-              ? isLightMode ? 'bg-[#145A38] text-white' : 'bg-[#4CAF82] text-[#0B1611]'
-              : isLightMode ? 'text-[#4A5A51] hover:bg-[#EFF2EC]' : 'text-[#A2B3AA] hover:bg-[#202C28]'
-          }`}
-        >
-          {t(lang, 'mapSafeNow')}
-        </button>
+        {['all', 'water', 'stroller', 'safe'].map((filterKey) => {
+          const labelMap = {
+            all: t(lang, 'mapAll'),
+            water: t(lang, 'mapWater'),
+            stroller: t(lang, 'mapStroller'),
+            safe: t(lang, 'mapSafeNow'),
+          };
+          const isActive = activeFilter === filterKey;
+          return (
+            <button
+              key={filterKey}
+              onClick={() => setActiveFilter(filterKey)}
+              className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                isActive
+                  ? isLightMode ? 'bg-[#1F5E4B] bg-cypress text-pure-white' : 'bg-[#3FB58E] text-[#0B1612]'
+                  : isLightMode ? 'text-[#535E58] hover:bg-[#F1F3F0] hover:text-[#181D1A]' : 'text-[#95A19A] hover:bg-[#1E2521] hover:text-[#ECEFEA]'
+              }`}
+              style={isActive && isLightMode ? { color: '#FFFFFF' } : undefined}
+            >
+              {labelMap[filterKey]}
+            </button>
+          );
+        })}
       </div>
 
       {/* Floating Rich Detail Card over the map on the left */}

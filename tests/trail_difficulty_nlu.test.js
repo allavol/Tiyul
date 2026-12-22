@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractParameters, isInScope, normalizeEnglishHikingTerms } from '../src/services/agent/AgentNLUParser.js';
+import { extractParameters, isInScope, normalizeEnglishHikingTerms, parseAgeFromText } from '../src/services/agent/AgentNLUParser.js';
 import { AgentBotService } from '../src/services/AgentBotService.js';
 
 describe('BUG-07 (#25): Trail Difficulty, Age 10-15 Affinity, Conflicts & Free-Form English NLU', () => {
@@ -93,5 +93,29 @@ describe('BUG-07 (#25): Trail Difficulty, Age 10-15 Affinity, Conflicts & Free-F
     expect(res.state.region).toBe('north');
     expect(res.state.difficultyLevel).toBe('hard');
     expect(res.proposals[0].min_age).toBeGreaterThanOrEqual(7);
+  });
+
+  it('BUG-09 (#28): extracts child age from Hebrew mobile typos like "ילד ב-6", "ילדה ב-8", "ילדים ב-4 ו-7" without clock-time false positives', async () => {
+    expect(parseAgeFromText('טיול בשבת לרמת הגולן עם ילד ב-6')).toBe(6);
+    expect(parseAgeFromText('טיול עם ילדה ב-8 בצפון')).toBe(8);
+    expect(parseAgeFromText('עם ילד ב 6 במרכז')).toBe(6);
+    expect(parseAgeFromText('עם ילד ב6 בדרום')).toBe(6);
+    expect(parseAgeFromText('עם ילד בן-6 בצפון')).toBe(6);
+    expect(parseAgeFromText('עם ילדה בת-9 בירושלים')).toBe(9);
+    expect(parseAgeFromText('עם פעוט ב-3 בצפון')).toBe(3);
+    expect(parseAgeFromText('עם ילדים ב-4 ו-7 בגליל')).toBe(4);
+    expect(parseAgeFromText('עם נער ב-14 בדרום')).toBe(14);
+
+    // Negative guards: clock times without child noun or with time-of-day must NOT parse as age
+    expect(parseAgeFromText('יוצאים לטיול ב-6 בבוקר לצפון')).toBeNull();
+    expect(parseAgeFromText('טיול בשבת לרמת הגולן ב-6 בבוקר')).toBeNull();
+    expect(parseAgeFromText('הגעה ב-8:30 בבוקר')).toBeNull();
+
+    // End-to-end bot state verification for the exact reported prompt
+    const res = await AgentBotService.processUserMessage('טיול בשבת לרמת הגולן עם ילד ב-6', null);
+    expect(res.state.region).toBe('golan');
+    expect(res.state.minAge).toBe(4);
+    expect(res.state.exactAge).toBe(6);
+    expect(res.text).not.toContain('מה גיל המטייל הצעיר ביותר');
   });
 });

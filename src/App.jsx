@@ -384,8 +384,8 @@ export default function App() {
         {/* ── AI Panel: visible on desktop (md+), hidden on mobile ── */}
         <aside className={`hidden md:flex md:w-[390px] lg:w-[420px] flex-shrink-0 flex-col border-l overflow-hidden z-[1000] relative ${
           isLightMode
-            ? 'border-[#DCE2D8] shadow-[-6px_0_20px_rgba(19,26,22,0.06)] bg-white'
-            : 'border-[#2C3B35] shadow-[-10px_0_28px_rgba(0,0,0,0.45)] bg-brand-card'
+            ? 'border-[#D8DFD9] shadow-[-4px_0_16px_rgba(24,29,26,0.05)] bg-white'
+            : 'border-[#2B352F] shadow-[-10px_0_28px_rgba(0,0,0,0.45)] bg-[#171C19]'
         }`}>
           <AgentChatBot
             isOpen={true}
@@ -395,9 +395,13 @@ export default function App() {
             lang={lang}
             onProposalsUpdate={(proposals) => {
               if (proposals && proposals.length > 0) {
-                setRecommendedAssetIds(proposals.map((p) => p.id));
+                const nextIds = proposals.map((p) => p.id);
+                setRecommendedAssetIds(nextIds);
+                // BUG-10 (#29): Close any previously opened site card not in the new search results
+                setSelectedAssetId((prevId) => (prevId && nextIds.includes(prevId) ? prevId : null));
               } else {
                 setRecommendedAssetIds(null);
+                setSelectedAssetId(null);
               }
             }}
             onSelectSite={(site) => {
@@ -483,9 +487,10 @@ export default function App() {
               aria-label={lang === 'en' ? 'Open Hiking Companion' : 'פתח את סוכן הטיולים'}
               className={`px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 font-extrabold text-sm border transition-all active:scale-95 ${
                 isLightMode
-                  ? 'bg-[#1B4D3E] text-white border-[#143B2F]'
-                  : 'bg-[#4CAF82] text-[#0B1611] border-[#3D9B70]'
+                  ? 'bg-[#1F5E4B] bg-cypress text-pure-white border-[#174839]'
+                  : 'bg-[#3FB58E] text-[#0B1612] border-[#2D8D6E]'
               }`}
+              style={isLightMode ? { color: '#FFFFFF' } : undefined}
             >
               <Compass className="w-5 h-5 shrink-0" />
               <div className={lang === 'en' ? 'text-left leading-tight' : 'text-right leading-tight'}>
@@ -503,13 +508,13 @@ export default function App() {
               aria-label={t(lang, 'safetyCenterTitle')}
               className={`h-[48px] px-3.5 rounded-2xl glass-panel flex items-center gap-1.5 border shadow-lg transition active:scale-95 text-xs font-bold ${
                 agentStatus === 'ALERT_REROUTED'
-                  ? 'text-[#B71C1C] border-[#F3B2B2] bg-[#FDECEC] animate-pulse'
+                  ? 'text-[#B91C1C] border-[#F3B2B2] bg-[#FDECEC] animate-pulse'
                   : isLightMode
-                    ? 'text-[#145A38] border-[#A7D7BE] bg-white/95'
-                    : 'text-[#7CE0B0] border-[#4CAF82]/35 bg-[#18211E]/95'
+                    ? 'text-[#181D1A] border-[#D8DFD9] bg-white/95'
+                    : 'text-[#ECEFEA] border-[#2B352F] bg-[#171C19]/95'
               }`}
             >
-              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <ShieldAlert className={`w-4 h-4 shrink-0 ${agentStatus === 'ALERT_REROUTED' ? '' : (isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]')}`} />
               <span>{lang === 'en' ? 'Safety' : 'בטיחות'}</span>
             </button>
 
@@ -520,11 +525,11 @@ export default function App() {
               aria-label={lang === 'en' ? 'Toggle Light / Dark mode' : 'החלף מצב בהיר / כהה'}
               className={`h-[48px] w-[48px] rounded-2xl glass-panel flex items-center justify-center border shadow-lg transition active:scale-95 ${
                 isLightMode
-                  ? 'border-[#DCE2D8] bg-white/95'
-                  : 'border-[#2C3B35] bg-[#18211E]/95'
+                  ? 'border-[#D8DFD9] bg-white/95'
+                  : 'border-[#2B352F] bg-[#171C19]/95'
               }`}
             >
-              {isLightMode ? <Moon className="w-4 h-4 text-[#1D5B9B]" /> : <Sun className="w-4 h-4 text-amber-400" />}
+              {isLightMode ? <Moon className="w-4 h-4 text-[#1F5E4B]" /> : <Sun className="w-4 h-4 text-amber-400" />}
             </button>
           </div>
         </div>
@@ -561,9 +566,12 @@ export default function App() {
           lang={lang}
           onProposalsUpdate={(proposals) => {
             if (proposals && proposals.length > 0) {
-              setRecommendedAssetIds(proposals.map((p) => p.id));
+              const nextIds = proposals.map((p) => p.id);
+              setRecommendedAssetIds(nextIds);
+              setSelectedAssetId((prevId) => (prevId && nextIds.includes(prevId) ? prevId : null));
             } else {
               setRecommendedAssetIds(null);
+              setSelectedAssetId(null);
             }
           }}
           onSelectSite={(site) => {
