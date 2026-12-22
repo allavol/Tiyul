@@ -210,12 +210,33 @@ export default function AgentChatBot({
   };
 
   const [semanticStatus, setSemanticStatus] = useState('idle');
+  const semanticInitTriggeredRef = useRef(false);
 
+  // Subscribe to semantic worker status without eagerly downloading model on cold boot (F08 / D-019)
   useEffect(() => {
-    const unsub = AgentSemanticService.subscribe(setSemanticStatus);
-    AgentSemanticService.init();
-    return unsub;
+    return AgentSemanticService.subscribe(setSemanticStatus);
   }, []);
+
+  // Lazy-load semantic Web Worker only when chat is opened (or after idle on desktop panel)
+  useEffect(() => {
+    if (semanticInitTriggeredRef.current) return;
+    if (!isOpen && !isPanelMode) return;
+
+    const startLazy = () => {
+      if (semanticInitTriggeredRef.current) return;
+      semanticInitTriggeredRef.current = true;
+      AgentSemanticService.init();
+    };
+
+    if (isOpen && !isPanelMode) {
+      startLazy();
+      return;
+    }
+
+    // Desktop side panel: defer slightly so initial map paint stays instantaneous
+    const timer = setTimeout(startLazy, 2500);
+    return () => clearTimeout(timer);
+  }, [isOpen, isPanelMode]);
 
   // Sync messages to localStorage with timestamp for 24h expiration
   useEffect(() => {
