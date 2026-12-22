@@ -54,6 +54,9 @@ jobs:
       - name: 🕵️ Run Bodki 8-Persona Human QA Simulation
         run: npm run test:bodki
 
+      - name: 📊 Generate AI Eval Scorecard (CI Summary)
+        run: npm run eval:scorecard
+
       - name: 🏗️ Verify Frontend Build (Vite)
         env:
           VITE_TOMORROW_IO_API_KEY: ${{ secrets.VITE_TOMORROW_IO_API_KEY }}

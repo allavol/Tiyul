@@ -495,6 +495,7 @@ export default function AgentChatBot({
             <button
               onClick={handleReset}
               title={t(lang, 'chatResetTitle')}
+              aria-label={t(lang, 'chatResetTitle')}
               className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
                 isLightMode
                   ? 'bg-[#F2F4F1] hover:bg-[#E8F2EE] text-[#535E58] hover:text-[#1F5E4B]'
@@ -505,7 +506,8 @@ export default function AgentChatBot({
             </button>
             <button
               onClick={() => setShowHeaderMenu((prev) => !prev)}
-              title="אפשרויות נוספות ולוג"
+              title={isEn ? 'More options and audit log' : 'אפשרויות נוספות ולוג'}
+              aria-label={isEn ? 'More options and audit log' : 'אפשרויות נוספות ולוג'}
               className={`w-8 h-8 rounded-xl flex items-center justify-center transition ${
                 isLightMode
                   ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
@@ -832,7 +834,10 @@ export default function AgentChatBot({
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       data-testid="proposal-paid-link"
-                                      onClick={(e) => e.stopPropagation()}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        AnalyticsService.track('paid_ticket_click', { site_id: prop.id, source: 'chat_proposal', lang });
+                                      }}
                                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border underline underline-offset-2 transition ${
                                         isLightMode
                                           ? 'bg-[#FEF4E6] hover:bg-[#FDE7C8] text-[#9A550B] border-[#ECCB9E]'
@@ -861,6 +866,7 @@ export default function AgentChatBot({
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  AnalyticsService.track('what_if_triggered', { site_id: prop.id, source: 'chat_proposal', lang });
                                   handleSendMessage(`האם יש התראה לשיטפון, גשמים מרובים או חום ב${prop.name} ביום הטיול?`);
                                 }}
                                 disabled={isProcessing}
@@ -931,6 +937,7 @@ export default function AgentChatBot({
                                   href={`https://waze.com/ul?ll=${prop.lat},${prop.lng}&navigate=yes`}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: prop.id, source: 'chat_proposal', lang })}
                                   className={`py-1.5 px-2 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg flex items-center justify-center gap-1 transition text-center border ${
                                     isLightMode
                                       ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
@@ -1040,6 +1047,7 @@ export default function AgentChatBot({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               placeholder={t(lang, 'chatPlaceholder')}
+              aria-label={t(lang, 'chatPlaceholder')}
               disabled={isProcessing}
               className={`flex-1 bg-transparent text-xs py-1.5 ${isEn ? 'text-left' : 'text-right'} font-body focus:outline-none ${
                 isLightMode ? 'text-[#181D1A] placeholder-[#6F7B74]' : 'text-[#ECEFEA] placeholder-[#7B8881]'
@@ -1048,6 +1056,8 @@ export default function AgentChatBot({
             <button
               type="submit"
               disabled={!inputVal.trim() || isProcessing}
+              aria-label={isEn ? 'Send message' : 'שלח הודעה'}
+              title={isEn ? 'Send message' : 'שלח הודעה'}
               className={`w-8 h-8 rounded-xl disabled:opacity-30 flex items-center justify-center transition flex-shrink-0 font-bold ${
                 isLightMode
                   ? 'bg-[#1F5E4B] hover:bg-[#174839] bg-cypress text-pure-white'

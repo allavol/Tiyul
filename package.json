@@ -10,8 +10,10 @@
     "preview": "vite preview",
     "deploy": "vite build && npx gh-pages -d dist",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:resilience": "node tests/test_agent_bot_resilience.js",
     "test:bodki": "node scripts/bodki_qa_runner.mjs",
+    "eval:scorecard": "node scripts/generate_eval_scorecard.mjs",
     "discover:sites": "python scripts/sayari_discovery_agent.py --max-batch 15 --enrich-existing",
     "discover:dry-run": "python scripts/sayari_discovery_agent.py --max-batch 15 --dry-run",
     "eval:judge": "python scripts/eval_xai_judge.py",
@@ -25,8 +27,10 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.5.5",
     "postcss": "^8.5.28",
     "tailwindcss": "^3.4.19",

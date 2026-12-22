@@ -24,6 +24,7 @@ scratch/
 # Test artifacts
 playwright-report/
 test-results/
+coverage/
 
 # IDE & OS files
 .vscode/

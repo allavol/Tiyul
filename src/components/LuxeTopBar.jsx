@@ -75,6 +75,7 @@ export default function LuxeTopBar({
               <select
                 value={originCity}
                 onChange={(e) => onOriginCityChange(e.target.value)}
+                aria-label={t(lang, 'originTitle')}
                 className={`bg-transparent text-xs font-semibold outline-none cursor-pointer border-0 p-0 ${selectText}`}
                 title={t(lang, 'originTitle')}
               >
@@ -93,6 +94,7 @@ export default function LuxeTopBar({
               data-testid="region-filter-select"
               value={selectedRegion}
               onChange={(e) => onRegionChange(e.target.value)}
+              aria-label={t(lang, 'allRegions')}
               className={`bg-transparent text-xs font-semibold outline-none cursor-pointer border-0 p-0 ${selectText}`}
             >
               <option value="all" className={optionClass}>{t(lang, 'allRegions')}</option>
@@ -110,6 +112,7 @@ export default function LuxeTopBar({
             <select
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value)}
+              aria-label={t(lang, 'allCategories')}
               className={`bg-transparent text-xs font-semibold outline-none cursor-pointer border-0 p-0 ${selectText}`}
             >
               <option value="all" className={optionClass}>{t(lang, 'allCategories')}</option>
@@ -126,6 +129,7 @@ export default function LuxeTopBar({
             <select
               value={selectedDifficulty}
               onChange={(e) => onDifficultyChange(e.target.value)}
+              aria-label={t(lang, 'allLevels')}
               className={`bg-transparent text-xs font-semibold outline-none cursor-pointer border-0 p-0 ${selectText}`}
             >
               <option value="all" className={optionClass}>{t(lang, 'allLevels')}</option>
@@ -143,6 +147,7 @@ export default function LuxeTopBar({
               type="date"
               value={visitDate}
               onChange={(e) => onDateChange(e.target.value)}
+              aria-label={lang === 'en' ? 'Trip date' : 'תאריך הטיול'}
               className={`bg-transparent border-0 text-xs font-semibold outline-none cursor-pointer leading-none tabular-nums ${
                 isOutOfHorizon ? 'text-[#B56812]' : selectText
               }`}
