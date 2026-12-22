@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * 🕵️‍♂️ Agent Bodki (בודקי) — Human-Persona QA Simulation Engine ($0 Cost)
  *

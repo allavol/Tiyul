@@ -6,15 +6,15 @@ export default {
   ],
   theme: {
     fontFamily: {
-      sans: ['Assistant', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-      display: ['Assistant', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-      body: ['Assistant', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-      mono: ['JetBrains Mono', 'monospace'],
-      hebrew: ['Assistant', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      sans: ['Heebo', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      display: ['Heebo', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      body: ['Heebo', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      hebrew: ['Heebo', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
     },
     extend: {
       colors: {
-        // Surfline-style deep charcoal palette linked to CSS variables
+        // Trail Blaze & Limestone palette linked to CSS variables (F14)
         brand: {
           deep: 'var(--bg-deep)',
           card: 'var(--bg-card)',
@@ -22,20 +22,19 @@ export default {
           rail: 'var(--bg-rail)',
           border: 'var(--border-subtle)',
         },
-        // Teal/cyan accent system
         accent: {
           DEFAULT: 'var(--accent)',
-          light: '#5EEAD4',
+          light: '#6BC79B',
           dim: 'var(--accent-dim)',
+          secondary: 'var(--accent-secondary)',
           glow: 'var(--accent-glow)',
           muted: 'var(--border-accent)',
         },
       },
       animation: {
         'spin-slow': 'spin 4s linear infinite',
-        'fade-in': 'fadeIn 0.3s ease-out forwards',
-        'slide-up': 'slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'pulse-teal': 'pulseTeal 2s ease-in-out infinite',
+        'fade-in': 'fadeIn 0.25s ease-out forwards',
+        'slide-up': 'slideUpFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
       keyframes: {
         fadeIn: {
@@ -43,16 +42,12 @@ export default {
           to: { opacity: 1 },
         },
         slideUpFade: {
-          from: { opacity: 0, transform: 'translateY(12px) scale(0.98)' },
+          from: { opacity: 0, transform: 'translateY(10px) scale(0.985)' },
           to: { opacity: 1, transform: 'translateY(0) scale(1)' },
-        },
-        pulseTeal: {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(45,212,191,0.4)' },
-          '50%': { boxShadow: '0 0 0 8px rgba(45,212,191,0)' },
         },
       },
       backdropBlur: {
-        '3xl': '64px',
+        '3xl': '48px',
       },
     },
   },
