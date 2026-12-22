@@ -186,9 +186,60 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
         if (b.category === 'water' && !isShadeForest(bTypes)) scoreB -= 20;
       }
     }
-    if (state.feature === 'adventure') {
-      if (aTypes.includes('הרים') || aTypes.includes('אתגרי') || aTypes.includes('מצוק') || aTypes.includes('סנפלינג')) scoreA += 10;
-      if (bTypes.includes('הרים') || bTypes.includes('אתגרי') || bTypes.includes('מצוק') || bTypes.includes('סנפלינג')) scoreB += 10;
+    if (state.feature === 'adventure' || state.difficultyLevel === 'hard') {
+      const isHardTerrain = (types, site) => (
+        types.includes('הרים') || types.includes('אתגרי') || types.includes('מצוק') || types.includes('סנפלינג') ||
+        types.includes('סולמות') || types.includes('חבלים') || types.includes('קניון') || types.includes('מיטיבי לכת') ||
+        types.includes('פסגת הר') || types.includes('גבעת חרוט') || types.includes('ארבל') || types.includes('ברק') ||
+        types.includes('בזלת') || types.includes('שחייה') || types.includes('מקפצה') || (site.min_age || 0) >= 7
+      );
+      if (isHardTerrain(aTypes, a)) scoreA += 35;
+      if (isHardTerrain(bTypes, b)) scoreB += 35;
+
+      // Strongly prioritize genuinely challenging age tiers (10+ > 7+ > 4+) and demote stroller-only 0+ parks
+      if ((a.min_age || 0) >= 10) scoreA += 55;
+      else if ((a.min_age || 0) >= 7) scoreA += 40;
+      else if ((a.min_age || 0) >= 4) scoreA += 15;
+      else if (a.stroller_accessible && (a.min_age || 0) === 0) scoreA -= 45;
+
+      if ((b.min_age || 0) >= 10) scoreB += 55;
+      else if ((b.min_age || 0) >= 7) scoreB += 40;
+      else if ((b.min_age || 0) >= 4) scoreB += 15;
+      else if (b.stroller_accessible && (b.min_age || 0) === 0) scoreB -= 45;
+    } else if (state.difficultyLevel === 'moderate') {
+      if ((a.min_age || 0) === 7) scoreA += 24;
+      else if ((a.min_age || 0) === 4) scoreA += 20;
+      else if (a.stroller_accessible && (a.min_age || 0) === 0) scoreA -= 12;
+      if ((a.difficulty || '').includes('בינוני')) scoreA += 25;
+
+      if ((b.min_age || 0) === 7) scoreB += 24;
+      else if ((b.min_age || 0) === 4) scoreB += 20;
+      else if (b.stroller_accessible && (b.min_age || 0) === 0) scoreB -= 12;
+      if ((b.difficulty || '').includes('בינוני')) scoreB += 25;
+    } else if (state.difficultyLevel === 'easy' || state.concept === 'easy') {
+      if (a.stroller_accessible || (a.min_age || 0) === 0) scoreA += 30;
+      if ((a.difficulty || '').includes('קל')) scoreA += 20;
+      if (b.stroller_accessible || (b.min_age || 0) === 0) scoreB += 30;
+      if ((b.difficulty || '').includes('קל')) scoreB += 20;
+    }
+
+    // Age Affinity Boost for older kids & teens (10+ / 15+): prefer age-appropriate 7+/10+/4+ trails over 0+ stroller parks
+    if (
+      targetAge >= 10 &&
+      !state.isSenior &&
+      state.feature !== 'stroller' &&
+      state.difficultyLevel !== 'easy' &&
+      state.concept !== 'easy'
+    ) {
+      if ((a.min_age || 0) >= 10) scoreA += 28;
+      else if ((a.min_age || 0) >= 7) scoreA += 22;
+      else if ((a.min_age || 0) >= 4) scoreA += 12;
+      else if (a.stroller_accessible && (a.min_age || 0) === 0) scoreA -= 14;
+
+      if ((b.min_age || 0) >= 10) scoreB += 28;
+      else if ((b.min_age || 0) >= 7) scoreB += 22;
+      else if ((b.min_age || 0) >= 4) scoreB += 12;
+      else if (b.stroller_accessible && (b.min_age || 0) === 0) scoreB -= 14;
     }
     if (state.feature === 'stroller') {
       if (a.stroller_accessible) scoreA += 15;

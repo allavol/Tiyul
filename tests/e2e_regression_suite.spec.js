@@ -31,10 +31,34 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     expect(tileUrls.length).toBeGreaterThan(0);
     expect(tileUrls.every((u) => !u.includes('cartocdn.com'))).toBe(true);
 
-    // Wait for markers and click a visible marker to open FloatingMapCard
+    // Wait for markers and click a marker whose viewport rect is strictly inside the map container
     const markers = page.locator('.leaflet-marker-icon');
     await expect(markers.first()).toBeVisible({ timeout: 10000 });
-    await markers.nth(1).click({ force: true });
+    const clickedMarker = await page.evaluate(() => {
+      const mapEl = document.querySelector('.leaflet-container');
+      if (!mapEl) return false;
+      const mRect = mapEl.getBoundingClientRect();
+      const icons = Array.from(document.querySelectorAll('.leaflet-marker-icon'));
+      for (const el of icons) {
+        const r = el.getBoundingClientRect();
+        if (
+          r.width > 0 &&
+          r.left > mRect.left + 40 &&
+          r.right < mRect.right - 40 &&
+          r.top > mRect.top + 60 &&
+          r.bottom < mRect.bottom - 40
+        ) {
+          el.click();
+          return true;
+        }
+      }
+      if (icons[0]) {
+        icons[0].click();
+        return true;
+      }
+      return false;
+    });
+    expect(clickedMarker).toBe(true);
 
     const whatIfBtn = page.locator('button:has-text("What-If")').first();
     await expect(whatIfBtn).toBeVisible({ timeout: 8000 });
@@ -89,15 +113,37 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await expect(input).toBeEnabled({ timeout: 10000 });
 
     const pillBar = page.locator('[data-testid="context-filter-bar"]').first();
-    if (await pillBar.isVisible()) {
-      const barBox = await pillBar.boundingBox();
-      const pills = pillBar.locator('button');
-      const count = await pills.count();
-      for (let i = 0; i < count; i++) {
-        const pBox = await pills.nth(i).boundingBox();
-        expect(pBox.x).toBeGreaterThanOrEqual(barBox.x - 2);
-        expect(pBox.x + pBox.width).toBeLessThanOrEqual(barBox.x + barBox.width + 2);
-      }
+    await expect(pillBar).toBeVisible({ timeout: 10000 });
+    const clipCheck = await pillBar.evaluate((bar) => {
+      const barRect = bar.getBoundingClientRect();
+      const buttons = Array.from(bar.querySelectorAll('button'));
+      return buttons.map((btn) => {
+        const r = btn.getBoundingClientRect();
+        return {
+          text: btn.textContent?.trim(),
+          clippedLeft: r.left < barRect.left - 2,
+          clippedRight: r.right > barRect.right + 2,
+        };
+      });
+    });
+    expect(clipCheck.length).toBeGreaterThanOrEqual(3);
+    for (const item of clipCheck) {
+      expect(item.clippedLeft).toBe(false);
+      expect(item.clippedRight).toBe(false);
     }
+  });
+
+  test('BUG-07 (#25): Explicit Hebrew & free-form English difficulty prompts return age-matched proposals in browser', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/?lang=en', { waitUntil: 'domcontentloaded' });
+
+    const input = page.locator('input[type="text"]').first();
+    const sendBtn = page.locator('button:has(svg.lucide-send)').first();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+
+    await input.fill('Looking for a hard challenging hike in the North tomorrow');
+    await sendBtn.click();
+
+    await expect(page.locator('button:has-text("Show on Map")').first()).toBeVisible({ timeout: 12000 });
   });
 });

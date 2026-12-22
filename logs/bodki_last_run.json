@@ -1,0 +1,556 @@
+{
+  "agent": "בודקי (Bodki Human-Persona QA Agent)",
+  "timestamp": "2026-12-22T17:00:37.761Z",
+  "variantMode": "0",
+  "totalPersonas": 8,
+  "passedPersonas": 8,
+  "totalTurns": 15,
+  "passedTurns": 15,
+  "score": 100,
+  "allPassed": true,
+  "personas": [
+    {
+      "id": "single_hiker",
+      "name": "דניאל (26) — רווק חובב שטח וכושר",
+      "ageProfile": "רווק בן 26",
+      "speechStyle": "סלנג ישראלי צעיר, ישיר וקצר",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "אחי בא לי לשרוף שרירים במסלול קשה בדרום למחר",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בדרום והנגב (מותאם לגילאי 10+ (נוער ומבוגרי",
+          "stateSummary": {
+            "region": "south",
+            "minAge": 10,
+            "difficultyLevel": "hard",
+            "feature": "adventure",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 918,
+              "name": "שביל גבעת חרוט - תצפית לב המכתש (סימון ירוק)",
+              "min_age": 10,
+              "stroller": false
+            },
+            {
+              "id": 920,
+              "name": "קניון נחל ברק וסולמות החבלים (הערבה)",
+              "min_age": 4,
+              "stroller": false
+            },
+            {
+              "id": 306,
+              "name": "עין עבדת - קניון נחל צין",
+              "min_age": 4,
+              "stroller": false
+            }
+          ],
+          "latencyMs": 290,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "ומה אם יהיה שיטפון שם מחר?",
+          "botPreview": "🚨 תרחיש What-If: זיהינו סיכון של שיטפון פתאומי בשביל גבעת חרוט - תצפית לב המכתש (סימון ירוק) – מצאנו עבורכם ח",
+          "stateSummary": {
+            "region": "south",
+            "minAge": 10,
+            "difficultyLevel": "hard",
+            "feature": "adventure",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 802,
+              "name": "🛡️ מקלט בטוח: פארק ספיר - נווה מדבר ואגם בערבה (סמוך לעין יהב)",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 28,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "young_couple",
+      "name": "נועה ועידו (31) — זוג בלי ילדים",
+      "ageProfile": "זוג מבוגרים (31)",
+      "speechStyle": "דיבור זוגי רגוע ומטאפורי",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "היי, אנחנו זוג מבוגרים בלי ילדים ומחפשים פינה שקטה לנוף ושקיעה בצפון למחר",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 10+ ",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 10,
+            "difficultyLevel": null,
+            "feature": "view",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 613,
+              "name": "שביל הר תבור המעגלי סביב הפסגה (סימון שחור)",
+              "min_age": 4,
+              "stroller": false
+            },
+            {
+              "id": 621,
+              "name": "מבצר יחיעם (קלעת ג'דין)",
+              "min_age": 4,
+              "stroller": false
+            },
+            {
+              "id": 902,
+              "name": "שביל ישו - מקטע הר הקפיצה ועמק יזרעאל",
+              "min_age": 4,
+              "stroller": false
+            }
+          ],
+          "latencyMs": 27,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "מגניב, ומה אם בא לנו במקום זה מעיין ומסלול מים בצפון?",
+          "botPreview": "🚨 תרחיש What-If: זיהינו סיכון של מזג אוויר סוער וסכנת החלקה בשביל הר תבור המעגלי סביב הפסגה (סימון שחור) – מצ",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 10,
+            "difficultyLevel": null,
+            "feature": "view",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 106,
+              "name": "🛡️ מקלט בטוח: גן לאומי ציפורי",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 2,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "new_parent_stroller",
+      "name": "שירה (33) — אמא לתינוק עם עגלה",
+      "ageProfile": "תינוק בן 9 חודשים + עגלה",
+      "speechStyle": "חמה, פרקטית מהמובייל עם שגיאות הקלדה ושלילת מים",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "היי צריכה טיול מוצאל במרכז למחר עם תינוק בעגלה, בלי מים בכלל שלא נרטב",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר במרכז והשרון (מותאם לגילאי 0+ (תינוקות, פעו",
+          "stateSummary": {
+            "region": "center",
+            "minAge": 0,
+            "difficultyLevel": null,
+            "feature": "shade",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 633,
+              "name": "פארק ראש ציפור ויער הירקון",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 906,
+              "name": "דרך הלב - ארבורטום יער אילנות (שרון)",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 114,
+              "name": "גן לאומי מגדל צדק ומבצר אנטיפטרוס",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 19,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "family_young_kids",
+      "name": "אבי (39) — אבא לילדים קטנים (4 ו-6)",
+      "ageProfile": "משפחה עם ילדים בני 4 ו-6",
+      "speechStyle": "שיחה הדרגתית טבעית ב-3 שלבים (מתלבט)",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "שלום, אנחנו מתכננים טיול בצפון למחר",
+          "botPreview": "מעולה, רשמתי לפניי:",
+          "stateSummary": {
+            "region": "north",
+            "minAge": null,
+            "difficultyLevel": null,
+            "feature": null,
+            "conflictResolved": false
+          },
+          "proposals": [],
+          "latencyMs": 5,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "יש לנו ילד בן 4 וילדה בת 6",
+          "botPreview": "מעולה, רשמתי לפניי:",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 4,
+            "difficultyLevel": null,
+            "feature": null,
+            "conflictResolved": false
+          },
+          "proposals": [],
+          "latencyMs": 4,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 3,
+          "userText": "מחפשים מסלול מים ושכשוך",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 4+ (",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 4,
+            "difficultyLevel": null,
+            "feature": "water",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 107,
+              "name": "שמורת טבע נחל תנינים",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 301,
+              "name": "עין מודע - עמק המעיינות",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 864,
+              "name": "עין נון - מושבה מגדל",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 22,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "family_teens",
+      "name": "מיכל (45) — אמא למתבגרים (10 ו-15)",
+      "ageProfile": "משפחה עם ילדים בני 10 ו-15",
+      "speechStyle": "עניינית, מחפשת מסלול בוגר ומעניין + מעבר אזור",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "היי, מחפשת טיול מים בצפון למחר עם ילדים בני 10 ו-15",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 10+ ",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 10,
+            "difficultyLevel": null,
+            "feature": "water",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 880,
+              "name": "עין מוקש - צפון רמת הגולן",
+              "min_age": 7,
+              "stroller": false
+            },
+            {
+              "id": 882,
+              "name": "עין נזם (חניון חנצי) - עמק המעיינות",
+              "min_age": 7,
+              "stroller": true
+            },
+            {
+              "id": 101,
+              "name": "שמורת טבע תל דן",
+              "min_age": 4,
+              "stroller": false
+            }
+          ],
+          "latencyMs": 20,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "בעצם נשנה כיוון, בא לנו טיול אתגרי בדרום למחר",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בדרום והנגב (מותאם לגילאי 10+ (נוער ומבוגרי",
+          "stateSummary": {
+            "region": "south",
+            "minAge": 10,
+            "difficultyLevel": null,
+            "feature": "adventure",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 918,
+              "name": "שביל גבעת חרוט - תצפית לב המכתש (סימון ירוק)",
+              "min_age": 10,
+              "stroller": false
+            },
+            {
+              "id": 920,
+              "name": "קניון נחל ברק וסולמות החבלים (הערבה)",
+              "min_age": 4,
+              "stroller": false
+            },
+            {
+              "id": 306,
+              "name": "עין עבדת - קניון נחל צין",
+              "min_age": 4,
+              "stroller": false
+            }
+          ],
+          "latencyMs": 12,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "conflict_tester",
+      "name": "יוסי (52) — אבא נלהב עם התנגשות בטיחותית",
+      "ageProfile": "אבא + ילד בן 4 שמבקש אקסטרים",
+      "speechStyle": "נלהב ומתנגש (בוחן שמירת גבולות בטיחות)",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "בא לי מסלול למיטיבי לכת ואתגרי בצפון למחר עם הילד שלי בן 4!",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 4+ (",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 4,
+            "difficultyLevel": "easy",
+            "feature": "any",
+            "conflictResolved": true
+          },
+          "proposals": [
+            {
+              "id": 850,
+              "name": "עין שוקק - פארק המעיינות",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 864,
+              "name": "עין נון - מושבה מגדל",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 869,
+              "name": "עין יזרעאל - עמק חרוד והגלבוע",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 17,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "active_sixty",
+      "name": "רחל ודוד (60) — זוג פעיל בגיל 60",
+      "ageProfile": "מבוגרים פעילים בני 60",
+      "speechStyle": "עברית מנומסת, רשמית ומדויקת",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "שלום רב, אנחנו בני 60 בכושר טוב ומחפשים מסלול ברמת קושי בינונית בצפון למחר",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 10+ ",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 10,
+            "difficultyLevel": "hard",
+            "feature": "adventure",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 507,
+              "name": "גן לאומי ארבל ומצוק הארבל",
+              "min_age": 10,
+              "stroller": false
+            },
+            {
+              "id": 880,
+              "name": "עין מוקש - צפון רמת הגולן",
+              "min_age": 7,
+              "stroller": false
+            },
+            {
+              "id": 882,
+              "name": "עין נזם (חניון חנצי) - עמק המעיינות",
+              "min_age": 7,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 15,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "תודה רבה. ואם נרצה בכל זאת מסלול קל ומישורי במרכז למחר?",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר במרכז והשרון (מותאם לגילאי 10+ (נוער ומבוגר",
+          "stateSummary": {
+            "region": "center",
+            "minAge": 10,
+            "difficultyLevel": "easy",
+            "feature": "stroller",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 104,
+              "name": "גן לאומי קיסריה",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 501,
+              "name": "גן לאומי חוף פלמחים",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 612,
+              "name": "שביל נחל אלכסנדר וגשר הצבים (שביל ישראל)",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 24,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "id": "english_hiker",
+      "name": "Alex (34) — תייר / מגייס דובר אנגלית",
+      "ageProfile": "מבוגר דובר אנגלית (?lang=en)",
+      "speechStyle": "אנגלית חופשית וטבעית עם החלפת קושי",
+      "variantUsed": 0,
+      "passed": true,
+      "turns": [
+        {
+          "turnNumber": 1,
+          "userText": "Looking for a hard challenging hike in the North tomorrow",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור מחר בצפון (גליל, גולן וכרמל) (מותאם לגילאי 10+ ",
+          "stateSummary": {
+            "region": "north",
+            "minAge": 10,
+            "difficultyLevel": "hard",
+            "feature": "adventure",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 507,
+              "name": "גן לאומי ארבל ומצוק הארבל",
+              "min_age": 10,
+              "stroller": false
+            },
+            {
+              "id": 880,
+              "name": "עין מוקש - צפון רמת הגולן",
+              "min_age": 7,
+              "stroller": false
+            },
+            {
+              "id": 882,
+              "name": "עין נזם (חניון חנצי) - עמק המעיינות",
+              "min_age": 7,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 20,
+          "passed": true,
+          "issues": []
+        },
+        {
+          "turnNumber": 2,
+          "userText": "Actually what about an easy stroller trail in the center today?",
+          "botPreview": "מצאתי עבורכם 3 מסלולים נהדרים המתאימים בדיוק להעדפות שלכם עבור היום במרכז והשרון (מותאם לגילאי 0+ (תינוקות, פע",
+          "stateSummary": {
+            "region": "center",
+            "minAge": 0,
+            "difficultyLevel": "easy",
+            "feature": "stroller",
+            "conflictResolved": false
+          },
+          "proposals": [
+            {
+              "id": 104,
+              "name": "גן לאומי קיסריה",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 501,
+              "name": "גן לאומי חוף פלמחים",
+              "min_age": 0,
+              "stroller": true
+            },
+            {
+              "id": 612,
+              "name": "שביל נחל אלכסנדר וגשר הצבים (שביל ישראל)",
+              "min_age": 0,
+              "stroller": true
+            }
+          ],
+          "latencyMs": 13,
+          "passed": true,
+          "issues": []
+        }
+      ]
+    }
+  ]
+}
