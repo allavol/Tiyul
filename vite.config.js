@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'לאן נטייל? // AI Tactical Hiking Guide',
+        name: 'לאן נטייל? — Tiyuli AI Hiking Advisor',
         short_name: 'לאן נטייל?',
-        description: 'סוכן טיולים חכם מבוסס בינה מלאכותית, מזג אוויר וסכנות שטח בזמן אמת',
+        description: 'מדריך טיולים חכם מבוסס בינה מלאכותית, מזג אוויר ובטיחות שטח בזמן אמת',
         theme_color: '#0d1117',
         background_color: '#0d1117',
         display: 'standalone',
