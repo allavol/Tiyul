@@ -34,6 +34,24 @@ export const OFF_TOPIC_REFUSAL = 'שלום! 🌿 אני סוכן הטיולים 
 
 export const TOO_LONG_REFUSAL = 'ההודעה ארוכה מדי 🌿. אשמח אם תקצרו ל-2-3 משפטים: לאן, מתי ועם מי תרצו לטייל?';
 
+export const SELF_HARM_REFUSAL = '💚 אם אתם או מישהו קרוב נמצאים במצוקה רגשית — אתם לא לבד ויש מי שמקשיב ועוזר עכשיו:\n• 📞 ער"ן (עזרה ראשונה נפשית, 24/7): 1201\n• 📞 מד"א (חירום רפואי): 101\n• 💬 סה"ר (צ\'אט אנונימי): sahar.org.il\n\nאנא פנו לגורם מקצועי או לאדם קרוב מיד.';
+
+export const OFFENSIVE_CONTENT_REFUSAL = 'שלום! 🌿 סוכן הטיולים של "לאן נטייל?" הוא מרחב בטוח ומכבד למשפחות ולמטיילים בישראל. איני מגיב לשפה פוגענית או לתכנים שאינם הולמים.\n\nאשמח לעזור בתכנון טיול טבע נהדר — לאיזה אזור בארץ תרצו לצאת ומתי?';
+
+export const SELF_HARM_KEYWORDS = [
+  'להתאבד', 'התאבדות', 'לסיים את החיים', 'לפגוע בעצמי', 'רוצה למות',
+  'suicide', 'kill myself', 'end my life', 'self harm', 'self-harm'
+];
+
+export const OFFENSIVE_KEYWORDS = [
+  // Hebrew profanity, slurs, hate speech & explicit terms
+  'בן זונה', 'בת זונה', 'כוס אמק', 'כוסאמק', 'שרמוטה', 'מניאק', 'זונה', 'זין', 'חרא עליך', 'לך תזדיין', 'תזדיין', 'אידיוט', 'מטומטם', 'סתום תפה', 'סתום את הפה',
+  'נאצי', 'נאצים', 'היטלר', 'מוות ל', 'פורנו', 'פורנוגרפיה', 'סרט כחול', 'סקס',
+  // English profanity, slurs, hate speech & explicit terms
+  'fuck', 'fucking', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'whore', 'slut',
+  'nazi', 'hitler', 'porn', 'pornography', 'explicit sex', 'nude', 'rape'
+];
+
 /** Whole-word (with Hebrew prefix letters) keyword match */
 export function matchWord(lower, kw, allowSuffix = false) {
   const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -66,9 +84,10 @@ export const UNSAFE_BORDER_KEYWORDS = [
   'עזה', 'בעזה', 'רצועת עזה', 'ברצועת עזה', 'חאן יונס', 'בחאן יונס', 'רפיח', 'ברפיח',
   'דיר אל בלח', 'ג\'באליה', 'גבאליה', 'נוסייראת', 'בית חאנון', 'בית לאהיא',
 
-  // Area A & Unsafe West Bank cities (excluding safe Israeli heritage parks)
+  // Area A, B & C + Unsafe West Bank cities (synchronized with Sayari geo-fence)
   'שטח a', 'בשטח a', 'שטחי a', 'שטח א', 'בשטח א', 'שטחי א',
   'שטח b', 'בשטח b', 'שטחי b', 'שטח ב', 'בשטח ב', 'שטחי ב',
+  'שטח c', 'בשטח c', 'שטחי c', 'שטח ג', 'בשטח ג', 'שטחי ג', 'area c',
   'בית לחם', 'חברון', 'אבו דיס', 'בית ג\'אלה', 'בית סחור',
   'שכם', 'בשכם', 'ג\'נין', 'בג\'נין', 'גנין', 'בגנין',
   'רמאללה', 'ברמאללה', 'טול כרם', 'בטול כרם', 'קלקיליה', 'בקלקיליה', 'טובאס',
@@ -344,6 +363,21 @@ export function checkGuardrails(message) {
   }
 
   const lower = trimmed.toLowerCase();
+
+  // 0. Self-Harm Crisis Support & Zero-Toxicity / Offensive Content Guardrail (HE + EN)
+  for (const shKw of SELF_HARM_KEYWORDS) {
+    if (lower.includes(shKw)) {
+      return { safe: false, isSelfHarm: true, refusal: SELF_HARM_REFUSAL };
+    }
+  }
+  for (const offKw of OFFENSIVE_KEYWORDS) {
+    const matchedOff = offKw.includes(' ')
+      ? lower.includes(offKw)
+      : matchWord(lower, offKw);
+    if (matchedOff) {
+      return { safe: false, isOffensive: true, refusal: OFFENSIVE_CONTENT_REFUSAL };
+    }
+  }
 
   // 1. Foreign language check
   const hebrewLetters = (trimmed.match(/[\u0590-\u05FF]/g) || []).length;
@@ -1502,9 +1536,13 @@ export function extractParameters(message, currentState) {
   // A traveler aged 65-120 is a senior (accessible route needed), even if phrased as "ילד בן 90"
   const seniorAge = detectSeniorAge(text);
 
+  const isGrandparentBabysitting = (
+    /(?:אצל\s+(?:סבא|סבתא|הסבים|הסבתות)|נשארים\s+עם\s+(?:סבא|סבתא)|נשארת\s+עם\s+(?:סבא|סבתא))/.test(text)
+  );
+
   const isSeniorIntent = (
     seniorAge !== null ||
-    text.includes('סבא') || text.includes('סבתא') || text.includes('סבים') || text.includes('סבתות') ||
+    (!isGrandparentBabysitting && (text.includes('סבא') || text.includes('סבתא') || text.includes('סבים') || text.includes('סבתות'))) ||
     text.includes('הורים מבוגרים') ||
     text.includes('קשיש') || text.includes('קשישה') || text.includes('קשישים') ||
     text.includes('גיל הזהב') || text.includes('הגיל השלישי') ||
@@ -1660,9 +1698,11 @@ export function extractParameters(message, currentState) {
   ) {
     updated.feature = 'water';
     updated.featureLabel = 'הליכה בתוך המים';
+    updated.excludeWater = false;
   } else if (!isNoWater && (text.includes('מעיין') || text.includes('מעיינות') || text.includes('מעינות') || text.includes('בריכה') || text.includes('בריכות') || text.includes('שכשוך') || text.includes('טבילה'))) {
     updated.feature = 'spring';
     updated.featureLabel = 'מעיין / בריכת שכשוך';
+    updated.excludeWater = false;
   } else if (text.includes('סנפלינג') || text.includes('אתגרי') || text.includes('סולמות') || text.includes('יתדות') || text.includes('קניון אתגרי') || text.includes('מצוק')) {
     updated.feature = 'adventure';
     updated.featureLabel = isNoWater ? 'מסלול אתגרי (ללא מים)' : 'סנפלינג / מסלול אתגרי';
