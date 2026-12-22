@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
 import { AgentSemanticService } from '../services/agent/AgentSemanticService';
+import { AgentWebLLMService } from '../services/agent/AgentWebLLMService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { buildWhatsAppShareUrl } from '../services/FavoritesService';
@@ -230,11 +231,12 @@ export default function AgentChatBot({
     return AgentSemanticService.subscribe(setSemanticStatus);
   }, []);
 
-  // Lazy-init semantic Web Worker ONLY on first actual user message (zero cold-load overhead)
+  // Lazy-init semantic Web Worker + silent WebGPU WebLLM ONLY on first actual user message (zero cold-load overhead)
   const ensureSemanticWorkerStarted = () => {
     if (semanticInitTriggeredRef.current) return;
     semanticInitTriggeredRef.current = true;
     AgentSemanticService.init();
+    AgentWebLLMService.ensureWarmup();
   };
 
   // Sync welcome bubble language & quick demo prompts whenever UI language toggles (F04)
@@ -331,10 +333,24 @@ export default function AgentChatBot({
       const response = await AgentBotService.processUserMessage(text, sessionState);
       const latencyMs = performance.now() - startTime;
 
+      // Silent Grounded WebLLM Verbalization (only if WebGPU Qwen2.5-0.5B is ready & passes 0%-hallucination gate)
+      let finalBotText = response.text;
+      if (response.proposals && response.proposals.length > 0) {
+        const verbalized = await AgentWebLLMService.verbalizeGroundedProposals({
+          userQuery: text,
+          proposals: response.proposals,
+          state: response.state,
+          lang,
+          toolActivity: response.toolActivity,
+          fallbackText: response.text,
+        });
+        finalBotText = verbalized.text;
+      }
+
       // Record to validation audit trail with immutable timestamp
       AgentAuditLogger.recordTurn({
         query: text,
-        response: response.text,
+        response: finalBotText,
         nluState: response.state,
         proposals: response.proposals,
         toolActivity: response.toolActivity,
@@ -356,7 +372,7 @@ export default function AgentChatBot({
       const botMsg = {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: response.text,
+        text: finalBotText,
         options: response.options || [],
         proposals: response.proposals || [],
         toolActivity: response.toolActivity,

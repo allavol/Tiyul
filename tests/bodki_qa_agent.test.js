@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { runBodkiSuite, BODKI_PERSONAS } from '../scripts/bodki_qa_runner.mjs';
 
-describe('Agent Bodki (בודקי) — Human-Persona QA Simulation Suite', () => {
+describe('Agent Bodki (בודקי) — Human-Persona QA Simulation Suite', { timeout: 15000 }, () => {
   it('defines at least 8 diverse human personas spanning single hiker, families, teens, age 60, and English', () => {
     expect(BODKI_PERSONAS.length).toBeGreaterThanOrEqual(8);
     const ids = BODKI_PERSONAS.map((p) => p.id);

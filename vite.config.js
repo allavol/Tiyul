@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'לאן נטייל? — Tiyuli AI Hiking Advisor',
         short_name: 'לאן נטייל?',
         description: 'מדריך טיולים חכם מבוסס בינה מלאכותית, מזג אוויר ובטיחות שטח בזמן אמת',
-        theme_color: '#0d1117',
-        background_color: '#0d1117',
+        theme_color: '#1F5E4B',
+        background_color: '#F6F7F5',
         display: 'standalone',
         orientation: 'portrait',
         dir: 'rtl',
@@ -30,6 +30,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
+        globIgnores: ['**/webllmWorker*.js', '**/*.wasm'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/[a-c]\.basemaps\.cartocdn\.com\/.*/i,
