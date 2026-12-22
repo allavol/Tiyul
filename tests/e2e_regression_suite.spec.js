@@ -232,4 +232,22 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await expect(page.locator('[data-recommended-pin="true"]').first()).toBeVisible({ timeout: 12000 });
     await expect(page.locator('button[aria-label="סגור חלון"]')).toHaveCount(0);
   });
+
+  test('F13 (#14): ?site=102 deep-link opens Masada card, toggles favorite heart into Saved map filter, and renders WhatsApp share link', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+
+    // Masada FloatingMapCard should auto-open via ?site=102 deep-link
+    await expect(page.locator('[data-testid="whatsapp-share-btn"]')).toBeVisible({ timeout: 10000 });
+    const waHref = await page.locator('[data-testid="whatsapp-share-btn"]').getAttribute('href');
+    expect(waHref).toContain('https://wa.me/?text=');
+    expect(decodeURIComponent(waHref)).toContain('site=102');
+
+    // Click favorite heart -> Saved filter pill appears in map capsule
+    const favBtn = page.locator('[data-testid="favorite-toggle-btn"]');
+    await expect(favBtn).toBeVisible();
+    await favBtn.click();
+    await expect(page.locator('[data-testid="map-favorites-filter"]')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-testid="map-favorites-filter"]')).toContainText('1');
+  });
 });

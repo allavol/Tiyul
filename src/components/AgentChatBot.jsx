@@ -27,12 +27,14 @@ import {
   Download,
   Bug,
   Share2,
-  MoreHorizontal
+  MoreHorizontal,
+  Heart
 } from 'lucide-react';
 import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
 import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { AnalyticsService } from '../services/AnalyticsService';
+import { buildWhatsAppShareUrl } from '../services/FavoritesService';
 import { getCategoryIconChar, getAgeBadge, formatAuthorityBadge, getAuthorityFullName } from '../utils/weatherUtils';
 import {
   t,
@@ -105,6 +107,8 @@ export default function AgentChatBot({
   onSelectSite,
   onProposalsUpdate,
   assets = [],
+  favoriteIds = [],
+  onToggleFavorite = null,
   queryTrigger = null,
   onClearQueryTrigger = null,
   onOpenObservability = null,
@@ -817,6 +821,29 @@ export default function AgentChatBot({
                                     </>
                                   )}
                                 </button>
+
+                                {onToggleFavorite && (
+                                  <button
+                                    type="button"
+                                    data-testid="proposal-favorite-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onToggleFavorite(prop.id);
+                                    }}
+                                    aria-pressed={favoriteIds.includes(prop.id)}
+                                    aria-label={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
+                                    title={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
+                                    className={`p-1 rounded-lg border transition active:scale-95 ${
+                                      favoriteIds.includes(prop.id)
+                                        ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-500/20 dark:border-rose-500/40 dark:text-rose-300'
+                                        : isLightMode
+                                          ? 'bg-[#F6F7F5] hover:bg-rose-50 text-[#535E58] hover:text-rose-600 border-[#D8DFD9]'
+                                          : 'bg-white/[0.04] hover:bg-rose-500/15 text-[#95A19A] hover:text-rose-300 border-white/[0.08]'
+                                    }`}
+                                  >
+                                    <Heart className={`w-3.5 h-3.5 ${favoriteIds.includes(prop.id) ? 'fill-current' : ''}`} />
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -931,8 +958,8 @@ export default function AgentChatBot({
                                 </div>
                               )}
 
-                              {/* Navigation & Copy Actions */}
-                              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                              {/* Navigation, WhatsApp Share & Copy Actions */}
+                              <div className="grid grid-cols-3 gap-1.5 pt-0.5">
                                 <a
                                   href={`https://waze.com/ul?ll=${prop.lat},${prop.lng}&navigate=yes`}
                                   target="_blank"
@@ -945,7 +972,23 @@ export default function AgentChatBot({
                                   }`}
                                 >
                                   <Navigation className={`w-3 h-3 flex-shrink-0 ${isLightMode ? 'text-blue-600' : 'text-blue-400'}`} />
-                                  <span className="truncate">{isEn ? 'Navigate (Waze)' : 'נווט ב-Waze'}</span>
+                                  <span className="truncate">{isEn ? 'Waze' : 'Waze'}</span>
+                                </a>
+
+                                <a
+                                  href={buildWhatsAppShareUrl(fullAsset, lang, { temp: prop.weather?.temp })}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-testid="proposal-whatsapp-share"
+                                  onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: prop.id, source: 'chat_proposal', lang })}
+                                  className={`py-1.5 px-2 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg flex items-center justify-center gap-1 transition text-center border ${
+                                    isLightMode
+                                      ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C9DED5]'
+                                      : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
+                                  }`}
+                                >
+                                  <Share2 className="w-3 h-3 flex-shrink-0" />
+                                  <span className="truncate">{isEn ? 'WhatsApp' : 'שתף'}</span>
                                 </a>
 
                                 <button

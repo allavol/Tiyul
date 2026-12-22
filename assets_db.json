@@ -31,7 +31,8 @@
     "stroller_accessible": false,
     "authority_id": "INPA-101",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Tel_Dan_nature_reserve.jpg/640px-Tel_Dan_nature_reserve.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Tel Dan Nature Reserve in Northern Israel (Galilee & Golan): Family-friendly water & streams, archaeology & heritage, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 102,
@@ -63,7 +64,8 @@
     "stroller_accessible": false,
     "authority_id": "INPA-102",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Masada_by_David_Shankbone.jpg/640px-Masada_by_David_Shankbone.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Masada National Park in Jerusalem & Judean Hills: Family-friendly archaeology & heritage, desert canyon, suitable for ages 7+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 103,
@@ -95,7 +97,8 @@
     "stroller_accessible": false,
     "authority_id": "INPA-103",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Ein Gedi Nature Reserve in Jerusalem & Judean Hills: Family-friendly water & streams, desert canyon, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 104,
@@ -127,7 +130,8 @@
     "stroller_accessible": true,
     "authority_id": "INPA-104",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Caesarea_Maritima_harbor.jpg/640px-Caesarea_Maritima_harbor.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Caesarea National Park in Central Israel & Sharon: Family-friendly archaeology & heritage, coastal reserve, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 105,
@@ -160,7 +164,8 @@
     "stroller_accessible": true,
     "authority_id": "INPA-105",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Bell_Caves_at_Beit_Guvrin.jpg/640px-Bell_Caves_at_Beit_Guvrin.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Beit Guvrin National Park in Judean Lowlands (Shephelah): Family-friendly archaeology & heritage, verified Safe Haven, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 106,
@@ -192,7 +197,8 @@
     "stroller_accessible": true,
     "authority_id": "INPA-106",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Tzipori_mosaic.jpg/640px-Tzipori_mosaic.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Tzippori National Park in Northern Israel (Galilee & Golan): Family-friendly archaeology & heritage, verified Safe Haven, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 107,
@@ -221,7 +227,8 @@
     ],
     "description": "שמורת טבע מופלאה עם שביל סכר רומי מונגש ומוצל, טחנות קמח עתיקות, אמת מים ובריכות נחל צלולות. מושלם לכל המשפחה, עגלות ופעוטות (מתאים לגילאי 0+ ו-4+).",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nahal_Taninim.jpg/640px-Nahal_Taninim.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Nahal Taninim Nature Reserve in Haifa & Mount Carmel: Family-friendly water & streams, scenic stream, stroller-accessible path, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 201,
@@ -258,7 +265,8 @@
     "age_group": "7+",
     "stroller_accessible": true,
     "authority_id": "SPNI-201",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Mount_Hermon_snow.jpg/640px-Mount_Hermon_snow.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Mount_Hermon_snow.jpg/640px-Mount_Hermon_snow.jpg",
+    "description_en": "Hermon Field School (SPNI) in Northern Israel (Galilee & Golan): Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 202,
@@ -295,7 +303,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-202",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Golan_Heights_landscape.jpg/640px-Golan_Heights_landscape.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Golan_Heights_landscape.jpg/640px-Golan_Heights_landscape.jpg",
+    "description_en": "Golan Field School - Katzrin (SPNI) in Northern Israel (Galilee & Golan): Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 203,
@@ -332,7 +341,8 @@
     "age_group": "7+",
     "stroller_accessible": true,
     "authority_id": "SPNI-203",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Mount_Meron_forest.jpg/640px-Mount_Meron_forest.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Mount_Meron_forest.jpg/640px-Mount_Meron_forest.jpg",
+    "description_en": "Galil Meron Field School (SPNI) in Northern Israel (Galilee & Golan): Family-friendly Mediterranean woodland, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 204,
@@ -369,7 +379,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-204",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Achziv_beach_Israel.jpg/640px-Achziv_beach_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Achziv_beach_Israel.jpg/640px-Achziv_beach_Israel.jpg",
+    "description_en": "Achziv Coast Field School (SPNI) in Northern Israel (Galilee & Golan): Family-friendly coastal reserve, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 205,
@@ -405,7 +416,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-205",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Carmel_forest_Israel.jpg/640px-Carmel_forest_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Carmel_forest_Israel.jpg/640px-Carmel_forest_Israel.jpg",
+    "description_en": "Carmel Field School (SPNI) in Northern Israel (Galilee & Golan): Family-friendly Mediterranean woodland, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 206,
@@ -442,7 +454,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "SPNI-206",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Hof_HaCarmel_coast.jpg/640px-Hof_HaCarmel_coast.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Hof_HaCarmel_coast.jpg/640px-Hof_HaCarmel_coast.jpg",
+    "description_en": "Hof HaCarmel Field School (SPNI) in Central Israel & Sharon: Family-friendly coastal reserve, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 207,
@@ -479,7 +492,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-207",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Nitzanim_beach_dunes.jpg/640px-Nitzanim_beach_dunes.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Nitzanim_beach_dunes.jpg/640px-Nitzanim_beach_dunes.jpg",
+    "description_en": "Shikmim Field School - Nitzanim (SPNI) in Central Israel & Sharon: Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 208,
@@ -515,7 +529,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-208",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ein_Gedi_waterfall.jpg/640px-Ein_Gedi_waterfall.jpg",
+    "description_en": "Ein Gedi Field School (SPNI) in Jerusalem & Judean Hills: Family-friendly desert canyon, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 209,
@@ -552,7 +567,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-209",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Makhtesh_Ramon_panorama.jpg/640px-Makhtesh_Ramon_panorama.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Makhtesh_Ramon_panorama.jpg/640px-Makhtesh_Ramon_panorama.jpg",
+    "description_en": "Har Hanegev Field School (SPNI) in Negev Desert & Dead Sea: Family-friendly desert canyon, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 210,
@@ -591,7 +607,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "SPNI-210",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Eilat_beach_coral_reef.jpg/640px-Eilat_beach_coral_reef.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Eilat_beach_coral_reef.jpg/640px-Eilat_beach_coral_reef.jpg",
+    "description_en": "Eilat Field School & Bird Sanctuary (SPNI) in Negev Desert & Dead Sea: Family-friendly desert canyon, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 211,
@@ -625,7 +642,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "SPNI-211",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Kfar_Etzion_landscape.jpg/640px-Kfar_Etzion_landscape.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Kfar_Etzion_landscape.jpg/640px-Kfar_Etzion_landscape.jpg",
+    "description_en": "Kfar Etzion Field School (SPNI) in Jerusalem & Judean Hills: Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 212,
@@ -659,7 +677,8 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "authority_id": "SPNI-212",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Jerusalem_Bird_Observatory.jpg/640px-Jerusalem_Bird_Observatory.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Jerusalem_Bird_Observatory.jpg/640px-Jerusalem_Bird_Observatory.jpg",
+    "description_en": "Jerusalem Bird Observatory (SPNI) in Jerusalem & Judean Hills: Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 213,
@@ -696,7 +715,8 @@
     "age_group": "4+",
     "stroller_accessible": true,
     "authority_id": "SPNI-213",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Sde_Boker_Negev.jpg/640px-Sde_Boker_Negev.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Sde_Boker_Negev.jpg/640px-Sde_Boker_Negev.jpg",
+    "description_en": "Sde Boker SPNI Center in Negev Desert & Dead Sea: Family-friendly desert canyon, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 301,
@@ -727,7 +747,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nahal_Taninim.jpg/640px-Nahal_Taninim.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nahal_Taninim.jpg/640px-Nahal_Taninim.jpg",
+    "description_en": "Ein Muda Spring in Northern Israel (Galilee & Golan): Family-friendly natural spring, water & streams, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 302,
@@ -760,7 +781,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Snir_stream_Israel.jpg/640px-Snir_stream_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Snir_stream_Israel.jpg/640px-Snir_stream_Israel.jpg",
+    "description_en": "Ein Hardalit - Kziv Stream in Northern Israel (Galilee & Golan): Family-friendly scenic stream, water & streams, Mediterranean woodland, suitable for ages 4+. Free public entry."
   },
   {
     "id": 303,
@@ -795,7 +817,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+ ילדים",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg",
+    "description_en": "Ein Sapir Spring in Jerusalem & Judean Hills: Family-friendly natural spring, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "id": 304,
@@ -828,7 +851,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Golan_Heights_landscape.jpg/640px-Golan_Heights_landscape.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Golan_Heights_landscape.jpg/640px-Golan_Heights_landscape.jpg",
+    "description_en": "Peace Vista Viewpoint - Golan in Northern Israel (Galilee & Golan): Family-friendly panoramic viewpoints, scenic lookout, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 305,
@@ -861,7 +885,8 @@
     "stroller_accessible": false,
     "min_age": 4,
     "age_group": "4+",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Makhtesh_Ramon_panorama.jpg/640px-Makhtesh_Ramon_panorama.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Makhtesh_Ramon_panorama.jpg/640px-Makhtesh_Ramon_panorama.jpg",
+    "description_en": "Ein Yorkeam - Great Crater in Negev Desert & Dead Sea: Family-friendly water & streams, desert canyon, suitable for ages 4+. Free public entry."
   },
   {
     "id": 306,
@@ -895,7 +920,8 @@
     "min_age": 4,
     "age_group": "4+",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Ein_Avdat_canyon.jpg/640px-Ein_Avdat_canyon.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Ein Avdat Canyon Spring in Negev Desert & Dead Sea: Family-friendly desert canyon, water & streams, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 501,
@@ -929,7 +955,8 @@
     "min_age": 0,
     "age_group": "0+ עגלות",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Palmachim_beach_Israel.jpg/640px-Palmachim_beach_Israel.jpg",
-    "entry_fee": "בתשלום (חניה / רט״ג)"
+    "entry_fee": "בתשלום (חניה / רט״ג)",
+    "description_en": "Palmachim Beach National Park in Central Israel & Sharon: Family-friendly coastal reserve, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 502,
@@ -961,7 +988,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Yatir_forest_pine.jpg/640px-Yatir_forest_pine.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Yatir_forest_pine.jpg/640px-Yatir_forest_pine.jpg",
+    "description_en": "Yatir Forest Night Camp (KKL-JNF) in Negev Desert & Dead Sea: Family-friendly shaded forest, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 503,
@@ -994,7 +1022,8 @@
     "min_age": 4,
     "age_group": "4+",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Snir_stream_Israel.jpg/640px-Snir_stream_Israel.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Snir Stream Nature Reserve in Northern Israel (Galilee & Golan): Family-friendly scenic stream, water & streams, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 504,
@@ -1027,7 +1056,8 @@
     "stroller_accessible": true,
     "min_age": 0,
     "age_group": "0+ עגלות",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Biriya_forest_Safed.jpg/640px-Biriya_forest_Safed.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Biriya_forest_Safed.jpg/640px-Biriya_forest_Safed.jpg",
+    "description_en": "Biriya Forest & Fortress (KKL-JNF) in Northern Israel (Galilee & Golan): Family-friendly shaded forest, Mediterranean woodland, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 505,
@@ -1064,7 +1094,8 @@
     "min_age": 0,
     "age_group": "0+ עגלות",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Mamshit_Nabataean_ruins.jpg/640px-Mamshit_Nabataean_ruins.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Mamshit National Park in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, desert canyon, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 506,
@@ -1097,7 +1128,8 @@
     "min_age": 4,
     "age_group": "4+",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Majrase_Nature_Reserve.jpg/640px-Majrase_Nature_Reserve.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Majrase - Daliyot Stream Reserve in Northern Israel (Galilee & Golan): Family-friendly water & streams, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 507,
@@ -1131,7 +1163,8 @@
     "min_age": 10,
     "age_group": "10+",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Mount_Arbel_cliffs.jpg/640px-Mount_Arbel_cliffs.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Mount Arbel National Park in Northern Israel (Galilee & Golan): Family-friendly panoramic viewpoints, suitable for ages 10+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 601,
@@ -1163,7 +1196,8 @@
       "בוץ בחורף"
     ],
     "description": "דרך נוף כפרית יפהפייה ורחבה בין מטעי שקדים, גבעות ירוקות ונחלים זורמים ברמות מנשה. מיושרת ומושלמת לעגלות ולכל גיל.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Ramot_Menashe_landscape.jpg/640px-Ramot_Menashe_landscape.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Ramot_Menashe_landscape.jpg/640px-Ramot_Menashe_landscape.jpg",
+    "description_en": "Ramot Menashe & Valley of Peace Scenic Route in Northern Israel (Galilee & Golan): Family-friendly panoramic viewpoints, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 602,
@@ -1194,7 +1228,8 @@
       "עומס חום בקיץ"
     ],
     "description": "שביל חקלאי מסודר החוצה כרמי גפנים עתיקים, גתות קדומות ונופי עמק תנכיים. מתאים מאוד למשפחות עם ילדים בני 4 ומעלה.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Elah_Valley_vineyards.jpg/640px-Elah_Valley_vineyards.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Elah_Valley_vineyards.jpg/640px-Elah_Valley_vineyards.jpg",
+    "description_en": "Emek HaElah Vineyards & Wine Route in Judean Lowlands (Shephelah): Family-friendly panoramic viewpoints, water & streams, ancient ruins, suitable for ages 4+. Free public entry."
   },
   {
     "id": 603,
@@ -1225,7 +1260,8 @@
       "עומס חום קל"
     ],
     "description": "טיילת שדות סלולה ונגישה לצד חוות תבלינים, מטעי זיתים ושמורת אלוני תבור. חוויה שלווה ונגישה לעגלות, פעוטות וילדים.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Jezreel_Valley_fields.jpg/640px-Jezreel_Valley_fields.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Jezreel_Valley_fields.jpg/640px-Jezreel_Valley_fields.jpg",
+    "description_en": "Beit Lechem HaGlilit & Alonei Abba Country Promenade in Northern Israel (Galilee & Golan): Family-friendly stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 604,
@@ -1256,7 +1292,8 @@
       "בוץ חורפי"
     ],
     "description": "שביל נוף מישורי בין כרמי אלונה, מעיינות אפרים ומטעי נשירים. מסלול קסום המותאם למשפחות וילדים.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Bik_at_HaNadiv_orchards.jpg/640px-Bik_at_HaNadiv_orchards.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Bik_at_HaNadiv_orchards.jpg/640px-Bik_at_HaNadiv_orchards.jpg",
+    "description_en": "Bik'at HaNadiv & Alona Orchard Trail in Haifa & Mount Carmel: Family-friendly panoramic viewpoints, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 611,
@@ -1287,7 +1324,8 @@
       "החלקה בסלעים רטובים"
     ],
     "description": "שביל מעגלי מוצל ואיכותי העובר בין עצי קטלב ואורן עם תצפית מרשימה על פיתולי נחל שורק. מתאים מאוד לילדים מגיל 4 ומעלה.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Judean_Hills_forest_trail.jpg/640px-Judean_Hills_forest_trail.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Judean_Hills_forest_trail.jpg/640px-Judean_Hills_forest_trail.jpg",
+    "description_en": "Mount Carmila & Sorek Ridge Trail in Jerusalem & Judean Hills: Family-friendly marked trail, Mediterranean woodland, scenic lookout, suitable for ages 4+. Free public entry."
   },
   {
     "id": 612,
@@ -1320,7 +1358,8 @@
       "עומס מבקרים בשבתות"
     ],
     "description": "מקטע קסום וסלול של שביל ישראל לצד נחל אלכסנדר, מרפסת תצפית על צבי הענק הרכים ומרחבי דשא. מונגש לחלוטין לעגלות ולכל גיל.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Nahal_Alexander_turtles.jpg/640px-Nahal_Alexander_turtles.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Nahal_Alexander_turtles.jpg/640px-Nahal_Alexander_turtles.jpg",
+    "description_en": "Nahal Alexander Turtle Bridge (Israel National Trail) in Central Israel & Sharon: Family-friendly scenic stream, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 613,
@@ -1351,7 +1390,8 @@
       "רוחות בפסגה"
     ],
     "description": "שביל הליכה מעגלי יפהפה המקיף את פסגת הר תבור עם תצפית של 360 מעלות על עמק יזרעאל והגליל. כולל קטעי סלע ומתאים לגילאי 7+.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Mount_Tabor_panorama.jpg/640px-Mount_Tabor_panorama.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Mount_Tabor_panorama.jpg/640px-Mount_Tabor_panorama.jpg",
+    "description_en": "Mount Tabor Summit Circular Trail in Northern Israel (Galilee & Golan): Family-friendly marked trail, scenic lookout, suitable for ages 4+. Free public entry."
   },
   {
     "id": 614,
@@ -1382,7 +1422,8 @@
       "החלקה בחורף"
     ],
     "description": "מסלול מוצל וקלאסי בלב פארק הכרמל, בין עצי אלון, מורד נחל כלח וגשרי עץ טבעיים. מתאים למשפחות עם ילדים מגיל 4 ומעלה.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Carmel_forest_oak_trail.jpg/640px-Carmel_forest_oak_trail.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Carmel_forest_oak_trail.jpg/640px-Carmel_forest_oak_trail.jpg",
+    "description_en": "Little Switzerland & Kelach Creek Trail in Haifa & Mount Carmel: Family-friendly marked trail, shaded forest, suitable for ages 4+. Free public entry."
   },
   {
     "id": 621,
@@ -1414,7 +1455,8 @@
     ],
     "description": "מבצר צלבני-עות'מאני מרהיב בלב יער יחיעם, עם אולמות מקושתים, מגדלי תצפית אל מפרץ חיפה ושבילי סיור היסטוריים לילדים 4+.",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Yehiam_Fortress.jpg/640px-Yehiam_Fortress.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Yehiam Fortress National Antiquity Site in Northern Israel (Galilee & Golan): Family-friendly historic fortress, ancient ruins, scenic lookout, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 622,
@@ -1446,7 +1488,8 @@
     ],
     "description": "שביל מונגש ומסודר לעגלות על מצוק הכורכר של הרצליה, המוביל למבצר צלבני שמור מעל הים הפתוח. מושלם לפעוטות ועגלות (0+).",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Apollonia_fortress_Israel.jpg/640px-Apollonia_fortress_Israel.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Apollonia Fortress National Park in Central Israel & Sharon: Family-friendly historic fortress, stroller-accessible path, ancient ruins, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 623,
@@ -1477,7 +1520,8 @@
       "זחילה במחילות - נדרש פנס"
     ],
     "description": "אתר היסטורי מרתק בשפלת יהודה עם מערת קולומבריום ענקית, שרידי יישוב יהודי ומחילת זחילה קצרה שילדים בני 4 ומעלה מעריצים.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Midras_ruins_Israel.jpg/640px-Midras_ruins_Israel.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Midras_ruins_Israel.jpg/640px-Midras_ruins_Israel.jpg",
+    "description_en": "Midras Ruins & Hiding Caves in Judean Lowlands (Shephelah): Family-friendly ancient ruins, suitable for ages 4+. Free public entry."
   },
   {
     "id": 624,
@@ -1509,7 +1553,8 @@
       "עומס חום בקיץ"
     ],
     "description": "עיר הממלכה השנייה בחשיבותה ביהודה המקראית. שביל הליכה נוח, מונגש ורחב אל שער העיר המרשים וארמון המושל, מוקף בכרמי לכיש.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Tel_Lachish_mound.jpg/640px-Tel_Lachish_mound.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Tel_Lachish_mound.jpg/640px-Tel_Lachish_mound.jpg",
+    "description_en": "Tel Lachish Biblical Mound in Judean Lowlands (Shephelah): Family-friendly ancient ruins, water & streams, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 625,
@@ -1551,7 +1596,8 @@
     ],
     "description": "גן לאומי מרתק בבקעת ערד המשלב עיר כנענית מבוצרת בת כ-5,000 שנה ומצודה ישראלית מתקופת מלכי יהודה עם מקדש מקראי ייחודי ומפעל מים מרשים. שבילים מסודרים ומונגשים לעגלות ולכל המשפחה.",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Tel_Arad_Fortress_2013.jpg/640px-Tel_Arad_Fortress_2013.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Tel Arad National Park in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 626,
@@ -1592,7 +1638,8 @@
     ],
     "description": "אתר מורשת עולמית של אונסק\"ו במפגש נחל באר שבע ונחל חברון. עיר מקראית מתוכננת להפליא עם שער עיר קדום, מזבח קרנות, הבאר העמוקה בארץ (כ-70 מטר) ומפעל מים תת-קרקעי אדיר עם מדרגות ירידה נוחות.",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tel_Beer_Sheba_Aerial_View.jpg/640px-Tel_Beer_Sheba_Aerial_View.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Tel Be'er Sheva National Park (Tel Sheva) in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, water & streams, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 627,
@@ -1632,7 +1679,8 @@
     ],
     "description": "אתר מורשת עולמית של אונסק\"ו בלב הנגב. עיר נבטית, רומית וביזנטית מרשימה על רכס נישא מעל נחל צין, עם גתות עתיקות, כנסיות ומצודה המשקיפה למרחבי המדבר.",
     "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Avdat_acropolis_view.jpg/640px-Avdat_acropolis_view.jpg",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Avdat National Park (Incense Route) in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, water & streams, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 631,
@@ -1665,7 +1713,8 @@
       "עומס מבקרים בשבתות"
     ],
     "description": "אתר הטבע העירוני הגדול בארץ. עדר של עשרות צבאי ארץ-ישראל חופשיים, אגמים מלאכותיים, מסתורי צפרות ושבילים סלולים ומונגשים לחלוטין (0+).",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Gazelle_Valley_Jerusalem.jpg/640px-Gazelle_Valley_Jerusalem.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Gazelle_Valley_Jerusalem.jpg/640px-Gazelle_Valley_Jerusalem.jpg",
+    "description_en": "Gazelle Valley Urban Wildlife Park in Jerusalem & Judean Hills: Family-friendly water & streams, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 632,
@@ -1698,7 +1747,8 @@
       "עומס חום בצהריים"
     ],
     "description": "פארק טבע ענק בלב גוש דן עם טיילת רכס מרהיבה המשקיפה לקו הרקיע של תל אביב, אגמים אקולוגיים ומרחבי דשא מונגשים לעגלות.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Ariel_Sharon_Park_view.jpg/640px-Ariel_Sharon_Park_view.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Ariel_Sharon_Park_view.jpg/640px-Ariel_Sharon_Park_view.jpg",
+    "description_en": "Ariel Sharon Metropolitan Park in Central Israel & Sharon: Family-friendly water & streams, scenic lookout, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 633,
@@ -1731,7 +1781,8 @@
       "יתושים בעונת מעבר"
     ],
     "description": "חורשת טבע שקטה ומבודדת במפגש הנחלים ירקון ואיילון. שבילי הליכה נעימים, מרכז צפרות, חורשת אלונים סלולה ונוחה לעגלות.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Yarkon_Park_Tel_Aviv.jpg/640px-Yarkon_Park_Tel_Aviv.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Yarkon_Park_Tel_Aviv.jpg/640px-Yarkon_Park_Tel_Aviv.jpg",
+    "description_en": "Rosh Tzipor & Yarkon Forest Park in Central Israel & Sharon: Family-friendly Mediterranean woodland, scenic stream, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 634,
@@ -1764,7 +1815,8 @@
       "רוחות ימיות בחורף"
     ],
     "description": "בריכת חורף טבעית ומרשימה המושכת עופות מים נדירים, מוקפת דקלי וושינגטוניה, גשרי עץ מעל המים ושבילים מונגשים לפעוטות ועגלות.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Winter_pool_Netanya.jpg/640px-Winter_pool_Netanya.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Winter_pool_Netanya.jpg/640px-Winter_pool_Netanya.jpg",
+    "description_en": "Netanya Winter Lake & Pond Park in Central Israel & Sharon: Family-friendly water & streams, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 701,
@@ -1798,7 +1850,8 @@
       "עומס חום קל בקיץ"
     ],
     "description": "שמורת טבע פורחת ברכס הכורכר של השרון. אגם יקום הקסום, צבי מים, פריחת אירוס הארגמן בחורף ושבילים מונגשים לעגלות ופעוטות.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Sharon_nature_reserve_lake.jpg/640px-Sharon_nature_reserve_lake.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Sharon_nature_reserve_lake.jpg/640px-Sharon_nature_reserve_lake.jpg",
+    "description_en": "Poleg Gate & Yakum Lake Nature Reserve in Central Israel & Sharon: Family-friendly water & streams, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 702,
@@ -1831,7 +1884,8 @@
       "יתושים בעונת האביב"
     ],
     "description": "יער האקליפטוסים הנטוע הגדול בישראל עם בריכת החורף 'סמר', חורשות צל ענקיות ושבילי הליכה מישוריים מושלמים לכל המשפחה.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Hadera_eucalyptus_forest.jpg/640px-Hadera_eucalyptus_forest.jpg"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Hadera_eucalyptus_forest.jpg/640px-Hadera_eucalyptus_forest.jpg",
+    "description_en": "Sharon Park & Hadera Forest in Central Israel & Sharon: Family-friendly shaded forest, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 703,
@@ -1863,7 +1917,8 @@
     "vulnerabilities": [
       "בוץ חורפי"
     ],
-    "description": "שריד נדיר של נוף צמחי החמרה והביצות של השרון. שבילי הליכה נוחים בין פריחת צבעונים, סחלבים ובריכת חורף טבעית."
+    "description": "שריד נדיר של נוף צמחי החמרה והביצות של השרון. שבילי הליכה נוחים בין פריחת צבעונים, סחלבים ובריכת חורף טבעית.",
+    "description_en": "Harutzim & Bnei Zion Nature Reserve in Central Israel & Sharon: Family-friendly verified Israeli nature trail, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 705,
@@ -1894,7 +1949,8 @@
       "עומס חום בקיץ",
       "רוחות קרות בחורף"
     ],
-    "description": "אתר הדגל של הר הנגב המערבי (30 ק\"מ מערבית לרמון). 17 בורות מים מימי שלמה המלך, שביל פריחת צבעונים וריבס, ואוויר פסגות צלול בגובה 950 מ'."
+    "description": "אתר הדגל של הר הנגב המערבי (30 ק\"מ מערבית לרמון). 17 בורות מים מימי שלמה המלך, שביל פריחת צבעונים וריבס, ואוויר פסגות צלול בגובה 950 מ'.",
+    "description_en": "Borot Lotz Ancient Cisterns Nature Reserve in Negev Desert & Dead Sea: Family-friendly water & streams, desert canyon, scenic lookout, suitable for ages 4+. Free public entry."
   },
   {
     "id": 706,
@@ -1924,7 +1980,8 @@
     "vulnerabilities": [
       "רוחות עזות בפסגה"
     ],
-    "description": "הפסגה הגבוהה ביותר בנגב (1,037 מ') על שפת המצוק המערבי של מכתש רמון. תצפית פנורמית עוצרת נשימה עד סיני עם שביל מוסדר ונוח."
+    "description": "הפסגה הגבוהה ביותר בנגב (1,037 מ') על שפת המצוק המערבי של מכתש רמון. תצפית פנורמית עוצרת נשימה עד סיני עם שביל מוסדר ונוח.",
+    "description_en": "Mount Ramon Summit & Karnei Ramon Overlook in Negev Desert & Dead Sea: Family-friendly panoramic viewpoints, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 707,
@@ -1955,7 +2012,8 @@
       "שיטפונות בזק",
       "עומס חום קיצוני"
     ],
-    "description": "קניון מבודד ופראי החורץ את דרום-מערב הרמון, עם מצוקי אבן חול אדומה, מפל ערוד וגבי מים חורפיים. מיועד לגילאי 7+."
+    "description": "קניון מבודד ופראי החורץ את דרום-מערב הרמון, עם מצוקי אבן חול אדומה, מפל ערוד וגבי מים חורפיים. מיועד לגילאי 7+.",
+    "description_en": "Nahal Arod Canyon & Falls in Negev Desert & Dead Sea: Family-friendly desert canyon, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "id": 708,
@@ -1988,7 +2046,8 @@
     "vulnerabilities": [
       "עומס חום בצהריים"
     ],
-    "description": "עיר ביזנטית-נבטית שמורה להפליא בלב המדבר, אתר מורשת עולמי של אונסק\"ו. רחובות קדומים מרוצפים ומונגשים לעגלות ולמשפחות."
+    "description": "עיר ביזנטית-נבטית שמורה להפליא בלב המדבר, אתר מורשת עולמי של אונסק\"ו. רחובות קדומים מרוצפים ומונגשים לעגלות ולמשפחות.",
+    "description_en": "Shivta National Park (Ancient Incense Route) in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 709,
@@ -2018,7 +2077,8 @@
     "vulnerabilities": [
       "עומס חום בקיץ"
     ],
-    "description": "נווה מדבר קסום ומבודד בגבול המערבי עם עצי אשל עתיקים, בארות מים מימי המנדט ודיונות חול נעימות למשחקי ילדים."
+    "description": "נווה מדבר קסום ומבודד בגבול המערבי עם עצי אשל עתיקים, בארות מים מימי המנדט ודיונות חול נעימות למשחקי ילדים.",
+    "description_en": "Ezuz Sands & Be'erotayim Oasis in Negev Desert & Dead Sea: Family-friendly desert canyon, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 704,
@@ -2051,7 +2111,8 @@
     "vulnerabilities": [
       "עומס מבקרים בשבתות"
     ],
-    "description": "פנינת טבע משוקמת עם אגמון ענק, מסתורי צפרות מעוצבים, גשרי עץ צפים ושבילים רחבים מונגשים לעגלות ופעוטות."
+    "description": "פנינת טבע משוקמת עם אגמון ענק, מסתורי צפרות מעוצבים, גשרי עץ צפים ושבילים רחבים מונגשים לעגלות ופעוטות.",
+    "description_en": "Emek Hefer Bird Sanctuary & Agamon in Central Israel & Sharon: Family-friendly scenic stream, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 801,
@@ -2086,7 +2147,8 @@
     "vulnerabilities": [
       "עומס חום קיצוני בקיץ"
     ],
-    "description": "שמורה מרהיבה בעין יהב עם שבילי חול רכים, עצי שיזף עתיקים ומצפור נוף מרהיב הצופה אל הרי אדום וגבול ירדן. מושלם לילדים ולעגלות."
+    "description": "שמורה מרהיבה בעין יהב עם שבילי חול רכים, עצי שיזף עתיקים ומצפור נוף מרהיב הצופה אל הרי אדום וגבול ירדן. מושלם לילדים ולעגלות.",
+    "description_en": "Shezaf Reserve & Peace Vista - Ein Yahav in Negev Desert & Dead Sea: Family-friendly water & streams, desert canyon, panoramic viewpoints, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 802,
@@ -2124,7 +2186,8 @@
       "מקלט בטוח",
       "Safe Haven"
     ],
-    "description": "נווה מדבר נסתר ליד עין יהב עם אגם מים יפהפה, מדשאות ירוקות, עצי דקל מצלים, ברווזים ומפל מים קטן. גן עדן מוצל ונגיש לכל המשפחה."
+    "description": "נווה מדבר נסתר ליד עין יהב עם אגם מים יפהפה, מדשאות ירוקות, עצי דקל מצלים, ברווזים ומפל מים קטן. גן עדן מוצל ונגיש לכל המשפחה.",
+    "description_en": "Sapir Park Desert Oasis & Lake in Negev Desert & Dead Sea: Family-friendly desert canyon, water & streams, Mediterranean woodland, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 803,
@@ -2160,7 +2223,8 @@
       "עומס חום",
       "קרינת שמש"
     ],
-    "description": "אתר חובה במכתש רמון עם גשר עץ מונגש הצף מעל 'המנסרה' (תופעה גיאולוגית נדירה של עמודי פריזמה מאבן חול) ותצוגת חולות בשלל צבעים."
+    "description": "אתר חובה במכתש רמון עם גשר עץ מונגש הצף מעל 'המנסרה' (תופעה גיאולוגית נדירה של עמודי פריזמה מאבן חול) ותצוגת חולות בשלל צבעים.",
+    "description_en": "Ramon Crater Colors Park & The Carpentry in Negev Desert & Dead Sea: Family-friendly stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 804,
@@ -2193,7 +2257,8 @@
     "vulnerabilities": [
       "עומס חום בקיץ"
     ],
-    "description": "האטרקציה האהובה ביותר על ילדים במכתשים! דיונות אבן חול בצבעי אדום, צהוב, סגול ולבן. מתאים להפליא לילדים בני 5 למילוי בקבוקים ומשחקי חול."
+    "description": "האטרקציה האהובה ביותר על ילדים במכתשים! דיונות אבן חול בצבעי אדום, צהוב, סגול ולבן. מתאים להפליא לילדים בני 5 למילוי בקבוקים ומשחקי חול.",
+    "description_en": "Colored Sands - Great Crater in Negev Desert & Dead Sea: Family-friendly desert canyon, stroller-accessible (0+). Free public entry."
   },
   {
     "id": 805,
@@ -2228,7 +2293,8 @@
       "שיטפונות בזק",
       "עומס חום"
     ],
-    "description": "חאן שיירות נבטי קדום ומעיין מדברי עונתי בלב מכתש רמון, עם תצפיות אל קניון נחל נקרות. שביל קצר ומרתק לילדים סקרנים."
+    "description": "חאן שיירות נבטי קדום ומעיין מדברי עונתי בלב מכתש רמון, עם תצפיות אל קניון נחל נקרות. שביל קצר ומרתק לילדים סקרנים.",
+    "description_en": "Saharonim Fort & Spring - Ramon Crater in Negev Desert & Dead Sea: Family-friendly natural spring, desert canyon, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-568661",
@@ -2259,7 +2325,8 @@
     ],
     "description": "מקטע מרשים של שביל הגולן (סימון ירוק-כחול-לבן) העובר ביער אלונים עתיק ביער אודם ומשקיף אל מורדות החרמון והגולן.",
     "id": 901,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Golan Trail - Odem Forest & Hermon Section in Northern Israel (Galilee & Golan): Family-friendly Mediterranean woodland, panoramic viewpoints, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-364191",
@@ -2290,7 +2357,8 @@
     ],
     "description": "שביל הליכה היסטורי המציע תצפית מרשימה של 360 מעלות על מרחבי עמק יזרעאל, הר תבור והרי נצרת. שביל מסודר ומתאים למשפחות.",
     "id": 902,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Jesus Trail - Mount Precipice Section in Northern Israel (Galilee & Golan): Family-friendly scenic lookout, Mediterranean woodland, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1282167",
@@ -2322,7 +2390,8 @@
     "description": "שביל נופי מרהיב המוביל אל המפל האיתן הגבוה בישראל (51 מטר) ולמצפור הנשרים הלאומי מעל קניון נחל גמלא.",
     "id": 903,
     "age_group": "4+",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Gamla Waterfall & Vulture Lookout Trail in Northern Israel (Galilee & Golan): Family-friendly marked trail, water & streams, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "authority_id": "OSM-REL-1352836",
@@ -2354,7 +2423,8 @@
     "description": "מסלול הליכה יפהפה ורטוב לאורך 4 מפלי מים שוצפים (מפל התנור, מפל הטחנה, מפל האשד ומפל עיון) עם צמחיית נחלים עשירה.",
     "id": 904,
     "age_group": "4+",
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Ayun Stream & Oven Waterfall Family Trail in Northern Israel (Galilee & Golan): Family-friendly water & streams, suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "authority_id": "OSM-REL-1291776",
@@ -2385,7 +2455,8 @@
     ],
     "description": "שביל הליכה רחב ומוצל העובר בשיא רכס הכרמל עם נוף עוצר נשימה אל חוף הכרמל והים התיכון. מתאים גם לעגלות ורוכבי אופניים.",
     "id": 905,
-    "age_group": "0+ עגלות"
+    "age_group": "0+ עגלות",
+    "description_en": "West Carmel Scenic Ridge Trail in Northern Israel (Galilee & Golan): Family-friendly panoramic viewpoints, shaded forest, scenic lookout, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "OSM-REL-6543734",
@@ -2416,7 +2487,8 @@
     ],
     "description": "הארבורטום הלאומי של ישראל – גן בוטני יערני עם כ-750 מיני עצים נדירים מרחבי תבל, שבילי הליכה רחבים וגשרי עץ מונגשים לחלוטין לכל גיל.",
     "id": 906,
-    "age_group": "0+ עגלות"
+    "age_group": "0+ עגלות",
+    "description_en": "The Heart Trail - Ilanot National Arboretum in Central Israel & Sharon: Family-friendly shaded forest, stroller-accessible path, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "OSM-REL-13792822",
@@ -2447,7 +2519,8 @@
     ],
     "description": "שביל מגוון המשלב מים מתוקים של שפך נחל פולג, גבעות כורכר עם פריחה עונתית מרהיבה (אירוס הארגמן בחורף) וחולות חוף רכים.",
     "id": 907,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nahal Poleg Estuary & Sand Dunes Trail in Central Israel & Sharon: Family-friendly scenic stream, coastal reserve, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-7819122",
@@ -2478,7 +2551,8 @@
     ],
     "description": "שביל מעגלי קל ומשולט בלב יער בן שמן. בחורף ובאביב השביל מתמלא בכלניות, רקפות וסחלבים. נוח מאוד לפעוטות ועגלות.",
     "id": 908,
-    "age_group": "0+ עגלות"
+    "age_group": "0+ עגלות",
+    "description_en": "Ben Shemen Forest Flower Trail in Judean Lowlands (Shephelah): Family-friendly shaded forest, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "OSM-REL-14609265",
@@ -2509,7 +2583,8 @@
     ],
     "description": "שביל טיול היסטורי מעגלי העולה אל פסגת תל חדיד, בין עצי זית עתיקים וטרסות אבן. בפסגה נשקפת תצפית פנורמית מרהיבה על כל גוש דן והשפלה.",
     "id": 909,
-    "age_group": "0+ עגלות"
+    "age_group": "0+ עגלות",
+    "description_en": "Tel Hadid Circular Heritage Trail & Vista in Judean Lowlands (Shephelah): Family-friendly scenic lookout, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "OSM-REL-3867534",
@@ -2540,7 +2615,8 @@
     ],
     "description": "מסלול טבע רגוע ושקט ליד קיבוץ אייל, לאורך גדות נחל שילה ויער אקליפטוס מוצל עם נקודות ישיבה נעימות לפיקניק.",
     "id": 910,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Eyal Forest & Shilo Stream Trail in Central Israel & Sharon: Family-friendly shaded forest, Mediterranean woodland, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1282706",
@@ -2571,7 +2647,8 @@
     ],
     "description": "תוואי הדרך ההיסטורית שפרצה את המצור על ירושלים במלחמת העצמאות. שביל רחב בין יערות פארק רבין עם לוחות הסבר היסטוריים ומשוריינים.",
     "id": 911,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Burma Road Historic Liberation Trail in Jerusalem & Judean Hills: Family-friendly panoramic viewpoints, shaded forest, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1299516",
@@ -2603,7 +2680,8 @@
     ],
     "description": "שביל קסום ומוצל בערוץ נחל המערה המוביל אל מערת התאומים – מערת נטיפים ענקית עם מעיינות זעירים ואוכלוסיית עטלפים מוגנת.",
     "id": 912,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nahal HaMeara & Twins Cave Trail (Red Mark) in Judean Lowlands (Shephelah): Family-friendly scenic stream, Mediterranean woodland, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1302132",
@@ -2634,7 +2712,8 @@
     ],
     "description": "המסלול האהוב ביותר על ילדים בשפלה! כולל מערכת מחילות מסתור מימי מרד בר כוכבא לזחילה חווייתית, מערת קולומבריום ענקית ופירמידת קבורה נדירה.",
     "id": 913,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Hurvat Madras & Hiding Caves Trail in Judean Lowlands (Shephelah): Family-friendly ancient ruins, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1300400",
@@ -2665,7 +2744,8 @@
     ],
     "description": "שביל יפהפה המטפס אל שרידי חווה מבוצרת צלבנית בראש הר, עובר ליד מעיין נקבה צלול (עין עתאב) ובוסתני שקדים וזיתים.",
     "id": 914,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Hurvat Itab Fortress & Spring Trail (Blue Mark) in Jerusalem & Judean Hills: Family-friendly historic fortress, natural spring, scenic lookout, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1307935",
@@ -2696,7 +2776,8 @@
     ],
     "description": "שביל מסומן היורד לערוץ נחל יתלה ומגיע לבריכת מעיין עמוקה ומרשימה הנאגרת בתוך מבנה אבן קדום ומוצל בעצי תאנה.",
     "id": 915,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Ein Kfira Spring & Yitla Stream Trail in Jerusalem & Judean Hills: Family-friendly natural spring, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1281869",
@@ -2727,7 +2808,8 @@
     ],
     "description": "מסלול מוצל וקלאסי לאורך אפיק נחל כסלון, העובר ביער הקדושים המוצל, מערת בני ברית וחניוני פיקניק מסודרים לצד השביל.",
     "id": 916,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nahal Kesalon & Martyrs Forest Trail in Jerusalem & Judean Hills: Family-friendly scenic stream, shaded forest, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1373435",
@@ -2759,7 +2841,8 @@
     ],
     "description": "מסלול מדברי מרתק ונוח לילדים בלב מכתש רמון. עובר בקניון מרשים שקירותיו חושפים 'דייקים' (סלעי מגמה שחורים שחדרו באבן החול) ועץ שיטה ענקי.",
     "id": 917,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nahal Ardon Canyon Trail (Ramon Crater) in Negev Desert & Dead Sea: Family-friendly desert canyon, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1373447",
@@ -2791,7 +2874,8 @@
     ],
     "description": "שביל העולה אל גבעת חרוט – גבעה וולקנית מחודדת ובולטת במזרח מכתש רמון. מהפסגה נשקף מראה מרהיב של כל קרקעית המכתש.",
     "id": 918,
-    "age_group": "10+"
+    "age_group": "10+",
+    "description_en": "Givat Harut Cone Trail (Ramon Crater) in Negev Desert & Dead Sea: Family-friendly scenic lookout, suitable for ages 10+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1373448",
@@ -2823,7 +2907,8 @@
     ],
     "description": "אחת התצפיות המרשימות ביותר במזרח התיכון! טיפוס מעל מצוקי מכתש רמון עם מבט על בקעת ארדון, הרי אדום ומרחבי הנגב.",
     "id": 919,
-    "age_group": "7+"
+    "age_group": "7+",
+    "description_en": "Mount Ardon Summit Trail (Ramon Crater) in Negev Desert & Dead Sea: Family-friendly scenic lookout, suitable for ages 7+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1534064",
@@ -2855,7 +2940,8 @@
     ],
     "description": "קניון מעוק מדברי לבן ומרהיב בערבה, הכולל טיפוס בסולמות ברזל קבועים ומעבר גבי מים צלולים אחרי גשמים. למשפחות הרפתקניות (10+).",
     "id": 920,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nahal Barak Ladders Canyon (Central Arava) in Negev Desert & Dead Sea: Family-friendly water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-1534214",
@@ -2886,7 +2972,8 @@
     ],
     "description": "המסלול הקלאסי והמומלץ ביותר לילדים במכתש רמון! סיבוב מעגלי בקניון לבן ומצוקי ובו חלוקי נחל, מערות קטנות ועצי שיטה.",
     "id": 921,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Nekarot Horseshoe Trail & Desert Spring in Negev Desert & Dead Sea: Family-friendly natural spring, desert canyon, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "OSM-REL-2164248",
@@ -2918,7 +3005,8 @@
     ],
     "description": "שביל מסומן היורד מרכס חתירה אל המכתש הגדול, עם אנדרטת הפלמ״ח והצנחנים ותצפית פנורמית על כל חולות וקירות המכתש.",
     "id": 922,
-    "age_group": "4+"
+    "age_group": "4+",
+    "description_en": "Ma'ale Avraham Ridge Trail - Great Crater in Negev Desert & Dead Sea: Family-friendly scenic lookout, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "INPA-108",
@@ -2953,7 +3041,8 @@
     ],
     "description": "החלק הצלול והנקי ביותר של הירקון ליד פתח תקווה וראש העין. כולל 5 בריכות שכשוך טבעיות ובטוחות לילדים, בריכת נופרים מרהיבה, שבילים מוצלים וסלולים לעגלות ומרחבי דשא לפיקניק.",
     "id": 108,
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Yarkon National Park - Yarkon Springs in Central Israel & Sharon: Family-friendly water & streams, stroller-accessible path, scenic stream, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "authority_id": "RND-109",
@@ -2987,7 +3076,8 @@
       "מקלט בטוח"
     ],
     "description": "פארק טבע מוסדר ברמת הנדיב מעל זכרון יעקב. שטח מוגבה ומנוקז, שבילי הליכה סלולים ומוצלים, מרכז מבקרים ממוזג עם נקודת עזרה ראשונה. משמש כמקלט בטוח ומאובטח בעת הצפות ונחלים גועשים בחוף הכרמל (רק 3.8 ק\"מ מנחל תנינים).",
-    "id": 109
+    "id": 109,
+    "description_en": "Ramat HaNadiv Memorial Gardens & Park in Haifa & Mount Carmel: Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "ITC-110",
@@ -3020,7 +3110,8 @@
       "סבך קנים"
     ],
     "description": "בריכות מים צלולות ומפלון נסתר בתוך סבך קנים קסום לאורך נחל תנינים ליד מושב אביאל. חוויית טבילה מרעננת ומסאז' טבעי במים זורמים.",
-    "id": 110
+    "id": 110,
+    "description_en": "Ein Aviel - Crocodile Stream Springs in Haifa & Mount Carmel: Family-friendly natural spring, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "ITC-111",
@@ -3053,7 +3144,8 @@
       "שביל עפר"
     ],
     "description": "פינת חמד פסטורלית סמוך לגבעת נילי. בריכת מים מוצלת תחת עצי תאנה ואקליפטוס עם נדנדה תלויה מעל המים, גשרון עץ ושולחנות אבן לפיקניק.",
-    "id": 111
+    "id": 111,
+    "description_en": "Ein Nili Spring in Haifa & Mount Carmel: Family-friendly natural spring, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "MUNI-112",
@@ -3085,7 +3177,8 @@
       "עומס מבקרים בצהריים"
     ],
     "description": "פינת טבע קסומה על ערוץ הירקון בין הוד השרון לפתח תקווה. מפלון שוצף עם בריכת שכשוך נעימה, חורשת עצים מוצלת ושבילים נוחים להליכה קצרה.",
-    "id": 112
+    "id": 112,
+    "description_en": "The Hidden Waterfall - Sharonit & Yarkon in Central Israel & Sharon: Family-friendly water & streams, scenic stream, stroller-accessible (0+). Free public entry."
   },
   {
     "authority_id": "IAA-113",
@@ -3118,7 +3211,8 @@
       "עונתיות במים"
     ],
     "description": "מעיין רומי עתיק ומרשים המכיל בריכה מקורה בקשתות אבן עתיקות, באר עמוקה ונקבת מים תת-קרקעית באורך 5 מטרים לזחילה חווייתית עם פנס.",
-    "id": 113
+    "id": 113,
+    "description_en": "Beit HaKshatot - Roman Spring in Judean Lowlands (Shephelah): Family-friendly natural spring, ancient ruins, water & streams, suitable for ages 4+. Free public entry."
   },
   {
     "authority_id": "INPA-114",
@@ -3152,7 +3246,8 @@
     ],
     "description": "מבצר עתיק וגן לאומי מרהיב בראש גבעה החולשת על כל מישור החוף. שבילים סלולים ומונגשים, מבנים מקורים ומתחם מנוקז לחלוטין משיטפונות, 7 ק\"מ מפתח תקווה.",
     "id": 114,
-    "entry_fee": "בתשלום (מנוי מטמון)"
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description_en": "Migdal Tzedek National Park in Central Israel & Sharon: Family-friendly historic fortress, scenic lookout, verified Safe Haven, stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 850,
@@ -3188,7 +3283,8 @@
     "trail_length_km": 2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מעיין צלולה ורחבת ידיים עם שביל סלול מונגש, שולחנות פיקניק וצל עצי איקליפטוס."
+    "description": "בריכת מעיין צלולה ורחבת ידיים עם שביל סלול מונגש, שולחנות פיקניק וצל עצי איקליפטוס.",
+    "description_en": "Ein Shokek Spring - Park HaMayanot in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~2 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 851,
@@ -3223,7 +3319,8 @@
     "trail_length_km": 1.8,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שחייה ושכשוך במים זורמים ונעימים לאורך כל השנה עם מגלשות מים טבעיות בצינורות הבטון."
+    "description": "שחייה ושכשוך במים זורמים ונעימים לאורך כל השנה עם מגלשות מים טבעיות בצינורות הבטון.",
+    "description_en": "Ein HaKibbutzim Stream in Northern Israel (Galilee & Golan): Easy water & streams, scenic stream (~1.8 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 852,
@@ -3259,7 +3356,8 @@
     "trail_length_km": 1.2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מעיין שכבה מרשים עם שתי נקבות מים חצובות באורך עשרות מטרים בעמק התימנים סמוך להדסה."
+    "description": "מעיין שכבה מרשים עם שתי נקבות מים חצובות באורך עשרות מטרים בעמק התימנים סמוך להדסה.",
+    "description_en": "Ein Handak Spring - Jerusalem Hills in Jerusalem & Judean Hills: Easy water & streams, natural spring (~1.2 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 853,
@@ -3294,7 +3392,8 @@
     "trail_length_km": 0.8,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שתי בריכות אבן נהדרות המוקפות עצי תאנה, זית וחרוב מעל נחל רפאים ופארק ירושלים."
+    "description": "שתי בריכות אבן נהדרות המוקפות עצי תאנה, זית וחרוב מעל נחל רפאים ופארק ירושלים.",
+    "description_en": "Ein Lavan Spring - Reches Lavan in Jerusalem & Judean Hills: Easy water & streams, natural spring (~0.8 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 854,
@@ -3329,7 +3428,8 @@
     "trail_length_km": 1,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מעיין שכבה ובריכת שכשוך מוצלת בערוץ נחל כסלון למרגלות הכפר עין ראפה וקיבוץ צובה."
+    "description": "מעיין שכבה ובריכת שכשוך מוצלת בערוץ נחל כסלון למרגלות הכפר עין ראפה וקיבוץ צובה.",
+    "description_en": "Ein Limon Spring in Jerusalem & Judean Hills: Easy water & streams, natural spring (~1 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 855,
@@ -3364,7 +3464,8 @@
     "trail_length_km": 2.5,
     "difficulty": "בינוני",
     "entry_fee": "חינם",
-    "description": "בריכת מעיין מבודדת החבויה בתוך בוסתן שקדים, גפנים ועצי תאנה תחת מדרון הר איתן."
+    "description": "בריכת מעיין מבודדת החבויה בתוך בוסתן שקדים, גפנים ועצי תאנה תחת מדרון הר איתן.",
+    "description_en": "Ein Tayasim Spring in Jerusalem & Judean Hills: Moderate water & streams, natural spring, shaded forest (~2.5 km), suitable for ages 7+. Free public entry."
   },
   {
     "id": 856,
@@ -3400,7 +3501,8 @@
     "trail_length_km": 1.5,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מערכת מים תת-קרקעית מרתקת עם נקבה להליכה שפופה, בריכת אגירה וחניון פיקניק מוצל."
+    "description": "מערכת מים תת-קרקעית מרתקת עם נקבה להליכה שפופה, בריכת אגירה וחניון פיקניק מוצל.",
+    "description_en": "Ein Kobi Spring - Begin Park in Jerusalem & Judean Hills: Easy water & streams, natural spring, archaeology & heritage (~1.5 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 857,
@@ -3435,7 +3537,8 @@
     "trail_length_km": 3,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מסלול מוצל קסום העובר בין פלג מים, עצי תאנה ענקיים ונקבת עין תנור בצורת פרסה."
+    "description": "מסלול מוצל קסום העובר בין פלג מים, עצי תאנה ענקיים ונקבת עין תנור בצורת פרסה.",
+    "description_en": "Ein Mata and Ein Tanur Springs in Judean Lowlands (Shephelah): Easy water & streams, natural spring, Mediterranean woodland (~3 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 858,
@@ -3471,7 +3574,8 @@
     "trail_length_km": 1.2,
     "difficulty": "קל",
     "entry_fee": "בתשלום (מנוי מטמון)",
-    "description": "חווה צלבנית מבוצרת ושמורה, תעלות מים זורמות, בריכות שכשוך ומדשאות רחבות ידיים לעגלות."
+    "description": "חווה צלבנית מבוצרת ושמורה, תעלות מים זורמות, בריכות שכשוך ומדשאות רחבות ידיים לעגלות.",
+    "description_en": "Ein Hemed National Park (Aqua Bella) in Jerusalem & Judean Hills: Easy water & streams, historic fortress (~1.2 km), stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 859,
@@ -3508,7 +3612,8 @@
     "trail_length_km": 1,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מעיין פועם ייחודי המתמלא ומתרוקן בקצב קבוע בתוך בריכה עגולה מרוצפת פסיפס ביזנטי."
+    "description": "מעיין פועם ייחודי המתמלא ומתרוקן בקצב קבוע בתוך בריכה עגולה מרוצפת פסיפס ביזנטי.",
+    "description_en": "Ein Mabua Spring - Prat Stream in Jerusalem & Judean Hills: Easy water & streams, natural spring, scenic stream (~1 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 860,
@@ -3544,7 +3649,8 @@
     "trail_length_km": 3.5,
     "difficulty": "קל עד בינוני",
     "entry_fee": "בתשלום (מנוי מטמון)",
-    "description": "נאת מדבר מרהיבה עם קניון סלעים עמוק, בריכות מים טבעיות ומנזר חריטון התלוי על המצוק."
+    "description": "נאת מדבר מרהיבה עם קניון סלעים עמוק, בריכות מים טבעיות ומנזר חריטון התלוי על המצוק.",
+    "description_en": "Ein Prat Nature Reserve in Jerusalem & Judean Hills: Family-friendly water & streams, desert canyon (~3.5 km), suitable for ages 4+. Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 861,
@@ -3581,7 +3687,8 @@
     "trail_length_km": 2.2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "נאת מדבר מדהימה שבה פלג מים חיים זורם בכל עונות השנה בין קירות קניון אדומים."
+    "description": "נאת מדבר מדהימה שבה פלג מים חיים זורם בכל עונות השנה בין קירות קניון אדומים.",
+    "description_en": "Ein Bokek Nature Reserve in Jerusalem & Judean Hills: Easy water & streams, scenic stream, desert canyon (~2.2 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 862,
@@ -3616,7 +3723,8 @@
     "trail_length_km": 0.3,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מים מתוקים צלולים וקסומים בצל דקלים ועצי אשל בכיכר סדום, פינת חמד מוצלת ושקטה."
+    "description": "בריכת מים מתוקים צלולים וקסומים בצל דקלים ועצי אשל בכיכר סדום, פינת חמד מוצלת ושקטה.",
+    "description_en": "Ein Plotit Spring (Spring of Love) in Negev Desert & Dead Sea: Easy water & streams, natural spring, desert canyon (~0.3 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 863,
@@ -3654,7 +3762,8 @@
     "trail_length_km": 1.5,
     "difficulty": "קל",
     "entry_fee": "בתשלום (מנוי מטמון)",
-    "description": "נווה המדבר הנמוך בעולם עם בריכות שכשוך מרווחות לילדים, צמחיית ג'ונגל עשירה וסיורים בשמורה החבויה."
+    "description": "נווה המדבר הנמוך בעולם עם בריכות שכשוך מרווחות לילדים, צמחיית ג'ונגל עשירה וסיורים בשמורה החבויה.",
+    "description_en": "Einot Tzukim Nature Reserve (Ein Feshkha) in Jerusalem & Judean Hills: Easy water & streams, desert canyon (~1.5 km), stroller-accessible (0+). Paid INPA admission (Matmon pass eligible)."
   },
   {
     "id": 864,
@@ -3689,7 +3798,8 @@
     "trail_length_km": 0.6,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מעיין גדולה ומשופצת המוקפת מדשאות ירוקות, עצי אקליפטוס ושבילי עגלות סמוך לכנרת."
+    "description": "בריכת מעיין גדולה ומשופצת המוקפת מדשאות ירוקות, עצי אקליפטוס ושבילי עגלות סמוך לכנרת.",
+    "description_en": "Ein Nun Spring - Migdal in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~0.6 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 866,
@@ -3724,7 +3834,8 @@
     "trail_length_km": 1.5,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שלוש בריכות אבן צלולות שמימיהן זורמים מתוך נקבה עתיקה אל מול נוף נחל כנף וחורבת דיר עזיז."
+    "description": "שלוש בריכות אבן צלולות שמימיהן זורמים מתוך נקבה עתיקה אל מול נוף נחל כנף וחורבת דיר עזיז.",
+    "description_en": "Ein Kanaf Spring - Golan in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~1.5 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 867,
@@ -3759,7 +3870,8 @@
     "trail_length_km": 2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מסלול הליכה רטוב ומרענן בערוץ מים פראי עד למפל שוצף הפורץ מצינור בטון ענקי בצל עצי תאנה."
+    "description": "מסלול הליכה רטוב ומרענן בערוץ מים פראי עד למפל שוצף הפורץ מצינור בטון ענקי בצל עצי תאנה.",
+    "description_en": "Ein Tina (Ein Notera) in Northern Israel (Galilee & Golan): Easy water & streams (~2 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 868,
@@ -3794,7 +3906,8 @@
     "trail_length_km": 1.2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "הליכה קלילה בתוך פלג מים רדוד הזורם לצד טחנת קמח עתיקה ומשופצת המוקפת צל עצי איקליפטוס."
+    "description": "הליכה קלילה בתוך פלג מים רדוד הזורם לצד טחנת קמח עתיקה ומשופצת המוקפת צל עצי איקליפטוס.",
+    "description_en": "Ein Divsha Mill in Northern Israel (Galilee & Golan): Easy water & streams (~1.2 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 869,
@@ -3829,7 +3942,8 @@
     "trail_length_km": 1,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מים גדולה עם בית משאבה עתיק בלב חורשת איקליפטוסים עבותה למרגלות תל יזרעאל התנ\"כי."
+    "description": "בריכת מים גדולה עם בית משאבה עתיק בלב חורשת איקליפטוסים עבותה למרגלות תל יזרעאל התנ\"כי.",
+    "description_en": "Ein Yizre'el Spring - Gilboa in Northern Israel (Galilee & Golan): Easy water & streams, natural spring, Mediterranean woodland (~1 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 870,
@@ -3864,7 +3978,8 @@
     "trail_length_km": 1.4,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מעיין שכבה המזרים מימיו לשלוש בריכות מדורגות תחת עצי תאנה וחרוב עם נוף לרמת סירין ובקעת יבנאל."
+    "description": "מעיין שכבה המזרים מימיו לשלוש בריכות מדורגות תחת עצי תאנה וחרוב עם נוף לרמת סירין ובקעת יבנאל.",
+    "description_en": "Ein Sharona Spring - Ramat Sirin in Northern Israel (Galilee & Golan): Easy water & streams, natural spring, scenic lookout (~1.4 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 871,
@@ -3899,7 +4014,8 @@
     "trail_length_km": 0.8,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת שכשוך נעימה ומוצלת במפגש נחל ציפורי ונחל יפתחאל סמוך למרכז שטח אלון הגליל."
+    "description": "בריכת שכשוך נעימה ומוצלת במפגש נחל ציפורי ונחל יפתחאל סמוך למרכז שטח אלון הגליל.",
+    "description_en": "Ein Yiftachel Spring - Alon HaGalil in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~0.8 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 872,
@@ -3935,7 +4051,8 @@
     "trail_length_km": 2.5,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שביל מעיין מונגש ומסודר המוביל לנקבת מים צוננת, בית מרחץ רומי שמור ובריכת שכשוך קסומה."
+    "description": "שביל מעיין מונגש ומסודר המוביל לנקבת מים צוננת, בית מרחץ רומי שמור ובריכת שכשוך קסומה.",
+    "description_en": "Ein Tzur Spring - Ramat HaNadiv in Haifa & Mount Carmel: Easy water & streams, stroller-accessible path (~2.5 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 873,
@@ -3970,7 +4087,8 @@
     "trail_length_km": 3,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מעיין עמוקה וצלולה מוקפת צמחיית קנים ועצי פטל במרחב הביוספרי הפסטורלי של רמת מנשה."
+    "description": "בריכת מעיין עמוקה וצלולה מוקפת צמחיית קנים ועצי פטל במרחב הביוספרי הפסטורלי של רמת מנשה.",
+    "description_en": "Ein Rihaniya Spring - Ramat Menashe in Haifa & Mount Carmel: Easy water & streams, scenic stream, Mediterranean woodland (~3 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 874,
@@ -4006,7 +4124,8 @@
     "trail_length_km": 4.5,
     "difficulty": "קל עד בינוני",
     "entry_fee": "חינם",
-    "description": "שביל נוף העובר בין כרמי ענבים משגשגים, טרסות חקלאיות משוחזרות וגיתות יין קדומות חצובות בסלע."
+    "description": "שביל נוף העובר בין כרמי ענבים משגשגים, טרסות חקלאיות משוחזרות וגיתות יין קדומות חצובות בסלע.",
+    "description_en": "Judean Hills Vineyards & Ancient Winepresses Trail in Jerusalem & Judean Hills: Family-friendly water & streams, panoramic viewpoints (~4.5 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 875,
@@ -4042,7 +4161,8 @@
     "trail_length_km": 3.8,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מסלול חקלאות הררית מסורתית עם עצי זית עתיקים, שקדיות, תעלות שלחין ונופי פארק ירושלים."
+    "description": "מסלול חקלאות הררית מסורתית עם עצי זית עתיקים, שקדיות, תעלות שלחין ונופי פארק ירושלים.",
+    "description_en": "Emek Refaim Orchards and Terraces Trail in Jerusalem & Judean Hills: Easy water & streams (~3.8 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 876,
@@ -4078,7 +4198,8 @@
     "trail_length_km": 6,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שביל כורכר כבוש ונוח בין שדות חיטה ירוקים, מרעה בקר, מטעי פרי וגבעות טוסקניות מתגלגלות."
+    "description": "שביל כורכר כבוש ונוח בין שדות חיטה ירוקים, מרעה בקר, מטעי פרי וגבעות טוסקניות מתגלגלות.",
+    "description_en": "Ramat Menashe Agricultural Scenic Byway in Haifa & Mount Carmel: Easy panoramic viewpoints (~6 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 877,
@@ -4114,7 +4235,8 @@
     "trail_length_km": 3,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "הליכה בין כפות תמרים גבוהות, חממות חקלאות מים מליחים ובריכות אידוי ססגוניות בלב המדבר."
+    "description": "הליכה בין כפות תמרים גבוהות, חממות חקלאות מים מליחים ובריכות אידוי ססגוניות בלב המדבר.",
+    "description_en": "Neot HaKikar Date Palm Groves Trail in Negev Desert & Dead Sea: Easy desert canyon (~3 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 878,
@@ -4150,7 +4272,8 @@
     "trail_length_km": 3.2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכות טורקיז עמוקות בצל עצי דולב ענקיים במעלה נחל כזיב מזרחית למתקן השאיבה של מקורות."
+    "description": "בריכות טורקיז עמוקות בצל עצי דולב ענקיים במעלה נחל כזיב מזרחית למתקן השאיבה של מקורות.",
+    "description_en": "Upper Ein Hardalit & Plane Tree Pools in Northern Israel (Galilee & Golan): Easy water & streams, scenic stream, Mediterranean woodland (~3.2 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 879,
@@ -4186,7 +4309,8 @@
     "trail_length_km": 1,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "ירידה במדרגות מוצלות לבריכת מעיין עמוקה וקרירה תחת מצוק בזלת, עצי תאנה ומפל קטן."
+    "description": "ירידה במדרגות מוצלות לבריכת מעיין עמוקה וקרירה תחת מצוק בזלת, עצי תאנה ומפל קטן.",
+    "description_en": "Ein Fik Spring - Southern Golan in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~1 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 880,
@@ -4223,7 +4347,8 @@
     "trail_length_km": 0.5,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת בזלת עגולה ועמוקה בקוטר 10 מטרים עם סולמות מתכת לירידה נוחה למים צוננים."
+    "description": "בריכת בזלת עגולה ועמוקה בקוטר 10 מטרים עם סולמות מתכת לירידה נוחה למים צוננים.",
+    "description_en": "Ein Mokesh Spring - Northern Golan in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~0.5 km), suitable for ages 7+. Free public entry."
   },
   {
     "id": 881,
@@ -4258,7 +4383,8 @@
     "trail_length_km": 0.6,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת קצינים סורית גדולה ומוצלת הניזונה ממעיין שופע בצל חורשת איקליפטוס מעל ערוץ נחל משושים."
+    "description": "בריכת קצינים סורית גדולה ומוצלת הניזונה ממעיין שופע בצל חורשת איקליפטוס מעל ערוץ נחל משושים.",
+    "description_en": "Ein Almin (Ein Jones) - Golan in Northern Israel (Galilee & Golan): Easy water & streams (~0.6 km), suitable for ages 4+. Free public entry."
   },
   {
     "id": 882,
@@ -4293,7 +4419,8 @@
     "trail_length_km": 0.4,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "בריכת מים מתוקים עמוקה ורחבת ידיים סמוך לשדה אליהו, אהובה על קופצי מים וחובבי שחייה."
+    "description": "בריכת מים מתוקים עמוקה ורחבת ידיים סמוך לשדה אליהו, אהובה על קופצי מים וחובבי שחייה.",
+    "description_en": "Ein Nezem Spring - Beit Shean Valley in Northern Israel (Galilee & Golan): Easy water & streams, natural spring (~0.4 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 883,
@@ -4329,7 +4456,8 @@
     "trail_length_km": 2,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "שבילי הליכה נעימים לצד תעלות מים זורמות ופינות ישיבה מוצלות בלב שדות בקעת בית נטופה."
+    "description": "שבילי הליכה נעימים לצד תעלות מים זורמות ופינות ישיבה מוצלות בלב שדות בקעת בית נטופה.",
+    "description_en": "Nahal Karmian & Beit Netofa Valley Springs in Northern Israel (Galilee & Golan): Easy water & streams, panoramic viewpoints (~2 km), stroller-accessible (0+). Free public entry."
   },
   {
     "id": 884,
@@ -4364,6 +4492,7 @@
     "trail_length_km": 1,
     "difficulty": "קל",
     "entry_fee": "חינם",
-    "description": "מעיין שכבה שופע עם בריכה טבעית גדולה מוקפת צמחי נופר צהוב ועצי ערבה ענקיים בעמק החולה."
+    "description": "מעיין שכבה שופע עם בריכה טבעית גדולה מוקפת צמחי נופר צהוב ועצי ערבה ענקיים בעמק החולה.",
+    "description_en": "Ein Teo Nature Reserve in Northern Israel (Galilee & Golan): Easy water & streams (~1 km), stroller-accessible (0+). Free public entry."
   }
 ]
