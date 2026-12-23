@@ -7,7 +7,7 @@ import { t } from '../i18n/translations';
  * ConsentPill — Lightweight, non-intrusive opt-in GA4 consent banner (MOD-05 / D-018)
  * Renders ONLY when VITE_GA_MEASUREMENT_ID is configured and consent is still 'unset'.
  */
-export default function ConsentPill({ lang = 'he', isLightMode = true }) {
+export default function ConsentPill({ lang = 'he', isLightMode = true, hideOnMobile = false }) {
   const [visible, setVisible] = useState(
     () => AnalyticsService.isConfigured() && AnalyticsService.getConsent() === 'unset'
   );
@@ -33,10 +33,10 @@ export default function ConsentPill({ lang = 'he', isLightMode = true }) {
     <div
       data-testid="analytics-consent-pill"
       dir={isEn ? 'ltr' : 'rtl'}
-      className={`fixed bottom-20 left-3 right-3 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1600] sm:max-w-sm rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-xl flex items-center gap-3 animate-fade-in ${
+      className={`fixed bottom-20 left-3 right-3 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1600] sm:max-w-sm rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-xl items-center gap-3 animate-fade-in ${hideOnMobile ? 'hidden lg:flex' : 'flex'} ${
         isLightMode
-          ? 'bg-white/96 border-[#D8DFD9] text-[#181D1A]'
-          : 'bg-[#171C19]/96 border-[#2B352F] text-[#ECEFEA]'
+          ? 'bg-white/95 border-[#D8DFD9] text-[#181D1A]'
+          : 'bg-[#171C19]/95 border-[#2B352F] text-[#ECEFEA]'
       }`}
     >
       <BarChart3 className={`w-4 h-4 shrink-0 ${isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'}`} />

@@ -251,8 +251,8 @@ export default function FloatingMapCard({
   // Theme tokens — Option 2: Limestone & Single Deep Cypress (אבן וברוש)
   const theme = {
     cardBg: isLightMode
-      ? 'bg-white/98 text-[#181D1A] border-[#D8DFD9] shadow-[0_18px_42px_rgba(24,29,26,0.12)]'
-      : 'bg-[#171C19]/98 text-[#ECEFEA] border-[#2B352F] shadow-[0_22px_50px_rgba(0,0,0,0.55)]',
+      ? 'bg-white/95 text-[#181D1A] border-[#D8DFD9] shadow-[0_18px_42px_rgba(24,29,26,0.12)]'
+      : 'bg-[#171C19]/95 text-[#ECEFEA] border-[#2B352F] shadow-[0_22px_50px_rgba(0,0,0,0.55)]',
     boxBg: isLightMode
       ? 'bg-[#F6F7F5] border-[#D8DFD9]'
       : 'bg-[#111513]/85 border-[#2B352F]',
@@ -497,7 +497,7 @@ export default function FloatingMapCard({
             data-testid="paid-entry-link"
             onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
             title={isEn ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
-            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#FEF3C7]/98 hover:bg-[#FDE68A] text-[#854D0E] border border-[#F5D08A] shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border border-[#F5D08A] shadow-sm transition cursor-pointer"
           >
             <span>💳</span>
             <span>{isEn ? 'Paid · Tickets ↗' : 'בתשלום · פרטים ↗'}</span>

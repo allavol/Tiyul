@@ -48,8 +48,14 @@ test.describe('Phase 2 Quality Engineering Suite: Responsive, Mobile 390px, WCAG
     // Open mobile floating chat drawer and verify input is usable
     const mobileChatTrigger = page.locator('button[aria-label*="סוכן הטיולים"], button[aria-label*="Hiking Companion"]').first();
     await expect(mobileChatTrigger).toBeVisible();
+    // Regression: raw i18n key "agentTitle" must never leak on mobile FAB
+    await expect(mobileChatTrigger).not.toContainText('agentTitle');
     await mobileChatTrigger.click();
-    await expect(page.locator('[role="dialog"] input[type="text"]').first()).toBeVisible({ timeout: 8000 });
+    const mobileInput = page.locator('[role="dialog"] input[type="text"]').first();
+    await expect(mobileInput).toBeVisible({ timeout: 8000 });
+    // Regression: ConsentPill must never block the mobile chat send button
+    await mobileInput.fill('טיול בצפון למחר עם ילד בן 4');
+    await page.locator('[role="dialog"] button:has(svg.lucide-send)').first().click({ timeout: 3000 });
   });
 
   test('WCAG 2.1 AA Accessibility Audit (axe-core): Zero critical accessibility violations in Hebrew RTL & English LTR', async ({ page }) => {
