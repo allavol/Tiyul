@@ -244,6 +244,12 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     const alertStrip = page.locator('[data-testid="live-alert-status"]');
     await expect(alertStrip).toBeVisible({ timeout: 5000 });
     await expect(alertStrip).not.toHaveAttribute('data-alert-state', 'loading', { timeout: 5000 });
+    // F20: Official government cellular coverage strip (data.gov.il) must render and link to MoC Ookla map
+    const cellularRow = page.locator('[data-testid="cellular-coverage-row"]');
+    await expect(cellularRow).toBeVisible({ timeout: 5000 });
+    await expect(cellularRow).toHaveAttribute('data-cellular-level', 'good');
+    const mocHref = await cellularRow.locator('a').getAttribute('href');
+    expect(mocHref).toBe('https://israelmoc.cellmaps.com/?page=Map');
     await expect(waBtn).toHaveAttribute('aria-label', 'שתפו אתר בוואטסאפ');
     await expect(waBtn.locator('svg')).toBeVisible();
     const waHref = await waBtn.getAttribute('href');
