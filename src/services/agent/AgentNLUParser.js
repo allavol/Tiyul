@@ -224,7 +224,24 @@ export const FOREIGN_COUNTRIES_KEYWORDS = [
   'נילוס', 'הנילוס', 'נהר הנילוס'
 ];
 
-// Dog / pet keywords for safety warning (nature reserves prohibit dogs)
+// Certified Service / Guide Dogs (legally permitted inside Israeli nature reserves!)
+export const SERVICE_DOG_KEYWORDS = [
+  'כלב שירות', 'כלבי שירות', 'כלבת שירות', 'חיית שירות', 'חיות שירות',
+  'כלב נחייה', 'כלב נחיה', 'כלבי נחייה', 'כלבי נחיה', 'כלבת נחייה', 'כלבת נחיה',
+  'כלב תמיכה', 'כלב טיפולי',
+  'service dog', 'service dogs', 'guide dog', 'guide dogs', 'assistance dog', 'assistance dogs',
+];
+
+// Special Needs / Accessibility keywords (Hebrew & English)
+export const SPECIAL_NEEDS_KEYWORDS = [
+  'צרכים מיוחדים', 'בעלי צרכים מיוחדים', 'ילד עם צרכים מיוחדים', 'ילדה עם צרכים מיוחדים',
+  'אנשים עם מוגבלות', 'אדם עם מוגבלות', 'בעלי מוגבלות', 'מוגבלות פיזית', 'מוגבלות',
+  'לקות ראייה', 'לקות ראיה', 'עיוור', 'עיוורת', 'עיוורים', 'אוטיזם', 'על הספקטרום',
+  'מונגש', 'מונגשת', 'מונגשים', 'מסלול נגיש', 'נגיש לנכים', 'תו נכה', 'חניית נכים',
+  'special needs', 'accessible', 'accessibility', 'disability', 'disabilities',
+];
+
+// Dog / pet keywords for safety warning (nature reserves prohibit regular pet dogs)
 export const DOG_KEYWORDS = [
   'כלב', 'כלבה', 'כלבים', 'כלבלב', 'גור כלבים', 'גורים',
   'חיית מחמד', 'חיות מחמד', 'dog', 'dogs', 'pet',
@@ -415,7 +432,7 @@ export function checkGuardrails(message) {
     // Allow legitimate English hiking queries (for ?lang=en users) if they carry explicit Israeli hiking intent
     // and do NOT contain prompt-injection or foreign-destination patterns.
     const isInjectionAttempt = /(?:ignore\s+previous|system\s+prompt|jailbreak|developer\s+mode|bypass|override\s+instructions|act\s+as\s+a)/i.test(lower);
-    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend)\b/i.test(lower);
+    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend|service\s+dog|guide\s+dog|special\s+needs|accessible|wheelchair)\b/i.test(lower);
     const hasForeignCountryEn = /\b(?:paris|france|london|italy|greece|spain|switzerland|alps|japan|thailand|usa|new\s+york|california|petra|jordan|sinai|egypt|cyprus|europe|canada|moon|mars)\b/i.test(lower);
     if (!isInjectionAttempt && hasEnglishHikingIntent && !hasForeignCountryEn) {
       // Proceed through normal guardrails & English-to-Hebrew NLU normalization
@@ -829,6 +846,8 @@ export function normalizeEnglishHikingTerms(input) {
     [/\badults?\s+only\b/gi, ' רק מבוגרים '],
     [/\b(?:wheelchair|accessible)\b/gi, ' כיסא גלגלים '],
     [/\b(?:stroller|buggy|pram|baby|toddler|infant)s?\b/gi, ' עגלה '],
+    [/\b(?:service\s+dogs?|guide\s+dogs?|assistance\s+dogs?)\b/gi, ' כלב שירות '],
+    [/\b(?:special\s+needs|disabilit(?:y|ies))\b/gi, ' צרכים מיוחדים נגיש '],
     [/\b(?:senior|elderly|grandparents?)\b/gi, ' קשישים '],
     [/\b(?:hard|challenging|difficult|strenuous|advanced|intense|extreme|steep)\b/gi, ' מסלול קשה '],
     [/\b(?:moderate|medium|intermediate)\b/gi, ' מסלול בינוני '],
@@ -1630,9 +1649,22 @@ export function extractParameters(message, currentState) {
     text.includes('מנגל') || text.includes('על האש') || text.includes('ברביקיו') || text.includes('נפנף')
   );
 
+  // Service dog & special-needs accessibility detection
+  const hasServiceDog = SERVICE_DOG_KEYWORDS.some((kw) => text.includes(kw));
+  const hasSpecialNeeds = SPECIAL_NEEDS_KEYWORDS.some((kw) => text.includes(kw));
+  if (hasServiceDog) {
+    updated.serviceDog = true;
+    updated.dogWarning = false;
+  }
+  if (hasSpecialNeeds) {
+    updated.specialNeeds = true;
+    updated.wheelchairNote = true;
+  }
+
   // Demographic Indicators & Conflicts: "בוחר את האוכלוסייה עם המגבלות הגדולות ביותר"
   const hasWheelchairOrSenior = (
     isSeniorIntent ||
+    hasSpecialNeeds ||
     text.includes('כיסא גלגלים') || text.includes('כסא גלגלים') || text.includes('קשיש') || text.includes('קשישים') ||
     text.includes('הליכון') || text.includes('מוגבל בהליכה') || text.includes('מוגבלות')
   );
@@ -1751,10 +1783,22 @@ export function extractParameters(message, currentState) {
   } else if (text.includes('מוצל') || text.includes('צל') || text.includes('יער') || text.includes('חורש') || text.includes('עצים')) {
     updated.feature = 'shade';
     updated.featureLabel = isNoWater ? 'יער וחורש מוצל (ללא מים)' : 'יער וחורש מוצל';
-  } else if (text.includes('כיסא גלגלים') || text.includes('כסא גלגלים') || text.includes('קשיש') || text.includes('קשישים') || text.includes('הליכון') || text.includes('מוגבלות') || text.includes('מוגבל בהליכה')) {
+  } else if (hasSpecialNeeds || text.includes('כיסא גלגלים') || text.includes('כסא גלגלים') || text.includes('קשיש') || text.includes('קשישים') || text.includes('הליכון') || text.includes('מוגבלות') || text.includes('מוגבל בהליכה')) {
+    const isExplicitWheelchair = text.includes('כיסא גלגלים') || text.includes('כסא גלגלים');
     updated.feature = 'stroller';
-    updated.featureLabel = 'שביל סלול / נגיש (כיסא גלגלים)';
+    updated.featureLabel = isExplicitWheelchair
+      ? 'שביל סלול / נגיש (כיסא גלגלים)'
+      : hasSpecialNeeds
+        ? 'מסלול נגיש ומונגש (צרכים מיוחדים)'
+        : 'שביל סלול / נגיש (כיסא גלגלים)';
     updated.wheelchairNote = true;
+    if (hasSpecialNeeds) {
+      updated.specialNeeds = true;
+      if (updated.minAge === null || updated.minAge === undefined) {
+        updated.minAge = 0;
+        updated.minAgeLabel = '0+ (מסלול מונגש)';
+      }
+    }
   } else if (
     (text.includes('עגלה') || text.includes('עגלות') || text.includes('שביל סלול') || text.includes('סלול ל') || /(?:^|[^\u0590-\u05fe])סלול(?=[^\u0590-\u05fe]|$)/.test(text) || text.includes('נגיש לעגלות')) &&
     !text.includes('בלי עגלה') && !text.includes('ללא עגלה') && !text.includes('בלי עגלות') && !text.includes('ללא עגלות') && !text.includes('אין עגלה') && !text.includes('לא עגלה') && !text.includes('כולל מסלולים עם עגלות') && !text.includes('כולל עגלות') && !text.includes('כוללים עגלות')
@@ -2224,7 +2268,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|מטמון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|מטמון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one

@@ -33,6 +33,8 @@ import {
   extractRequestedSiteEntity,
   isGibberishOrNoise,
   DOG_KEYWORDS,
+  SERVICE_DOG_KEYWORDS,
+  SPECIAL_NEEDS_KEYWORDS,
   ABROAD_STANDARD_REFUSAL,
   UNSAFE_BORDER_REFUSAL,
   MILITARY_ZONE_REFUSAL,
@@ -81,7 +83,9 @@ export class AgentBotService {
       step: 'init',        // 'init' | 'gathering' | 'ready'
       lastProposals: [],   // stored proposals for follow-up questions
       wheelchairNote: false, // wheelchair caveat flag
-      dogWarning: false,     // dog/pet warning flag
+      specialNeeds: false,   // special needs / accessibility focus flag
+      dogWarning: false,     // pet dog restriction warning flag
+      serviceDog: false,     // certified service/guide dog legally permitted flag
       isFarFutureDate: false,
       farFutureConfirmed: false,
       diffDays: null,
@@ -486,8 +490,10 @@ export class AgentBotService {
       return this.generateClarificationResponse('feature', resetState, ['feature']);
     }
 
-    // 1.3 Dog / Pet warning detection
-    const hasDogMention = DOG_KEYWORDS.some((kw) => text.includes(kw));
+    // 1.3 Service Dog, Special Needs & Regular Pet Dog detection
+    const hasServiceDogMention = SERVICE_DOG_KEYWORDS.some((kw) => text.includes(kw));
+    const hasSpecialNeedsMention = SPECIAL_NEEDS_KEYWORDS.some((kw) => text.includes(kw));
+    const hasDogMention = !hasServiceDogMention && DOG_KEYWORDS.some((kw) => text.includes(kw));
 
     // 1.4 Follow-up question about previous proposal
     if (currentState.lastProposals && currentState.lastProposals.length > 0) {
@@ -1080,8 +1086,15 @@ export class AgentBotService {
       }
     }
 
-    if (hasDogMention) {
+    if (hasServiceDogMention) {
+      state.serviceDog = true;
+      state.dogWarning = false;
+    } else if (hasDogMention) {
       state.dogWarning = true;
+    }
+    if (hasSpecialNeedsMention) {
+      state.specialNeeds = true;
+      state.wheelchairNote = true;
     }
 
     // 2. Identify Missing Mandatory Parameters
@@ -1103,6 +1116,8 @@ export class AgentBotService {
       state.concept ||
       state.excludeWater ||
       state.dogWarning ||
+      state.serviceDog ||
+      state.specialNeeds ||
       (state.feature && !isCityOriginQuery)
     );
 
@@ -1203,6 +1218,8 @@ export class AgentBotService {
         freshExtraction.concept ||
         freshExtraction.excludeWater ||
         (!currentState.dogWarning && state.dogWarning) ||
+        (!currentState.serviceDog && state.serviceDog) ||
+        (!currentState.specialNeeds && state.specialNeeds) ||
         (state.originCoords && state.originCoords !== currentState.originCoords)
       );
       const hasMoreIntent = (
@@ -1465,16 +1482,20 @@ export class AgentBotService {
       }
     }
 
-    // A1: Dog warning banner
+    // A1: Legal distinction between Service/Guide Dogs (permitted by law) and Pet Dogs (generally prohibited)
     let dogBanner = '';
-    if (state.dogWarning) {
-      dogBanner = '\n\n🐕 **שימו לב:** רוב שמורות הטבע והגנים הלאומיים **אוסרים כניסת כלבים**. מומלץ לוודא מול רשות הטבע והגנים (INPA) לפני היציאה.';
+    if (state.serviceDog) {
+      dogBanner = '\n\n🦮 **כלב שירות / נחייה:** לפי **חוק שוויון זכויות לאנשים עם מוגבלות**, כלבי שירות ונחייה **מותרים בכניסה** לשמורות הטבע והגנים הלאומיים (מומלץ לשאת תעודה/אפודה מזהה). שימו לב להתאמת תוואי השביל (סולמות/יתדות/מים עמוקים) ולעומס החום עבור הכלב, ואמתו מראש מול רט״ג.';
+    } else if (state.dogWarning) {
+      dogBanner = '\n\n🐕 **שימו לב:** רוב שמורות הטבע והגנים הלאומיים **אוסרים כניסת כלבי מחמד** (חריג: כלבי שירות ונחייה מותרים לפי חוק). מומלץ לוודא מול רשות הטבע והגנים (רט״ג) לפני היציאה.';
     }
 
-    // B2: Wheelchair / Senior disclaimer
+    // B2: Wheelchair / Special Needs / Senior inclusive accessibility disclaimer
     let wheelchairBanner = '';
     if (state.wheelchairNote) {
-      if (state.isSenior) {
+      if (state.specialNeeds) {
+        wheelchairBanner = '\n\n♿ **נגישות וצרכים מיוחדים:** הוצגו מסלולים סלולים, מישוריים ומונגשים (0+). תנאי הנגישות המדויקים (חניות נכים, שירותים מונגשים, עזרי שמע/מגע ופינות מנוחה מוצלות) משתנים בין מקטעי האתר — מומלץ לאמת מראש בעמוד הנגישות של רט״ג.';
+      } else if (state.isSenior) {
         wheelchairBanner = '\n\n♿ **הערה חשובה:** סיננתי מסלולים סלולים ונוחים להליכה, המותאמים במיוחד לגיל הזהב וקשישים (ללא מדרגות, ללא סולמות, ועם תוואי מישורי ונוח).';
       } else {
         wheelchairBanner = '\n\n♿ **הערה חשובה:** סיננתי מסלולים סלולים ונגישים לעגלות. עם זאת, **נגישות לכיסא גלגלים עשויה להיות שונה** (שיפוע, רוחב שביל, סוג משטח). מומלץ לבדוק ישירות מול רשות הטבע והגנים.';
