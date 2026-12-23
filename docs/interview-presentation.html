@@ -585,7 +585,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: אילוצים ברורים ($0 + Zero Hallucination) הם לא מגבלה — הם מייצרים ארכיטקטורה חדה.</span>
-          <span>שקף 2 / 12</span>
+          <span>שקף 2 / 13</span>
         </div>
       </section>
 
@@ -636,7 +636,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״אני מנהלת את ה-AI כמו שמנהלת מוצר מנהלת צוות הנדסה — Spec, Acceptance Criteria, Evals ו-DoD.״</span>
-          <span>שקף 3 / 12</span>
+          <span>שקף 3 / 13</span>
         </div>
       </section>
 
@@ -691,7 +691,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: LLM הוא לא מסד נתונים ולא שופט בטיחות. מקומו בשכבת הניסוח — לא בליבת האמת.</span>
-          <span>שקף 4 / 12</span>
+          <span>שקף 4 / 13</span>
         </div>
       </section>
 
@@ -760,7 +760,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״פחות סוכנים = פחות חפיפה, פחות עלות קונטקסט, וארכיטקטורה שקל להסביר ולתחזק.״</span>
-          <span>שקף 5 / 12</span>
+          <span>שקף 5 / 13</span>
         </div>
       </section>
 
@@ -819,7 +819,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״קונטקסט קטן ונקי = פחות כסף, פחות Latency, ופחות שטויות (Context Rot).״</span>
-          <span>שקף 6 / 12</span>
+          <span>שקף 6 / 13</span>
         </div>
       </section>
 
@@ -865,7 +865,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: בטיחות היא תכונת מוצר (First-Class Feature) עם SLA של &lt;100ms, לא אחריות של ״פרומפט מערכת״.</span>
-          <span>שקף 7 / 12</span>
+          <span>שקף 7 / 13</span>
         </div>
       </section>
 
@@ -899,7 +899,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״בודקים עם פרסונות שלא מדברות כמו הפרומפט של המפתח — שם מתחבאים 80% מהבאגים.״</span>
-          <span>שקף 8 / 12</span>
+          <span>שקף 8 / 13</span>
         </div>
       </section>
 
@@ -943,7 +943,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״עבודה עם AI לא נגמרת כשהקוד מתקמפל — היא נגמרת כשפתחתי את המוצר כמשתמשת אמיתית.״</span>
-          <span>שקף 9 / 12</span>
+          <span>שקף 9 / 13</span>
         </div>
       </section>
 
@@ -984,7 +984,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״כל החלטת מוצר טובה עונה גם על 'מה החלטתי לא לבנות עכשיו ולמה'.״</span>
-          <span>שקף 10 / 12</span>
+          <span>שקף 10 / 13</span>
         </div>
       </section>
 
@@ -1020,13 +1020,63 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">תובנה לראיון: ״ה-AI מייצר טעויות בטוחות בעצמן (Confident Mistakes) — התפקיד שלי הוא לשאול 'האם זה הגיוני?'.״</span>
-          <span>שקף 11 / 12</span>
+          <span>שקף 11 / 13</span>
         </div>
       </section>
 
-      <!-- ═════════ SLIDE 12: INTERVIEW Q&A CHEAT-SHEET ═════════ -->
+      <!-- ═════════ SLIDE 12: MOAT & V2 REQUIREMENTS ═════════ -->
+      <section class="slide" data-title="למה לא Gemini/Claude? — ה-Moat ומה דרוש ל-V2" data-note="ספרי בביטחון ובכנות: 'ה-AI הוא לא ה-Moat שלי — ל-Gemini וקלוד יש מודלים חזקים בהרבה. ה-Moat יושב ב-Workflow במסך אחד, באמון וב-Zero Hallucination. כדי להפוך אותו למבצר אמיתי ב-V2, צריך 3 שכבות: Memory (חינמי ב-localStorage), מקורות סגירות רשמיים חיים (RSS/data.gov.il), ו-Data Flywheel קהילתי עם DB חינמי (Supabase) וסינון ספאם + TTL.'">
+        <div>
+          <span class="slide-kicker">11 · Competitive Moat &amp; V2 Strategy</span>
+          <h2>״למה לא פשוט לשאול את Gemini או Claude?״ — ה-Moat שלי</h2>
+          <p class="lead"><strong>ה-AI הוא לא ה-Moat</strong> — הוא יושב ב-<strong>Workflow, Trust, Local Nuance ו-Action</strong>. והנה מה שדרוש כדי להעמיק אותו ב-V2.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="box cypress">
+              <h3>🏰 ה-Moat שכבר חי היום</h3>
+              <ul>
+                <li><strong>החלטה במסך אחד (לא טקסט):</strong> מפה + כרטיס 2 טאבים + סליידר שעות + תשלום + Waze + וואטסאפ.</li>
+                <li><strong>Zero Hallucination ובטיחות:</strong> 129 אתרים מאומתים, What-If חזותי, SOS ו-Geo-Fence קשיח.</li>
+                <li><strong>ניואנס ישראלי:</strong> <code>מנוי מטמון</code>, <code>ילד ב-6</code>, אזהרת <code>עין סהרונים</code> יבש — נבדק ב-18 פרסונות.</li>
+                <li><strong>אפס חיכוך:</strong> <code>$0</code>, בלי התחברות, Deep-Link מדויק (<code>?site=102</code>) לקבוצת הוואטסאפ.</li>
+              </ul>
+            </div>
+            <div class="box amber">
+              <h3>⚙️ WebGPU WebLLM (<code>Qwen2.5-0.5B</code>) — איך ומתי?</h3>
+              <ul>
+                <li><strong>מתי נטען:</strong> רק בדפדפנים תומכי <code>navigator.gpu</code>, ברקע אחרי תור 1 (<code>~350MB</code> ב-<code>IndexedDB</code>).</li>
+                <li><strong>מה מותר לו:</strong> לנסח פתיח של 1–2 משפטים מהצעות שכבר אומתו.</li>
+                <li><strong>מתי נחסם:</strong> SOS, שיטפון, חום, What-If והזרקות — <strong>Safety Bypass</strong> מוחלט!</li>
+                <li><strong>רשת ביטחון:</strong> כל פלט עובר <code>Hallucination Verifier</code>; נכשל? חוזר בשקט לתבנית.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="box">
+              <h3>🧠 1. Memory מצטבר</h3>
+              <p><strong>״כבר היינו במצדה · מנוי מטמון · מר״ג עם בת 4״</strong><br/>מה דרוש: <code>localStorage</code> ב-<code>$0</code> (יום עבודה). לסנכרון בין מכשירים — DB חינמי + Login.</p>
+            </div>
+            <div class="box">
+              <h3>📡 2. סגירות רשמיות חיות</h3>
+              <p><strong>רט״ג · קק״ל · משרד הבריאות · רשות המים</strong><br/>מה דרוש: Cron חינמי (GitHub Actions) לקריאת <code>data.gov.il</code>/RSS + חותמת <em>״אומת לפני X שעות״</em>.</p>
+            </div>
+            <div class="box">
+              <h3>👥 3. Data Flywheel מהשטח</h3>
+              <p><strong>״חניה מלאה״ · ״מים צלולים״ · ״סגור לשיפוץ״</strong><br/>מה דרוש: DB משותף (Supabase Free), דיווח בלחיצה (3 כפתורים), TTL קצר (3 ש׳) ופתרון Cold Start אזורי.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span class="takeaway">משפט זהב: ״Gemini נותן טקסט; לאן נטייל? נותן החלטה ויזואלית, בטוחה וברת-שיתוף תוך 10 שניות.״</span>
+          <span>שקף 12 / 13</span>
+        </div>
+      </section>
+
+      <!-- ═════════ SLIDE 13: INTERVIEW Q&A CHEAT-SHEET ═════════ -->
       <section class="slide" data-title="שאלות קשות מראיון ותשובות מוכנות" data-note="סיימי בחיוך ובביטחון: פתחי את הדמו החי ב-?lang=en, תראי חיפוש חופשי, What-If וכרטיס 2 טאבים — והשאירי להם לשאול!"><div style="margin-bottom:4px;">
-          <span class="slide-kicker">11 · Interview Cheat-Sheet</span>
+          <span class="slide-kicker">12 · Interview Cheat-Sheet</span>
           <h2>6 שאלות קשות שיכולים לשאול אותך — ותשובות חדות</h2>
           <p class="lead">לחצי על כל שאלה להדגשה. קצר, בטוח, בלי התנצלות על כך שאת לא מפתחת.</p>
         </div>
@@ -1069,7 +1119,7 @@
         </div>
         <div class="slide-footer">
           <span class="takeaway">בהצלחה בראיון! יש לך מוצר חי, מדוד ומנומק — דברי בביטחון.</span>
-          <span>שקף 12 / 12</span>
+          <span>שקף 13 / 13</span>
         </div>
       </section>
     </main>
@@ -1081,8 +1131,8 @@
         <button class="pill-btn active" id="nextBtn" onclick="go(1)">הבא ←</button>
       </div>
       <div class="progress-wrap">
-        <span class="slide-counter" id="counter">1 / 12</span>
-        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:8.33%"></div></div>
+        <span class="slide-counter" id="counter">1 / 13</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:7.69%"></div></div>
       </div>
       <span class="kbd-hint">מקשים: <code>←</code> <code>→</code> <code>Space</code> ניווט · <code>N</code> הערות דובר · <code>T</code> יום/לילה</span>
     </footer>
