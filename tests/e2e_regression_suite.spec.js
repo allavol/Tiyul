@@ -320,12 +320,13 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     expect(geom.centerDy).toBeLessThanOrEqual(2);
     expect(geom.standardCount).toBeGreaterThan(20);
 
-    // Zoom out repeatedly until compact zoom class engages (handles initial flyTo animation cleanly)
+    // Zoom out repeatedly until compact zoom class engages (let initial flyTo settle first)
+    await page.waitForTimeout(800);
     const beforeCount = geom.standardCount;
     const zoomOutBtn = page.locator('.leaflet-control-zoom-out');
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       await zoomOutBtn.click();
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(350);
       const isCompact = await page.locator('.leaflet-container.tiyuli-zoom-compact').count();
       if (isCompact > 0) break;
     }

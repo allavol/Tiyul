@@ -25,6 +25,7 @@ import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
 import { getSiteCellularCoverage } from '../services/CellularCoverageService';
+import { evaluateSiteAccessibility } from '../services/AccessibilityService';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -54,6 +55,7 @@ export default function FloatingMapCard({
   const [activeDay, setActiveDay] = useState(selectedDayIndex);
   const [selectedHour, setSelectedHour] = useState(14); // 06 to 20
   const [liveWeather, setLiveWeather] = useState(null);
+  const [liveDays, setLiveDays] = useState(null);
   const [driveInfo, setDriveInfo] = useState(null);
   const [showCityPicker, setShowCityPicker] = useState(false);
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
@@ -65,6 +67,7 @@ export default function FloatingMapCard({
   // Reset transient states when switching sites & run non-blocking live alerts + cellular check (F18 + F20)
   useEffect(() => {
     setImgFailed(false);
+    setLiveDays(null);
     setActiveTab('overview');
     setShowCityPicker(false);
     let active = true;
@@ -111,7 +114,7 @@ export default function FloatingMapCard({
     return () => window.removeEventListener('tiyuli_origin_city_changed', handleCityEvent);
   }, []);
 
-  // Build 4-day forecast data
+  // Build 4-day forecast data (merges live Open-Meteo/Tomorrow daily array so hero pill & 4-day peek always agree — BUG-17)
   const fourDaysForecast = useMemo(() => {
     const days = [];
     const now = new Date();
@@ -129,7 +132,17 @@ export default function FloatingMapCard({
         ? (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : enDayNames[d.getDay()])
         : (i === 0 ? 'היום' : i === 1 ? 'מחר' : heDayNames[d.getDay()]);
       const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
-      const weather = getSiteWeather(asset, activeScenario, i);
+      const baseWeather = getSiteWeather(asset, activeScenario, i);
+      const liveDay = (activeScenario === 'NORMAL' && Array.isArray(liveDays) && liveDays[i]) ? liveDays[i] : null;
+      const weather = liveDay
+        ? {
+            ...baseWeather,
+            tempVal: liveDay.tempMax ?? baseWeather.tempVal,
+            isTempSafe: (liveDay.tempMax ?? baseWeather.tempVal) < 38,
+            isRainSafe: (liveDay.precipProb ?? 0) < 40,
+            rain: `${liveDay.precipProb ?? 0}%`,
+          }
+        : baseWeather;
       const waterAdv = getWaterAdvisory(asset);
       const isDaySafe = weather.isTempSafe && weather.isRainSafe && (!waterAdv || waterAdv.level !== 'danger');
       const isDayWarning = waterAdv && waterAdv.level === 'warning';
@@ -141,7 +154,7 @@ export default function FloatingMapCard({
 
       let weatherIcon = '☀️';
       if (isFloodRisk) weatherIcon = '🌊';
-      else if (activeScenario === 'FLOOD' || rainMmVal > 0) weatherIcon = '🌧️';
+      else if (activeScenario === 'FLOOD' || (liveDay ? (liveDay.precipProb ?? 0) >= 40 : rainMmVal > 0)) weatherIcon = '🌧️';
       else if (activeScenario === 'HEATWAVE' || !weather.isTempSafe) weatherIcon = '🌡️';
       else if (weather.tempVal < 23) weatherIcon = '🌤️';
 
@@ -158,7 +171,7 @@ export default function FloatingMapCard({
       });
     }
     return days;
-  }, [asset, activeScenario, isEn]);
+  }, [asset, activeScenario, isEn, liveDays]);
 
   const fallbackWeather = getSiteWeather(asset, activeScenario, activeDay);
   const waterAdvisory = getWaterAdvisory(asset);
@@ -166,7 +179,7 @@ export default function FloatingMapCard({
   const categoryIcon = getCategoryIconChar(asset);
   const hasWater = isWaterAsset(asset);
 
-  // Fetch live Open-Meteo / Tomorrow.io forecast for selected day (0..3)
+  // Fetch live Open-Meteo / Tomorrow.io forecast for selected day (0..3) and full 4-day array (BUG-17)
   useEffect(() => {
     let isMounted = true;
     if (activeScenario === 'NORMAL') {
@@ -175,8 +188,16 @@ export default function FloatingMapCard({
           if (isMounted && data) setLiveWeather(data);
         })
         .catch(() => {});
+      if (asset?.lat != null && asset?.lng != null) {
+        WeatherService.fetchOpenMeteoForecast(asset.lat, asset.lng)
+          .then((days) => {
+            if (isMounted && Array.isArray(days)) setLiveDays(days);
+          })
+          .catch(() => {});
+      }
     } else {
       setLiveWeather(null);
+      setLiveDays(null);
     }
     return () => { isMounted = false; };
   }, [asset?.id, activeDay, activeScenario]);
@@ -249,9 +270,7 @@ export default function FloatingMapCard({
     ? (isEn ? `${asset.trail_length_km} km (${asset.difficulty || 'Easy'})` : `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})`)
     : (isEn ? (asset.difficulty || 'Easy Loop Trail') : `${asset.difficulty || 'מסלול קל'} · מעגלי`);
 
-  const strollerLabel = asset.stroller_accessible
-    ? (isEn ? 'Stroller Friendly' : 'נגיש לעגלות')
-    : (isEn ? 'No Strollers' : 'ללא עגלות');
+  const accessInfo = evaluateSiteAccessibility(asset, undefined, { lang });
 
   const ageLabel = isEn
     ? (asset.min_age === 0 ? 'Ages 0+ (Stroller)' : `Ages ${asset.min_age}+`)
@@ -285,7 +304,7 @@ export default function FloatingMapCard({
 
   return (
     <div
-      className={`fixed top-20 left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[88vh] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
+      className={`fixed top-[108px] left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-124px)] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
       style={{ direction: isEn ? 'ltr' : 'rtl' }}
     >
       {/* ── 1. Compact Header: Title, Region, Single Drive Time Pill, Heart & Close ── */}
@@ -478,12 +497,13 @@ export default function FloatingMapCard({
         const hero = getRegionHeroTheme(asset);
         const verdictPill = (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md shadow-sm ${
+            data-testid="hero-verdict-pill"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-md text-pure-white ${
               isSafe && !isWarning
-                ? 'bg-[#145A3E]/90 text-white'
+                ? 'bg-[#145A3E]'
                 : isWarning
-                  ? 'bg-amber-600/95 text-white'
-                  : 'bg-red-700/95 text-white'
+                  ? 'bg-amber-600'
+                  : 'bg-red-700'
             }`}
           >
             {isSafe && !isWarning
@@ -601,13 +621,16 @@ export default function FloatingMapCard({
                 <span className="shrink-0">{ageBadge.icon}</span>
                 <span className="truncate">{ageLabel}</span>
               </div>
-              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
-                asset.stroller_accessible
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : theme.boxBg
-              }`} title={isEn ? 'Service & guide dogs permitted by Israeli law' : 'כלבי שירות ונחייה מותרים בכניסה לפי חוק שוויון זכויות'}>
-                <span className="shrink-0">♿</span>
-                <span className="truncate">{asset.stroller_accessible ? (isEn ? 'Accessible · 🦮' : 'נגיש · 🦮 שירות') : strollerLabel}</span>
+              <div
+                data-testid="accessibility-fact-badge"
+                data-wheelchair-status={accessInfo.wheelchair}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
+                  accessInfo.badgeClass || theme.boxBg
+                }`}
+                title={accessInfo.tooltip}
+              >
+                <span className="shrink-0" aria-hidden="true">{accessInfo.badgeIcon}</span>
+                <span className="truncate">{accessInfo.badgeLabel}</span>
               </div>
               <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
                 <span className="shrink-0">🚶</span>
