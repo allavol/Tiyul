@@ -24,6 +24,7 @@ import { buildWhatsAppShareUrl } from '../services/FavoritesService';
 import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
+import { getSiteCellularCoverage } from '../services/CellularCoverageService';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -59,8 +60,9 @@ export default function FloatingMapCard({
   const [alternatives, setAlternatives] = useState([]);
   const [imgFailed, setImgFailed] = useState(false);
   const [alertCheck, setAlertCheck] = useState({ loading: true, result: null });
+  const [cellular, setCellular] = useState(null);
 
-  // Reset transient states when switching sites & run non-blocking live alerts check (F18)
+  // Reset transient states when switching sites & run non-blocking live alerts + cellular check (F18 + F20)
   useEffect(() => {
     setImgFailed(false);
     setActiveTab('overview');
@@ -73,6 +75,13 @@ export default function FloatingMapCard({
       })
       .catch(() => {
         if (active) setAlertCheck({ loading: false, result: null });
+      });
+    getSiteCellularCoverage(asset, { lang })
+      .then((info) => {
+        if (active) setCellular(info);
+      })
+      .catch(() => {
+        if (active) setCellular(null);
       });
     return () => { active = false; };
   }, [asset?.id, lang]);
@@ -627,6 +636,37 @@ export default function FloatingMapCard({
               <p className={`text-[11.5px] leading-relaxed line-clamp-3 ${theme.subTextColor}`}>
                 {isEn ? asset.description_en : asset.description}
               </p>
+            )}
+
+            {/* Compact Government Cellular Coverage Strip (F20 — data.gov.il + MoC Ookla Map) */}
+            {cellular && (
+              <div
+                data-testid="cellular-coverage-row"
+                data-cellular-level={cellular.level}
+                className={`flex items-center justify-between gap-2 px-2 py-1 rounded-lg border text-[10px] font-bold ${cellular.badgeClass}`}
+                title={
+                  isEn
+                    ? `Estimated from ${cellular.nearestKm ?? '?'} km to nearest active outdoor antenna (data.gov.il)${cellular.carriers?.length ? ` · ${cellular.carriers.join(', ')}` : ''}. Terrain (canyons/caves) may block signal.`
+                    : `הערכה לפי מרחק של ${cellular.nearestKm ?? '?'} ק״מ מאנטנה חיצונית פעילה (data.gov.il)${cellular.carriers?.length ? ` · ${cellular.carriers.join(', ')}` : ''}. ערוצי נחלים ומצוקים עלולים להחליש קליטה.`
+                }
+              >
+                <span className="flex items-center gap-1 min-w-0 truncate">
+                  <span className="shrink-0">📶</span>
+                  <span className="truncate">
+                    {isEn ? `Signal: ${cellular.shortLabel}` : `קליטה: ${cellular.shortLabel}`}
+                    {cellular.techs?.length > 0 ? ` · ${cellular.techs[0]}` : ''}
+                    {cellular.nearestKm != null ? (isEn ? ` (${cellular.nearestKm} km)` : ` (${cellular.nearestKm} ק״מ מאנטנה)`) : ''}
+                  </span>
+                </span>
+                <a
+                  href={cellular.officialMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 underline underline-offset-2 hover:opacity-80"
+                >
+                  {isEn ? 'MoC Map ↗' : 'מפת קליטה ↗'}
+                </a>
+              </div>
             )}
 
             {/* Compact 4-day peek + jump to Forecast & Hours tab */}

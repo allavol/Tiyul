@@ -1,0 +1,1852 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-23T12:23:03Z",
+  "source": {
+    "name_he": "מאגר אנטנות סלולריות פעילות (data.gov.il)",
+    "name_en": "Active Cellular Antennas Registry (data.gov.il)",
+    "dataset_url": "https://data.gov.il/dataset/antennaactive",
+    "official_map_url": "https://israelmoc.cellmaps.com/?page=Map",
+    "resource_id": "8935c8e5-ec77-421f-af86-d970583195f8"
+  },
+  "stats": {
+    "total_records_scanned": 8614,
+    "outdoor_antennas_used": 6989,
+    "sites_total": 129,
+    "tiers": {
+      "good": 104,
+      "partial": 14,
+      "weak": 11,
+      "unknown": 0
+    }
+  },
+  "methodology": {
+    "good_max_km": 2.5,
+    "partial_max_km": 5.5,
+    "indoor_excluded": true
+  },
+  "sites": {
+    "101": {
+      "level": "good",
+      "nearest_km": 1.15,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "102": {
+      "level": "good",
+      "nearest_km": 0.14,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "103": {
+      "level": "good",
+      "nearest_km": 1.18,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "104": {
+      "level": "good",
+      "nearest_km": 0.77,
+      "antennas_3km": 17,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "105": {
+      "level": "good",
+      "nearest_km": 1.14,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "106": {
+      "level": "good",
+      "nearest_km": 1.33,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "107": {
+      "level": "good",
+      "nearest_km": 0.57,
+      "antennas_3km": 20,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "201": {
+      "level": "good",
+      "nearest_km": 1.15,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "202": {
+      "level": "good",
+      "nearest_km": 0.48,
+      "antennas_3km": 8,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "203": {
+      "level": "good",
+      "nearest_km": 1.86,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "204": {
+      "level": "good",
+      "nearest_km": 0.79,
+      "antennas_3km": 15,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "205": {
+      "level": "good",
+      "nearest_km": 1.74,
+      "antennas_3km": 31,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "206": {
+      "level": "good",
+      "nearest_km": 0.6,
+      "antennas_3km": 19,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "207": {
+      "level": "good",
+      "nearest_km": 1.05,
+      "antennas_3km": 7,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "208": {
+      "level": "good",
+      "nearest_km": 1.16,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "209": {
+      "level": "good",
+      "nearest_km": 0.18,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "210": {
+      "level": "good",
+      "nearest_km": 0.26,
+      "antennas_3km": 11,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "211": {
+      "level": "good",
+      "nearest_km": 0.37,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "212": {
+      "level": "good",
+      "nearest_km": 0.3,
+      "antennas_3km": 226,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "213": {
+      "level": "good",
+      "nearest_km": 1.08,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "301": {
+      "level": "good",
+      "nearest_km": 0.36,
+      "antennas_3km": 7,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "302": {
+      "level": "good",
+      "nearest_km": 2.36,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "303": {
+      "level": "good",
+      "nearest_km": 0.98,
+      "antennas_3km": 19,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "304": {
+      "level": "good",
+      "nearest_km": 0.75,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "305": {
+      "level": "partial",
+      "nearest_km": 2.88,
+      "antennas_3km": 1,
+      "carriers": [
+        "סלקום",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "306": {
+      "level": "partial",
+      "nearest_km": 2.6,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "501": {
+      "level": "good",
+      "nearest_km": 0.22,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "502": {
+      "level": "good",
+      "nearest_km": 1.39,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פלאפון"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "503": {
+      "level": "good",
+      "nearest_km": 0.48,
+      "antennas_3km": 7,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "504": {
+      "level": "good",
+      "nearest_km": 0.88,
+      "antennas_3km": 19,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "505": {
+      "level": "partial",
+      "nearest_km": 2.97,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "506": {
+      "level": "partial",
+      "nearest_km": 2.9,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "507": {
+      "level": "good",
+      "nearest_km": 1.36,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "601": {
+      "level": "good",
+      "nearest_km": 0.44,
+      "antennas_3km": 13,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "602": {
+      "level": "good",
+      "nearest_km": 0.26,
+      "antennas_3km": 15,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "603": {
+      "level": "good",
+      "nearest_km": 0.31,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "604": {
+      "level": "good",
+      "nearest_km": 0.48,
+      "antennas_3km": 17,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "611": {
+      "level": "good",
+      "nearest_km": 1.34,
+      "antennas_3km": 13,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "612": {
+      "level": "good",
+      "nearest_km": 1.13,
+      "antennas_3km": 16,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "613": {
+      "level": "good",
+      "nearest_km": 2.06,
+      "antennas_3km": 9,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "614": {
+      "level": "good",
+      "nearest_km": 1.06,
+      "antennas_3km": 25,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "621": {
+      "level": "good",
+      "nearest_km": 1.57,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "622": {
+      "level": "good",
+      "nearest_km": 0.49,
+      "antennas_3km": 26,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "623": {
+      "level": "partial",
+      "nearest_km": 2.65,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "624": {
+      "level": "good",
+      "nearest_km": 0.87,
+      "antennas_3km": 8,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "625": {
+      "level": "partial",
+      "nearest_km": 4.05,
+      "antennas_3km": 0,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "626": {
+      "level": "good",
+      "nearest_km": 0.53,
+      "antennas_3km": 22,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "627": {
+      "level": "weak",
+      "nearest_km": 5.67,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "631": {
+      "level": "good",
+      "nearest_km": 0.18,
+      "antennas_3km": 150,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "632": {
+      "level": "good",
+      "nearest_km": 0.7,
+      "antennas_3km": 82,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "633": {
+      "level": "good",
+      "nearest_km": 0.46,
+      "antennas_3km": 237,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "634": {
+      "level": "good",
+      "nearest_km": 0.22,
+      "antennas_3km": 68,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "701": {
+      "level": "good",
+      "nearest_km": 0.86,
+      "antennas_3km": 25,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "702": {
+      "level": "good",
+      "nearest_km": 0.81,
+      "antennas_3km": 41,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "703": {
+      "level": "good",
+      "nearest_km": 1.04,
+      "antennas_3km": 12,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "705": {
+      "level": "weak",
+      "nearest_km": 20.99,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "706": {
+      "level": "weak",
+      "nearest_km": 19.26,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "707": {
+      "level": "weak",
+      "nearest_km": 14.87,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "708": {
+      "level": "partial",
+      "nearest_km": 4.98,
+      "antennas_3km": 0,
+      "carriers": [
+        "פלאפון"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "709": {
+      "level": "partial",
+      "nearest_km": 3.69,
+      "antennas_3km": 0,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "704": {
+      "level": "good",
+      "nearest_km": 0.16,
+      "antennas_3km": 15,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "801": {
+      "level": "good",
+      "nearest_km": 1.76,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "802": {
+      "level": "good",
+      "nearest_km": 0.73,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "803": {
+      "level": "good",
+      "nearest_km": 2.28,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "804": {
+      "level": "partial",
+      "nearest_km": 2.85,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "805": {
+      "level": "weak",
+      "nearest_km": 10.27,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "901": {
+      "level": "good",
+      "nearest_km": 0.93,
+      "antennas_3km": 1,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "902": {
+      "level": "good",
+      "nearest_km": 0.98,
+      "antennas_3km": 8,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "903": {
+      "level": "partial",
+      "nearest_km": 3.15,
+      "antennas_3km": 0,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "904": {
+      "level": "good",
+      "nearest_km": 1.11,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "905": {
+      "level": "good",
+      "nearest_km": 1.01,
+      "antennas_3km": 15,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "906": {
+      "level": "good",
+      "nearest_km": 0.65,
+      "antennas_3km": 29,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "907": {
+      "level": "good",
+      "nearest_km": 0.69,
+      "antennas_3km": 28,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "908": {
+      "level": "good",
+      "nearest_km": 0.34,
+      "antennas_3km": 51,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "909": {
+      "level": "good",
+      "nearest_km": 0.77,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "910": {
+      "level": "good",
+      "nearest_km": 0.62,
+      "antennas_3km": 18,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "911": {
+      "level": "good",
+      "nearest_km": 1.78,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "912": {
+      "level": "good",
+      "nearest_km": 2.2,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "913": {
+      "level": "good",
+      "nearest_km": 2.16,
+      "antennas_3km": 2,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "914": {
+      "level": "good",
+      "nearest_km": 1.02,
+      "antennas_3km": 8,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "915": {
+      "level": "good",
+      "nearest_km": 2.33,
+      "antennas_3km": 8,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "916": {
+      "level": "good",
+      "nearest_km": 1.04,
+      "antennas_3km": 19,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "917": {
+      "level": "weak",
+      "nearest_km": 11.1,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "918": {
+      "level": "weak",
+      "nearest_km": 11.82,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "919": {
+      "level": "weak",
+      "nearest_km": 13.38,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "920": {
+      "level": "weak",
+      "nearest_km": 5.9,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "921": {
+      "level": "weak",
+      "nearest_km": 10.59,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "922": {
+      "level": "weak",
+      "nearest_km": 6.02,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "108": {
+      "level": "good",
+      "nearest_km": 0.83,
+      "antennas_3km": 29,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "109": {
+      "level": "good",
+      "nearest_km": 0.86,
+      "antennas_3km": 27,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "110": {
+      "level": "good",
+      "nearest_km": 1.58,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "111": {
+      "level": "good",
+      "nearest_km": 0.71,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "112": {
+      "level": "good",
+      "nearest_km": 0.66,
+      "antennas_3km": 60,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "113": {
+      "level": "good",
+      "nearest_km": 0.69,
+      "antennas_3km": 19,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "114": {
+      "level": "good",
+      "nearest_km": 0.03,
+      "antennas_3km": 42,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "850": {
+      "level": "good",
+      "nearest_km": 0.91,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "851": {
+      "level": "good",
+      "nearest_km": 0.1,
+      "antennas_3km": 7,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "852": {
+      "level": "good",
+      "nearest_km": 0.95,
+      "antennas_3km": 18,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "853": {
+      "level": "good",
+      "nearest_km": 0.34,
+      "antennas_3km": 55,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "854": {
+      "level": "good",
+      "nearest_km": 0.66,
+      "antennas_3km": 20,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "855": {
+      "level": "good",
+      "nearest_km": 0.24,
+      "antennas_3km": 10,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "856": {
+      "level": "good",
+      "nearest_km": 1.13,
+      "antennas_3km": 9,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "857": {
+      "level": "good",
+      "nearest_km": 1.34,
+      "antennas_3km": 12,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "858": {
+      "level": "good",
+      "nearest_km": 0.04,
+      "antennas_3km": 27,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "859": {
+      "level": "good",
+      "nearest_km": 0.7,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "860": {
+      "level": "good",
+      "nearest_km": 2.29,
+      "antennas_3km": 1,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "861": {
+      "level": "good",
+      "nearest_km": 0.32,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "862": {
+      "level": "good",
+      "nearest_km": 2.37,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "863": {
+      "level": "partial",
+      "nearest_km": 4.02,
+      "antennas_3km": 0,
+      "carriers": [
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "864": {
+      "level": "good",
+      "nearest_km": 0.83,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "866": {
+      "level": "good",
+      "nearest_km": 1.56,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "867": {
+      "level": "partial",
+      "nearest_km": 5.49,
+      "antennas_3km": 0,
+      "carriers": [],
+      "techs": []
+    },
+    "868": {
+      "level": "partial",
+      "nearest_km": 3.51,
+      "antennas_3km": 0,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "869": {
+      "level": "good",
+      "nearest_km": 0.07,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "870": {
+      "level": "good",
+      "nearest_km": 1.75,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "871": {
+      "level": "good",
+      "nearest_km": 0.84,
+      "antennas_3km": 9,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "872": {
+      "level": "good",
+      "nearest_km": 0.6,
+      "antennas_3km": 24,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "873": {
+      "level": "good",
+      "nearest_km": 1.14,
+      "antennas_3km": 7,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "874": {
+      "level": "good",
+      "nearest_km": 0.53,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "875": {
+      "level": "good",
+      "nearest_km": 1.19,
+      "antennas_3km": 38,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "876": {
+      "level": "good",
+      "nearest_km": 0.53,
+      "antennas_3km": 9,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "877": {
+      "level": "partial",
+      "nearest_km": 3.32,
+      "antennas_3km": 0,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "878": {
+      "level": "good",
+      "nearest_km": 2.04,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "879": {
+      "level": "good",
+      "nearest_km": 0.94,
+      "antennas_3km": 4,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "880": {
+      "level": "good",
+      "nearest_km": 2.14,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "4G",
+        "3G"
+      ]
+    },
+    "881": {
+      "level": "good",
+      "nearest_km": 1.99,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "882": {
+      "level": "good",
+      "nearest_km": 1.85,
+      "antennas_3km": 6,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "883": {
+      "level": "good",
+      "nearest_km": 2.2,
+      "antennas_3km": 3,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    },
+    "884": {
+      "level": "good",
+      "nearest_km": 0.95,
+      "antennas_3km": 5,
+      "carriers": [
+        "סלקום",
+        "פלאפון",
+        "פרטנר"
+      ],
+      "techs": [
+        "5G",
+        "4G",
+        "3G"
+      ]
+    }
+  }
+}

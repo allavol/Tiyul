@@ -1,0 +1,40 @@
+name: Refresh Cellular Coverage (F20)
+
+on:
+  schedule:
+    # Runs weekly at $0 cost to refresh public/cellular_coverage.json from data.gov.il
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-cellular:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch official cellular antenna coverage from data.gov.il
+        run: python scripts/fetch_cellular_coverage.py
+
+      - name: Validate cellular coverage unit tests
+        run: python -m unittest tests/test_cellular_coverage.py
+
+      - name: Commit updated cellular_coverage.json if changed
+        run: |
+          if [ -n "$(git status --porcelain public/cellular_coverage.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/cellular_coverage.json
+            git commit -m "chore(cellular): refresh public/cellular_coverage.json [skip ci]"
+            git push
+          else
+            echo "No cellular coverage changes."
+          fi
