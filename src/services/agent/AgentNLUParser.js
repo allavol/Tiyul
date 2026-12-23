@@ -2268,7 +2268,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|מטמון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|עולה|כרטיס|כרטיסים|מנוי|מטמון|קליטה|סלולר|סלולרי|סלולרית|אנטנה|מפה סלולרית|אחר לגמרי|משהו אחר|שכחתי|תמליץ|המלצה|המלצות|כיפי|קרוב אלי|לא בא לי|לא רוצה את|לא מעניין|תגוון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one
@@ -2388,5 +2388,115 @@ export function isDesertFloodInquiry(message) {
   if (floodInDesertRegex.test(lower)) return true;
 
   return false;
+}
+
+/**
+ * Detects whether the user is asking about entry fees / pricing / tickets / Matmon pass
+ * (e.g. "כמה עולה כניסה לקיסריה?", "האם מצדה בתשלום?", "יש דמי כניסה לתל דן?")
+ */
+export function isFeeInquiry(message) {
+  if (!message || typeof message !== 'string') return false;
+  const lower = message.toLowerCase().trim();
+  return (
+    /(?:כמה\s+עולה|מה\s+המחיר|מהי\s+העלות|מה\s+עלות|דמי\s+כניסה|עלות\s+כניסה|מחיר\s+כניסה|כרטיס\s+כניסה|כרטיסים|מנוי\s+מטמון|מקבלים\s+מטמון|יש\s+תשלום|צריך\s+לשלם|האם\s+בתשלום|הכניסה\s+בתשלום|הכניסה\s+חינם|זה\s+חינם|האם\s+חינם|בחינם\s+ל|עולה\s+כסף|עולה\s+כניסה|מחיר\s+ל|עלות\s+ל|בתשלום\?|חינם\?)/.test(lower) ||
+    /\b(?:entry\s+fee|ticket\s+price|how\s+much|admission|cost\s+to\s+enter|matmon)\b/i.test(lower)
+  );
+}
+
+/**
+ * Detects whether the user is asking about cellular reception / mobile coverage / signal
+ * (e.g. "יש קליטה סלולרית במצדה?", "יש שם קליטה?", "מה עם קליטת פלאפון בעין גדי?")
+ */
+export function isReceptionInquiry(message) {
+  if (!message || typeof message !== 'string') return false;
+  const lower = message.toLowerCase().trim();
+  return (
+    /(?:קליטה|סלולרית|סלולרי|סלולר|אנטנה|קליטת\s+(?:טלפון|פלאפון|נייד|רשת)|יש\s+קו\b|יש\s+אינטרנט|חיבור\s+סלולרי|כיסוי\s+סלולרי|מפה\s+סלולרית)/.test(lower) ||
+    /\b(?:cell\s*(?:reception|service|signal|coverage)|cellular|mobile\s+(?:signal|coverage|reception)|phone\s+signal)\b/i.test(lower)
+  );
+}
+
+/**
+ * Detects mid-chat rejection, pagination ("more options"), or "forgot what I asked / give me something different" intents.
+ * Excludes water-avoidance phrases like "לא בא לי להירטב".
+ * @returns {{ isMoreOrReject: boolean, isStrongReset: boolean }}
+ */
+export function isRejectionOrMoreIntent(message) {
+  if (!message || typeof message !== 'string') {
+    return { isMoreOrReject: false, isStrongReset: false };
+  }
+  const lower = message.toLowerCase().trim();
+
+  // Exclude water-avoidance phrases that happen to contain "לא בא לי"
+  const scrubbed = lower
+    .replace(/לא\s+בא\s+לי\s+להי?רטב/g, '')
+    .replace(/לא\s+בא\s+לי\s+למים/g, '')
+    .replace(/לא\s+בא\s+לנו\s+להי?רטב/g, '');
+
+  const isPagination = (
+    /(?:^|\s)עוד\s+(?:אפשרויות|מסלולים|הצעות|אתרים|רעיונות|משהו)/.test(scrubbed) ||
+    scrubbed === 'עוד' ||
+    scrubbed.includes('הצג עוד') ||
+    scrubbed.includes('תציע עוד') ||
+    scrubbed.includes('הבא') ||
+    scrubbed.includes('נוספים') ||
+    scrubbed.includes('אפשרויות נוספות') ||
+    scrubbed.includes('עוד אופציות') ||
+    scrubbed.includes('עוד מקומות') ||
+    scrubbed.includes('מסלולים אחרים') ||
+    scrubbed.includes('אתרים אחרים')
+  );
+
+  const isRejection = (
+    scrubbed.includes('משהו אחר') ||
+    scrubbed.includes('אחר לגמרי') ||
+    scrubbed.includes('משהו שונה') ||
+    scrubbed.includes('משהו חדש') ||
+    scrubbed.includes('אופציה אחרת') ||
+    scrubbed.includes('אופציות אחרות') ||
+    scrubbed.includes('הצעה אחרת') ||
+    scrubbed.includes('הצעות אחרות') ||
+    scrubbed.includes('הצעות שונות') ||
+    scrubbed.includes('תן לי אחר') ||
+    scrubbed.includes('תן אחר') ||
+    scrubbed.includes('לא בא לי על') ||
+    scrubbed.includes('לא בא לי את') ||
+    scrubbed.includes('לא בא לי אף') ||
+    scrubbed.includes('לא בא לי כלום') ||
+    scrubbed.includes('לא בא לי על כל') ||
+    scrubbed.includes('לא רוצה את מה') ||
+    scrubbed.includes('לא אהבתי') ||
+    scrubbed.includes('לא מתאים לי') ||
+    scrubbed.includes('לא מעניין') ||
+    scrubbed.includes('שום דבר מאלה') ||
+    scrubbed.includes('אף אחד מאלה') ||
+    scrubbed.includes('החלף') ||
+    scrubbed.includes('תחליף') ||
+    scrubbed.includes('רענן') ||
+    scrubbed.includes('תגוון') ||
+    scrubbed.includes('אחרים') ||
+    scrubbed.includes('חדשים') ||
+    scrubbed.includes('שכחתי את מה ששאלתי') ||
+    scrubbed.includes('שכחתי מה שאלתי') ||
+    scrubbed.includes('שכחתי מה רציתי') ||
+    scrubbed.includes('משהו כיפי') ||
+    scrubbed.includes('תמליץ לי על משהו') ||
+    /\b(?:something\s+else|different\s+(?:trail|option|suggestion|one)|more\s+options|show\s+others)\b/i.test(scrubbed)
+  );
+
+  const isStrongReset = (
+    scrubbed.includes('אחר לגמרי') ||
+    scrubbed.includes('לא בא לי על כל') ||
+    scrubbed.includes('שכחתי את מה ששאלתי') ||
+    scrubbed.includes('שכחתי מה שאלתי') ||
+    scrubbed.includes('שכחתי מה רציתי') ||
+    scrubbed.includes('משהו כיפי קרוב אלי') ||
+    scrubbed.includes('תמליץ לי על משהו כיפי')
+  );
+
+  return {
+    isMoreOrReject: isPagination || isRejection,
+    isStrongReset,
+  };
 }
 

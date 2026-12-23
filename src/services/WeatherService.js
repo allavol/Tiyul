@@ -7,12 +7,118 @@
  * 2. Tier 2: Open-Meteo Live API (100% Free, NO API Key needed, 0$ cost, live Israeli weather)
  * 3. Tier 3: Deterministic Regional Simulation (Offline bunker fallback, 100% uptime)
  * 
- * Includes 30-min in-memory and sessionStorage caching.
+ * Includes 20-min in-memory and sessionStorage caching, in-flight request
+ * deduplication, and HTTP 429 cooldown/backoff.
  * Full transparency: provides `isLive`, `isSimulated`, `source`, and `badgeText`.
  */
 
-const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes cache per coordinate
+const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes cache per rounded coordinate
+const COOLDOWN_BASE_MS = 60 * 1000; // 60 seconds base cooldown on HTTP 429
+const COOLDOWN_MAX_MS = 5 * 60 * 1000; // 5 minutes max backoff cap
+const COOLDOWN_STORAGE_KEY = 'open_meteo_cooldown_until';
+
 const memoryCache = new Map();
+const inFlightRequests = new Map();
+let openMeteoCooldownUntil = 0;
+let openMeteoConsecutive429 = 0;
+
+function getSessionStorage() {
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      return sessionStorage;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getCoordKey(lat, lng) {
+  return `${Number(lat).toFixed(2)},${Number(lng).toFixed(2)}`;
+}
+
+function readCachedForecast(coordKey, now = Date.now()) {
+  if (memoryCache.has(coordKey)) {
+    const cached = memoryCache.get(coordKey);
+    if (cached && now - cached.timestamp < CACHE_TTL_MS) {
+      return cached.days;
+    }
+    memoryCache.delete(coordKey);
+  }
+
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      const rawStored = storage.getItem(`weather_forecast_${coordKey}`);
+      if (rawStored) {
+        const parsed = JSON.parse(rawStored);
+        if (parsed && now - parsed.timestamp < CACHE_TTL_MS && Array.isArray(parsed.days)) {
+          memoryCache.set(coordKey, parsed);
+          return parsed.days;
+        }
+        storage.removeItem(`weather_forecast_${coordKey}`);
+      }
+    } catch (e) {}
+  }
+
+  return null;
+}
+
+function writeCachedForecast(coordKey, days, now = Date.now()) {
+  const cacheObj = { timestamp: now, days };
+  memoryCache.set(coordKey, cacheObj);
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      storage.setItem(`weather_forecast_${coordKey}`, JSON.stringify(cacheObj));
+    } catch (e) {}
+  }
+}
+
+function getCooldownUntil() {
+  if (openMeteoCooldownUntil > 0) return openMeteoCooldownUntil;
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      const raw = Number(storage.getItem(COOLDOWN_STORAGE_KEY));
+      if (Number.isFinite(raw) && raw > Date.now()) {
+        openMeteoCooldownUntil = raw;
+      }
+    } catch (e) {}
+  }
+  return openMeteoCooldownUntil;
+}
+
+function activateRateLimitCooldown(retryAfterHeader = null) {
+  const wasCoolingDown = Date.now() < getCooldownUntil();
+  openMeteoConsecutive429 += 1;
+  let cooldownMs = Math.min(COOLDOWN_BASE_MS * Math.pow(2, openMeteoConsecutive429 - 1), COOLDOWN_MAX_MS);
+  if (retryAfterHeader) {
+    const parsedSeconds = Number(retryAfterHeader);
+    if (Number.isFinite(parsedSeconds) && parsedSeconds > 0) {
+      cooldownMs = Math.min(Math.max(parsedSeconds * 1000, 30 * 1000), 10 * 60 * 1000);
+    }
+  }
+  openMeteoCooldownUntil = Date.now() + cooldownMs;
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      storage.setItem(COOLDOWN_STORAGE_KEY, String(openMeteoCooldownUntil));
+    } catch (e) {}
+  }
+  if (!wasCoolingDown) {
+    console.warn(`Open-Meteo HTTP 429 received; entering ${Math.round(cooldownMs / 1000)}s cooldown and using fallback forecast.`);
+  }
+}
+
+function resetRateLimitCooldown() {
+  openMeteoCooldownUntil = 0;
+  openMeteoConsecutive429 = 0;
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      storage.removeItem(COOLDOWN_STORAGE_KEY);
+    } catch (e) {}
+  }
+}
 
 // Tomorrow.io Weather Codes mapping to Hebrew human-readable conditions
 const TOMORROW_CODE_MAP = {
@@ -73,42 +179,98 @@ export class WeatherService {
   }
 
   /**
+   * Clear in-memory, in-flight, sessionStorage cache and 429 cooldown state (primarily for tests)
+   */
+  static clearCache() {
+    memoryCache.clear();
+    inFlightRequests.clear();
+    resetRateLimitCooldown();
+    const storage = getSessionStorage();
+    if (storage) {
+      try {
+        const toRemove = [];
+        for (let i = 0; i < storage.length; i++) {
+          const key = storage.key(i);
+          if (key && key.startsWith('weather_forecast_')) {
+            toRemove.push(key);
+          }
+        }
+        toRemove.forEach((k) => storage.removeItem(k));
+      } catch (e) {}
+    }
+  }
+
+  /**
    * Fetch weather forecast using Open-Meteo (100% Free, No API Key, $0 Cost)
-   * @param {number} lat 
-   * @param {number} lng 
+   * Includes 20-min cache check, in-flight request deduplication, and HTTP 429 cooldown/backoff.
+   * @param {number} lat
+   * @param {number} lng
    * @returns {Promise<Array|null>} daily array of forecast items
    */
   static async fetchOpenMeteoForecast(lat, lng) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
-    try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto`;
-      const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
-      if (!response.ok) return null;
-      const data = await response.json();
-      const daily = data?.daily;
-      if (!daily || !daily.time || daily.time.length === 0) return null;
+    const coordKey = getCoordKey(lat, lng);
+    const now = Date.now();
 
-      const days = [];
-      for (let i = 0; i < daily.time.length; i++) {
-        days.push({
-          source: 'Open-Meteo Live',
-          tempMax: Math.round(daily.temperature_2m_max?.[i] ?? 26),
-          tempMin: Math.round(daily.temperature_2m_min?.[i] ?? 18),
-          precipProb: daily.precipitation_probability_max?.[i] ?? 0,
-          windSpeedKmh: Math.round(daily.wind_speed_10m_max?.[i] ?? 15),
-          weatherCode: daily.weather_code?.[i] ?? 0,
-          conditionDesc: WMO_CODE_MAP[daily.weather_code?.[i]] || 'בהיר ונעים',
-          humidity: 50,
-        });
-      }
-      return days;
-    } catch (err) {
-      console.warn('Open-Meteo live fetch failed, using fallback:', err.message);
+    // 1. Check cache before touching the network
+    const cached = readCachedForecast(coordKey, now);
+    if (cached) return cached;
+
+    // 2. Respect HTTP 429 cooldown window (no spam during rate-limit backoff)
+    if (now < getCooldownUntil()) {
       return null;
-    } finally {
-      clearTimeout(timer);
     }
+
+    // 3. Deduplicate concurrent in-flight requests for the same rounded coordinate
+    const flightKey = `openmeteo:${coordKey}`;
+    if (inFlightRequests.has(flightKey)) {
+      return inFlightRequests.get(flightKey);
+    }
+
+    const requestPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2000);
+      try {
+        const roundedLat = Number(lat).toFixed(2);
+        const roundedLng = Number(lng).toFixed(2);
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${roundedLat}&longitude=${roundedLng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto`;
+        const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
+        if (response.status === 429) {
+          const retryAfter = response.headers?.get?.('retry-after') || null;
+          activateRateLimitCooldown(retryAfter);
+          return null;
+        }
+        if (!response.ok) return null;
+        const data = await response.json();
+        const daily = data?.daily;
+        if (!daily || !daily.time || daily.time.length === 0) return null;
+
+        const days = [];
+        for (let i = 0; i < daily.time.length; i++) {
+          days.push({
+            source: 'Open-Meteo Live',
+            tempMax: Math.round(daily.temperature_2m_max?.[i] ?? 26),
+            tempMin: Math.round(daily.temperature_2m_min?.[i] ?? 18),
+            precipProb: daily.precipitation_probability_max?.[i] ?? 0,
+            windSpeedKmh: Math.round(daily.wind_speed_10m_max?.[i] ?? 15),
+            weatherCode: daily.weather_code?.[i] ?? 0,
+            conditionDesc: WMO_CODE_MAP[daily.weather_code?.[i]] || 'בהיר ונעים',
+            humidity: 50,
+          });
+        }
+        resetRateLimitCooldown();
+        writeCachedForecast(coordKey, days);
+        return days;
+      } catch (err) {
+        console.warn('Open-Meteo live fetch failed, using fallback:', err.message);
+        return null;
+      } finally {
+        clearTimeout(timer);
+        inFlightRequests.delete(flightKey);
+      }
+    })();
+
+    inFlightRequests.set(flightKey, requestPromise);
+    return requestPromise;
   }
 
   /**
@@ -299,52 +461,40 @@ export class WeatherService {
       return this.getSimulatedForecast(asset, dayIndex);
     }
 
-    const coordKey = `${asset.lat.toFixed(3)},${asset.lng.toFixed(3)}`;
-    const cacheKey = `weather_forecast_${coordKey}`;
+    const coordKey = getCoordKey(asset.lat, asset.lng);
     const now = Date.now();
 
-    let forecastDays = null;
+    // 1. Check in-memory and sessionStorage cache (20-min TTL)
+    let forecastDays = readCachedForecast(coordKey, now);
 
-    // 1. Check in-memory cache
-    if (memoryCache.has(coordKey)) {
-      const cached = memoryCache.get(coordKey);
-      if (now - cached.timestamp < CACHE_TTL_MS) {
-        forecastDays = cached.days;
-      }
-    }
-
-    // 2. Check sessionStorage
+    // 2. Fetch live data with in-flight deduplication
     if (!forecastDays) {
-      try {
-        const rawStored = sessionStorage.getItem(cacheKey);
-        if (rawStored) {
-          const parsed = JSON.parse(rawStored);
-          if (now - parsed.timestamp < CACHE_TTL_MS) {
-            forecastDays = parsed.days;
-            memoryCache.set(coordKey, parsed);
+      const siteFlightKey = `site:${coordKey}`;
+      if (inFlightRequests.has(siteFlightKey)) {
+        forecastDays = await inFlightRequests.get(siteFlightKey);
+      } else {
+        const fetchPromise = (async () => {
+          let result = null;
+          const tomorrowKey = this.getTomorrowApiKey();
+          if (tomorrowKey) {
+            result = await this.fetchTomorrowForecast(asset.lat, asset.lng, tomorrowKey);
           }
-        }
-      } catch (e) {}
-    }
 
-    // 3. Fetch live data
-    if (!forecastDays) {
-      const tomorrowKey = this.getTomorrowApiKey();
-      if (tomorrowKey) {
-        forecastDays = await this.fetchTomorrowForecast(asset.lat, asset.lng, tomorrowKey);
-      }
+          // If no Tomorrow.io or it failed, use Open-Meteo Free Tier ($0 cost)
+          if (!result) {
+            result = await this.fetchOpenMeteoForecast(asset.lat, asset.lng);
+          }
 
-      // If no Tomorrow.io or it failed, use Open-Meteo Free Tier ($0 cost)
-      if (!forecastDays) {
-        forecastDays = await this.fetchOpenMeteoForecast(asset.lat, asset.lng);
-      }
+          if (result && result.length > 0) {
+            writeCachedForecast(coordKey, result);
+          }
+          return result;
+        })().finally(() => {
+          inFlightRequests.delete(siteFlightKey);
+        });
 
-      if (forecastDays && forecastDays.length > 0) {
-        const cacheObj = { timestamp: now, days: forecastDays };
-        memoryCache.set(coordKey, cacheObj);
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify(cacheObj));
-        } catch (e) {}
+        inFlightRequests.set(siteFlightKey, fetchPromise);
+        forecastDays = await fetchPromise;
       }
     }
 
@@ -386,7 +536,7 @@ export class WeatherService {
   /**
    * Backward-compatible alias for fetchLiveWeather
    */
-  static async fetchLiveWeather(asset) {
-    return this.fetchSiteWeather(asset, 0);
+  static async fetchLiveWeather(asset, dayIndex = 0) {
+    return this.fetchSiteWeather(asset, dayIndex);
   }
 }
