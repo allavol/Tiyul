@@ -1,0 +1,40 @@
+name: Refresh Verified Accessibility Data (F21)
+
+on:
+  schedule:
+    # Runs monthly on the 1st at 05:00 UTC ($0 cost) to refresh src/data/accessibility_data.json from OSM Overpass
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch verified accessibility tags from OpenStreetMap Overpass API
+        run: python scripts/fetch_accessibility_data.py
+
+      - name: Validate accessibility data unit tests
+        run: python -m unittest tests/test_accessibility_data.py
+
+      - name: Commit updated accessibility_data.json if changed
+        run: |
+          if [ -n "$(git status --porcelain src/data/accessibility_data.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/accessibility_data.json
+            git commit -m "chore(accessibility): refresh src/data/accessibility_data.json [skip ci]"
+            git push
+          else
+            echo "No accessibility data changes."
+          fi

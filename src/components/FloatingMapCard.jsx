@@ -25,6 +25,7 @@ import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
 import { getSiteCellularCoverage } from '../services/CellularCoverageService';
+import { evaluateSiteAccessibility } from '../services/AccessibilityService';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -249,9 +250,7 @@ export default function FloatingMapCard({
     ? (isEn ? `${asset.trail_length_km} km (${asset.difficulty || 'Easy'})` : `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})`)
     : (isEn ? (asset.difficulty || 'Easy Loop Trail') : `${asset.difficulty || 'מסלול קל'} · מעגלי`);
 
-  const strollerLabel = asset.stroller_accessible
-    ? (isEn ? 'Stroller Friendly' : 'נגיש לעגלות')
-    : (isEn ? 'No Strollers' : 'ללא עגלות');
+  const accessInfo = evaluateSiteAccessibility(asset, undefined, { lang });
 
   const ageLabel = isEn
     ? (asset.min_age === 0 ? 'Ages 0+ (Stroller)' : `Ages ${asset.min_age}+`)
@@ -601,13 +600,16 @@ export default function FloatingMapCard({
                 <span className="shrink-0">{ageBadge.icon}</span>
                 <span className="truncate">{ageLabel}</span>
               </div>
-              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
-                asset.stroller_accessible
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : theme.boxBg
-              }`} title={isEn ? 'Service & guide dogs permitted by Israeli law' : 'כלבי שירות ונחייה מותרים בכניסה לפי חוק שוויון זכויות'}>
-                <span className="shrink-0">♿</span>
-                <span className="truncate">{asset.stroller_accessible ? (isEn ? 'Accessible · 🦮' : 'נגיש · 🦮 שירות') : strollerLabel}</span>
+              <div
+                data-testid="accessibility-fact-badge"
+                data-wheelchair-status={accessInfo.wheelchair}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
+                  accessInfo.badgeClass || theme.boxBg
+                }`}
+                title={accessInfo.tooltip}
+              >
+                <span className="shrink-0" aria-hidden="true">{accessInfo.badgeIcon}</span>
+                <span className="truncate">{accessInfo.badgeLabel}</span>
               </div>
               <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
                 <span className="shrink-0">🚶</span>
