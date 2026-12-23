@@ -259,7 +259,7 @@
         <div class="logo">🧭</div>
         <div>
           <h1>Tiyuli ("לאן נטייל?") — Live Execution Roadmap &amp; Now / Next / Later</h1>
-          <p class="sub">LinkedIn Launch MVP · <span id="lastUpdated">עודכן: 2026-12-22 18:20 · ממוזג ל-main (10/10 MVP + 6/6 BUGs סגורים!)</span> · <code>allavol/Tiyul</code></p>
+          <p class="sub">LinkedIn Launch MVP + Post-Launch Polish · <span id="lastUpdated">עודכן: 2026-12-23 · ממוזג ל-main (<code>a19563d</code>) · 30/31 Issues סגורים (פתוח רק <code>F11 #8</code>)</span> · <code>allavol/Tiyul</code></p>
         </div>
       </div>
       <div class="controls">
@@ -276,7 +276,7 @@
         <span class="loop-pill">1. הרצת טאסק (READY)</span><span class="loop-arrow">←</span>
         <span class="loop-pill">2. בדיקות מקומיות</span><span class="loop-arrow">←</span>
         <span class="loop-pill">3. סיבמוט (Commit + GH Issue)</span><span class="loop-arrow">←</span>
-        <span class="loop-pill">4. אימות סופי (4 סוויטות)</span><span class="loop-arrow">←</span>
+        <span class="loop-pill">4. אימות סופי (6 סוויטות)</span><span class="loop-arrow">←</span>
         <span class="loop-pill">5. עדכון סטטוס ב-HTML</span><span class="loop-arrow">←</span>
         <span class="loop-pill">6. טאסק הבא</span>
       </div>
@@ -288,10 +288,10 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" style="color:var(--now)">~66 דק׳</div><div class="kpi-label">NOW — 6 אייטמי ליבה (F01–F06)</div></div>
-      <div class="kpi"><div class="kpi-val" style="color:var(--next)">~38 דק׳</div><div class="kpi-label">NEXT — 4 אייטמי השקה (F07–F10)</div></div>
-      <div class="kpi"><div class="kpi-val">~104 דק׳</div><div class="kpi-label">סה״כ LinkedIn Launch MVP (~1.75 ש׳)</div></div>
-      <div class="kpi"><div class="kpi-val" style="color:var(--later)">~95 דק׳</div><div class="kpi-label">LATER — 3 אייטמי R2 (F11–F13)</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--now)">10 / 10</div><div class="kpi-label">NOW &amp; NEXT — MVP הושלם 100%</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--next)">125 / 129</div><div class="kpi-label">צילומים אמיתיים מאומתים (HTTP 200)</div></div>
+      <div class="kpi"><div class="kpi-val">18 / 18</div><div class="kpi-label">פרסונות בודקי v2 (60 תורות · 100/100)</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--later)">201 + 21</div><div class="kpi-label">Vitest + Playwright E2E (100% ירוק)</div></div>
       <div class="kpi"><div class="kpi-val">$0</div><div class="kpi-label">עלות תפעולית קשיחה</div></div>
     </div>
 
@@ -391,7 +391,7 @@ flowchart TD
         </div>
       </div>
 
-      <div class="section-title">3. טבלת Backlog מלאה עם סטטוס והערכות <span class="tag">14 Items</span></div>
+      <div class="section-title">3. טבלת Backlog מלאה עם סטטוס והערכות <span class="tag">19 Items</span></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -572,32 +572,100 @@ flowchart TD
         spec: "docs/product-spec/04-module-map-and-epics.md"
       },
       {
-        horizon: "later", status: "ready", estMin: 45, commit: null,
+        horizon: "later", status: "done", estMin: 45, commit: "8533ab4",
         id: "F12", issue: 11, epic: "EP-02.2", mod: "MOD-02", moscow: "Could", size: "L", milestone: "R2",
-        title: "השלמת צילומים אמיתיים ל-75 אתרים ותרגום תיאורים מלא לאנגלית",
-        value: "הפיכת האפליקציה למדריך טיולים עשיר עם צילום מאומת ותיאור שטח מלא באנגלית בכל 129 האתרים.",
-        outcome: "129/129 אתרים כוללים photo_url מ-Wikimedia Commons ו-description_en מלא.",
+        title: "השלמת צילומים אמיתיים ל-125/129 אתרים ותרגום תיאורים מלא לאנגלית",
+        value: "הוחלפו כל קישורי Wikimedia השבורים (/640px- HTTP 400) בצילומי 960px מאומתים ב-HTTP 200 עם סינון רלוונטיות.",
+        outcome: "125/129 אתרים מציגים צילום אמיתי מאומת (4 עם Hero אזורי נקי), referrerPolicy='no-referrer' ו-129/129 description_en.",
         deps: "F07",
         tasks: [
-          "F12-01 [נתונים] איסוף ואימות תמונות חופשיות ל-75 אתרים ב-assets_db.json (L)",
-          "F12-02 [נתונים] הוספת description_en ו-tips_en לכל 129 האתרים (M)",
-          "F12-03 [בדיקות] BDD: בדיקת HTTP 200 לתמונות + test_skills.py (S)"
+          "F12-01 [נתונים] scripts/fetch_verified_site_photos.py + סינון רלוונטיות + קיבוע 29 אתרים מרכזיים (L)",
+          "F12-02 [נתונים] השלמת description_en לכל 129 האתרים (M)",
+          "F12-03 [בדיקות] BDD: אימות 0 קישורי /640px-, >=95 תמונות HTTPS, ותמונת מצדה חיה ב-Playwright (S)"
         ],
         spec: "docs/product-spec/04-module-map-and-epics.md"
       },
       {
-        horizon: "later", status: "ready", estMin: 15, commit: null,
+        horizon: "later", status: "done", estMin: 15, commit: "0d77cf0",
         id: "F13", issue: 14, epic: "EP-01.3", mod: "MOD-01", moscow: "Could", size: "M", milestone: "R2",
-        title: "שמירת מועדפים מקומית ושיתוף מסלול מוכן לוואטסאפ",
+        title: "שמירת מועדפים מקומית, deep-links (?site=) ושיתוף וואטסאפ אותנטי",
         value: "הגדלת ויראליות אורגנית ושימוש חוזר בקבוצות וואטסאפ משפחתיות ללא התחברות וב-$0.",
-        outcome: "שמירת מועדפים ב-localStorage וכפתור שיתוף מסלול + מזג אוויר + Waze בוואטסאפ.",
+        outcome: "שמירת מועדפים ב-localStorage, פילטר מועדפים במפה, קישור ?site=<id> וכפתור וואטסאפ רשמי (#25D366).",
         deps: "F04, F07",
         tasks: [
-          "F13-01 [מסך] שמירת מועדפים מקומית ופילטר 'המועדפים שלי' (S)",
-          "F13-02 [מסך] כפתור שיתוף וואטסאפ/העתקה + אירוע GA4 trip_shared (S)",
-          "F13-03 [בדיקות] BDD: התמדת מועדפים ופורמט הודעת שיתוף (S)"
+          "F13-01 [מסך] שמירת מועדפים מקומית ופילטר 'מועדפים' במפה (S)",
+          "F13-02 [מסך] כפתור 'שתפו אתר בוואטסאפ' עם אייקון #25D366 רשמי ואירוע GA4 (S)",
+          "F13-03 [בדיקות] BDD: התמדת מועדפים, פורמט הודעה ובדיקת E2E ל-?site=102 (S)"
         ],
         spec: "docs/product-spec/04-module-map-and-epics.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 25, commit: "b433449",
+        id: "F14", issue: 26, epic: "EP-02.3", mod: "MOD-02", moscow: "Must", size: "L", milestone: "Post-Launch Polish",
+        title: "מיתוג 'אבן וברוש', כרטיסיית אתר ללא גלילה (חלופה B) וסמני מפה עקביים",
+        value: "חוויית משתמש צרכנית נקייה, מהירה ונגישה ללא גלילה בדסקטופ, ללא קפיצות RTL בזום ועם What-If ברור.",
+        outcome: "פלטת אבן וברוש (Light/Dark), FloatingMapCard עם 2 טאבים חכמים (<=600px), אייקונים מלאים בכל זום ובאנרי What-If + כפתור חזרה.",
+        deps: "F07, F12",
+        tasks: [
+          "F14-01 [UI] פלטת אבן וברוש Light/Dark + כרטיסיית Option B ('2 טאבים חכמים') (L)",
+          "F14-02 [מפה] עוגן 28x28 קבוע (0 קפיצות RTL) + אייקונים מלאים בזום אאוט + אייקון 🏛️ לתל באר שבע (M)",
+          "F14-03 [UX] באנר What-If עליון וכרטיסייתי + קו מקווקו + כפתור 'חזור לאתר המקורי' (M)",
+          "F14-04 [מובייל] הזזת ConsentPill ל-bottom-20 במובייל ו-sm:left-1/2 בדסקטופ (S)"
+        ],
+        spec: ".agents/agents/ariel.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 18, commit: "3ae642a",
+        id: "F15", issue: 31, epic: "EP-05.3", mod: "MOD-05", moscow: "Must", size: "M", milestone: "Post-Launch Polish",
+        title: "הפעלת GA4 בפרודקשן (G-6TEWLFXCV4) ואיכות הנדסית Phase 2",
+        value: "מדידת משפך משתמשים חיה בפרודקשן לצד בדיקות נגישות WCAG 2.1 AA, Chaos ו-Eval Scorecard.",
+        outcome: "GA4 פעיל מאחורי Opt-In, אפס הפרות axe-core קריטיות, וכיסוי Playwright למובייל 390×844 ו-Esri failover.",
+        deps: "F06",
+        tasks: [
+          "F15-01 [CI] הזרקת VITE_GA_MEASUREMENT_ID ל-GitHub Secrets ואימות רשת Opt-In (S)",
+          "F15-02 [QA] הוספת @axe-core/playwright, מובייל 390px ו-Network-Failover Chaos (M)"
+        ],
+        spec: "docs/product-spec/modules/MOD-05-analytics-privacy-audit.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 20, commit: "71eec30",
+        id: "F16", issue: 18, epic: "EP-03.4", mod: "MOD-03", moscow: "Should", size: "M", milestone: "Post-Launch Polish",
+        title: "מנוע WebGPU WebLLM שקט (Qwen2.5-0.5B) + Hallucination Verifier",
+        value: "ניסוח טבעי מקומי בדפדפן ב-$0 ללא שרת ענן, מאומת מול assets_db.json עם חסימת בטיחות מוקדמת.",
+        outcome: "Worker נפרד (מוחרג מ-PWA precache) + AgentWebLLMService עם Safety Bypass ו-0% הזיות.",
+        deps: "F08",
+        tasks: [
+          "F16-01 [AI] src/workers/webllmWorker.js + AgentWebLLMService.js (M)",
+          "F16-02 [בדיקות] tests/f16_webllm_grounding_verifier.test.js (S)"
+        ],
+        spec: "README.md"
+      },
+      {
+        horizon: "later", status: "done", estMin: 22, commit: "0d63bc3",
+        id: "SAYARI", issue: null, epic: "EP-06.4", mod: "MOD-06", moscow: "Should", size: "M", milestone: "R2",
+        title: "סוכן גילוי והעשרה שבועי סיירי (גיאו-פנס עזה ו-A/B/C)",
+        value: "הרחבה אוטונומית שבועית ב-$0 ממקורות OSM/Wikidata עם אכיפה מוחלטת של גבולות בטוחים.",
+        outcome: "PR שבועי מתגלגל יחיד אחרי מעבר 100% מהבדיקות, עם דחייה קבועה של עזה וכל שטחי A/B/C.",
+        deps: "F01, F12",
+        tasks: [
+          "SAY-01 [Python] scripts/sayari_discovery_agent.py + discovery_blocklist.json (M)",
+          "SAY-02 [בדיקות] tests/test_sayari_discovery.py (28/28 Python OK) (S)"
+        ],
+        spec: ".agents/agents/sayari.md"
+      },
+      {
+        horizon: "next", status: "done", estMin: 25, commit: "b5460ff",
+        id: "BODKI-V2", issue: null, epic: "EP-05.4", mod: "MOD-05", moscow: "Must", size: "M", milestone: "Post-Launch Polish",
+        title: "בודקי v2 (18 פרסונות, 60 תורות) + תיקון 8 באגי NLU + איחוד סוכנים",
+        value: "עמידות מוכחת מול שיחות אנושיות מבולגנות, שגיאות כתיב, Hebrish, שינויים אמצע-שיחה ו-0 כפילויות סוכנים.",
+        outcome: "ציון 100/100 (18/18 פרסונות, 60/60 תורות), מחיקת shahar ו-3 כללים כפולים, ו-5 סוכנים נקיים.",
+        deps: "F14, F15",
+        tasks: [
+          "BDK-01 [QA] הרחבה ל-18 פרסונות (שגיאות, Hebrish, age yo-yo, double-flip, ping-pong, indirect) (M)",
+          "BDK-02 [NLU] תיקון 8 באגי NLU אמיתיים (ירושלם, בירה, תיקון עצמי, תינוקת נשארת בבית, חינם, מים) (M)",
+          "BDK-03 [Governance] מחיקת 4 קבצים כפולים/ישנים ועדכון AGENTS.md + 5 סוכנים נקיים (S)"
+        ],
+        spec: ".agents/agents/bodki.md"
       },
       {
         horizon: "later", status: "backlog", estMin: 0, commit: null,
