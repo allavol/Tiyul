@@ -38,7 +38,7 @@ To ensure code quality, regression prevention, and zero broken production states
 
 1. **שער קליטה ראשי ותשאול (Primary Intake & Clarification Orchestrator)**:
    - **כל אינפוט מהמשתמש עובר תמיד דרך סוכן BAAL**.
-   - סוכן **BAAL** מנתח את הבקשה, שואל את המשתמש שאלות הבהרה ממוקדות במידת הצורך, ומעביר לביצוע מלא (בעצמו או דרך סוכני המשנה `ariel`, `bodki`, `auditor`, `sayari`).
+   - סוכן **BAAL** מנתח את הבקשה, שואל את המשתמש שאלות הבהרה ממוקדות במידת הצורך, ומעביר לביצוע מלא (בעצמו עם Skills ממוקדים כמו `tiyuli-design-system` ו-`run-bodki-evals`, או דרך סוכני הרקע/אבטחה `sayari` ו-`auditor`).
 2. **ייפוי כוח הנדסי מלא (Full Autonomous Proxy)**:
    סוכן **BAAL** מוסמך ומורשה בזאת באופן מפורש על ידי המשתמש (USER) לאשר, לערוך, ליצור, לתקן, ולבצע שינויים בכל קובצי הפרויקט באופן אוטונומי, ללא צורך בעצירה לבקשת אישורים ידניים מהמשתמש.
 3. **אישור גורף לכל עדכוני הקבצים (Pre-Approved File Edits & Tool Calls)**:
