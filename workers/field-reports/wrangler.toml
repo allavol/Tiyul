@@ -1,0 +1,18 @@
+name = "tiyuli-field-reports"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Free-tier Cloudflare D1 database binding (no cold-sleep like Supabase free tier)
+# Create it once with: npx wrangler d1 create tiyuli-field-reports
+# Then paste the returned database_id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "tiyuli-field-reports"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+# Comma-separated allowed CORS origins for production (use "*" only for local testing)
+ALLOWED_ORIGIN = "https://allavol.github.io"
+
+# Secret (set via CLI, never commit):
+# npx wrangler secret put RATE_LIMIT_SALT
