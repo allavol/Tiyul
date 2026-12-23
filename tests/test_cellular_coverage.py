@@ -51,8 +51,8 @@ class TestCellularCoverage(unittest.TestCase):
         self.assertTrue(payload["source"]["official_map_url"].startswith("https://"))
 
     def test_public_cellular_coverage_json_valid_if_present(self):
-        path = ROOT / "public" / "cellular_coverage.json"
-        self.assertTrue(path.exists(), "public/cellular_coverage.json must exist")
+        path = ROOT / "src" / "data" / "cellular_coverage.json"
+        self.assertTrue(path.exists(), "src/data/cellular_coverage.json must exist")
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data.get("schema_version"), 1)
         self.assertGreater(data["stats"]["outdoor_antennas_used"], 1000)

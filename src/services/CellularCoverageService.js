@@ -11,6 +11,8 @@
  *   Communications Ookla coverage map for exact carrier speed checks.
  */
 
+import cellularCoverageData from '../data/cellular_coverage.json' with { type: 'json' };
+
 export const OFFICIAL_CELLULAR_MAP_URL = 'https://israelmoc.cellmaps.com/?page=Map';
 
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -84,14 +86,14 @@ export function evaluateSiteCellularCoverage(asset, feed, { lang = 'he' } = {}) 
   };
 }
 
-export async function fetchCellularCoverageFeed(
-  fetchImpl = (typeof fetch !== 'undefined' ? fetch : null)
-) {
+export async function fetchCellularCoverageFeed(fetchImpl = null) {
+  if (!fetchImpl) {
+    return cellularCoverageData;
+  }
   const now = Date.now();
   if (cachedFeed && now - cachedAtMs < CACHE_TTL_MS) {
     return cachedFeed;
   }
-  if (!fetchImpl) return null;
 
   const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL)
     ? import.meta.env.BASE_URL
