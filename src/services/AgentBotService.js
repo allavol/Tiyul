@@ -40,7 +40,10 @@ import {
   MILITARY_ZONE_REFUSAL,
   isInScope,
   OFF_TOPIC_REFUSAL,
-  isDesertFloodInquiry
+  isDesertFloodInquiry,
+  isFeeInquiry,
+  isReceptionInquiry,
+  isRejectionOrMoreIntent
 } from './agent/AgentNLUParser.js';
 
 import { 
@@ -82,6 +85,7 @@ export class AgentBotService {
       minAgeLabel: null,   // '0+ (עגלות)', '4+', '7+'
       step: 'init',        // 'init' | 'gathering' | 'ready'
       lastProposals: [],   // stored proposals for follow-up questions
+      seenSiteIds: [],     // IDs already shown in this session to avoid repeating on rejection / "more"
       wheelchairNote: false, // wheelchair caveat flag
       specialNeeds: false,   // special needs / accessibility focus flag
       dogWarning: false,     // pet dog restriction warning flag
@@ -280,6 +284,109 @@ export class AgentBotService {
    */
   static buildRationale(site, state, weather) {
     return buildRationale(site, state, weather);
+  }
+
+  /**
+   * Resolve a specific site asset mentioned in user text using exact alias lookup,
+   * full-name match, core-name match (with Hebrew prefix stripping), and safe distinctive word matching.
+   * Prevents false positives like matching "בית ספר שדה חרמון" when asking about Caesarea.
+   */
+  static findSiteInQuery(text, assets = assetsData, requestedEntity = null) {
+    if (!text || !Array.isArray(assets) || assets.length === 0) return null;
+    const lower = text.toLowerCase().trim();
+
+    // 1. Canonical entity / alias resolution (handles קיסריה, מצדה, תל דן, עין גדי, etc.)
+    const aliasMatch = resolveTargetEntity(lower, assets);
+    if (aliasMatch) return aliasMatch;
+
+    // 2. Direct requested entity match (when non-generic)
+    const GENERIC_ENTITIES = ['שמורת טבע', 'גן לאומי', 'בית ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה'];
+    if (requestedEntity && !GENERIC_ENTITIES.includes(requestedEntity.trim().toLowerCase())) {
+      const reqLower = requestedEntity.trim().toLowerCase();
+      const exactReq = assets.find((s) => s.name.toLowerCase() === reqLower)
+        || assets.find((s) => s.name.toLowerCase().includes(reqLower) && reqLower.length >= 4);
+      if (exactReq) return exactReq;
+    }
+
+    // 3. Exact full site name match (prioritizing longest match)
+    const fullNameMatch = assets
+      .filter((s) => s.name && lower.includes(s.name.toLowerCase()))
+      .sort((a, b) => b.name.length - a.name.length)[0];
+    if (fullNameMatch) return fullNameMatch;
+
+    // 4. Core site name match after stripping generic type prefix and Hebrew proclitics
+    const stripHebrewPrefix = (word) => word.replace(/^[לבהכמשו](?=[\u0590-\u05FF]{3,})/, '');
+    const TYPE_PREFIX_RE = /^(?:שמורת\s+טבע|גן\s+לאומי|בית\s+ספר\s+שדה|חניון\s+לילה|שמורת|פארק|יער|מבצר|חורבת|מצפור|מצפה|נחל|חוף|דרך|מסלול|שביל)\s+/;
+    const inputTokens = lower
+      .split(/[\s\-–—,?!.:;()"״']+/)
+      .filter(Boolean);
+    const normalizedInputTokens = new Set();
+    for (const tok of inputTokens) {
+      normalizedInputTokens.add(tok);
+      normalizedInputTokens.add(stripHebrewPrefix(tok));
+      normalizedInputTokens.add(stripHebrewPrefix(stripHebrewPrefix(tok)));
+    }
+
+    const coreMatches = [];
+    for (const site of assets) {
+      const rawName = (site.name || '').toLowerCase();
+      const basePart = rawName.split(/\s*\(/)[0].trim();
+      const coreName = basePart.replace(TYPE_PREFIX_RE, '').trim();
+      if (coreName.length >= 4) {
+        const coreTokens = coreName.split(/\s+/).filter(Boolean);
+        if (coreTokens.length === 1 && normalizedInputTokens.has(coreTokens[0])) {
+          coreMatches.push({ site, score: 100 + coreName.length });
+        } else if (coreTokens.length >= 2 && lower.includes(coreName)) {
+          coreMatches.push({ site, score: 120 + coreName.length });
+        }
+      }
+    }
+    if (coreMatches.length > 0) {
+      coreMatches.sort((a, b) => b.score - a.score);
+      return coreMatches[0].site;
+    }
+
+    // 5. Fallback distinctive multi-word phrase or exact distinctive word match (NO loose substring/endsWith!)
+    const GENERIC_PREFIXES = new Set([
+      'עין', 'נחל', 'פארק', 'שמורת', 'גן', 'יער', 'הר', 'תל', 'חוף', 'דרך', 'בית', 'ספר', 'שדה', 'מצפור', 'מצפה', 'חורבת',
+      'מסלול', 'מסלולים', 'מסלולי', 'שביל', 'שבילי', 'משפחתי', 'משפחתיים', 'טיול', 'טיולים', 'מעגלי', 'קצר', 'ארוך', 'לאומי', 'טבע'
+    ]);
+    const GENERIC_EXCLUDED_PHRASES = new Set([
+      'שמורת טבע', 'גן לאומי', 'בית ספר', 'ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה',
+      'מסלול משפחתי', 'שביל משפחתי', 'מסלול מעגלי', 'שביל מעגלי', 'טיול משפחתי'
+    ]);
+
+    const phraseMatches = [];
+    for (const site of assets) {
+      const words = (site.name || '').toLowerCase().split(/[\s\-–—()]+/).filter(Boolean);
+      for (let i = 0; i < words.length - 1; i++) {
+        const phrase = `${words[i]} ${words[i + 1]}`;
+        if (phrase.length >= 6 && lower.includes(phrase) && !GENERIC_EXCLUDED_PHRASES.has(phrase)) {
+          phraseMatches.push({ site, score: 60 + phrase.length });
+          break;
+        }
+      }
+    }
+    if (phraseMatches.length > 0) {
+      phraseMatches.sort((a, b) => b.score - a.score);
+      return phraseMatches[0].site;
+    }
+
+    const distinctiveMatches = [];
+    for (const site of assets) {
+      const words = (site.name || '').toLowerCase().split(/[\s\-–—()]+/).filter(Boolean);
+      const distinctive = words.filter((w) => w.length >= 4 && !GENERIC_PREFIXES.has(w));
+      const hitCount = distinctive.filter((w) => normalizedInputTokens.has(w)).length;
+      if (hitCount > 0) {
+        distinctiveMatches.push({ site, score: hitCount * 20 - words.length });
+      }
+    }
+    if (distinctiveMatches.length > 0) {
+      distinctiveMatches.sort((a, b) => b.score - a.score);
+      return distinctiveMatches[0].site;
+    }
+
+    return null;
   }
 
   /**
@@ -641,7 +748,9 @@ export class AgentBotService {
           'האם פתוח', 'האם פתוחה', 'האם שמורת', 'האם גן לאומי', 'האם האתר',
           'מה מזג האוויר', 'מה מזג האויר', 'איך מזג האוויר', 'איך מזג האויר',
           'מה התחזית', 'תחזית ב', 'מזג אוויר ב', 'מזג אויר ב',
-          'יש גשם', 'ירד גשם', 'יורד גשם', 'צפוי גשם', 'גשם ב', 'גשם', 'גשום'
+          'יש גשם', 'ירד גשם', 'יורד גשם', 'צפוי גשם', 'גשם ב', 'גשם', 'גשום',
+          'כמה עולה', 'מחיר', 'עלות', 'דמי כניסה', 'בתשלום', 'חינם', 'מטמון',
+          'קליטה', 'סלולר', 'סלולרית', 'כיסוי סלולרי', 'מפה סלולרית'
         ];
         const hasLookup = lookupIntents.some((intent) => text.includes(intent));
         if (!matchesCity && !hasLookup) {
@@ -695,54 +804,12 @@ export class AgentBotService {
       'איפה נמצא', 'איפה נמצאת', 'באיזה אזור'
     ].some((intent) => text.includes(intent)) || isLocationOrRegionQuestion;
 
+    const isFee = isFeeInquiry(text);
+    const isReception = isReceptionInquiry(text);
     const isWhatIfIntent = text.includes('מה אם') || text.includes('what if') || text.includes('מה עושים אם');
-    const hasLookupIntent = (isWeatherInquiry || isInfoLookupIntent) && !isWhatIfIntent;
+    const hasLookupIntent = (isWeatherInquiry || isInfoLookupIntent || isFee || isReception) && !isWhatIfIntent;
     if (hasLookupIntent) {
-      // 1. First check if requestedEntity directly mapped to an asset
-      let matchedSite = null;
-      if (requestedEntity && !['שמורת טבע', 'גן לאומי', 'בית ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה'].includes(requestedEntity.trim())) {
-        matchedSite = assetsData.find((s) => 
-          s.name.toLowerCase() === requestedEntity.toLowerCase() ||
-          s.name.toLowerCase().startsWith(requestedEntity.toLowerCase()) ||
-          s.name.toLowerCase().includes(requestedEntity.toLowerCase())
-        );
-      }
-
-      // 2. Exact full name match across all sites (prioritizing longest match)
-      if (!matchedSite) {
-        matchedSite = assetsData
-          .filter((s) => text.includes(s.name.toLowerCase()))
-          .sort((a, b) => b.name.length - a.name.length)[0];
-      }
-
-      // 3. Fallback distinctive phrase and words matching
-      if (!matchedSite) {
-        const GENERIC_PREFIXES = [
-          'עין', 'נחל', 'פארק', 'שמורת', 'גן', 'יער', 'הר', 'תל', 'חוף', 'דרך', 'בית', 'ספר', 'שדה', 'מצפור', 'מצפה', 'חורבת',
-          'מסלול', 'מסלולים', 'מסלולי', 'שביל', 'שבילי', 'משפחתי', 'משפחתיים', 'טיול', 'טיולים', 'מעגלי', 'קצר', 'ארוך', 'לאומי', 'טבע'
-        ];
-        const GENERIC_EXCLUDED_PHRASES = [
-          'שמורת טבע', 'גן לאומי', 'בית ספר', 'ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה',
-          'מסלול משפחתי', 'שביל משפחתי', 'מסלול מעגלי', 'שביל מעגלי', 'טיול משפחתי'
-        ];
-        const inputWords = text.split(/[\s\-–—,?!.:;]+/).filter(Boolean);
-        matchedSite = assetsData.find((site) => {
-          const siteName = site.name.toLowerCase();
-          const words = siteName.split(/[\s\-–—]+/).filter(Boolean);
-          for (let i = 0; i < words.length - 1; i++) {
-            const phrase = `${words[i]} ${words[i + 1]}`;
-            if (
-              phrase.length >= 6 &&
-              text.includes(phrase) &&
-              !GENERIC_EXCLUDED_PHRASES.includes(phrase)
-            ) {
-              return true;
-            }
-          }
-          const distinctiveWords = words.filter((w) => w.length >= 3 && !GENERIC_PREFIXES.includes(w));
-          return distinctiveWords.some((w) => inputWords.includes(w) || inputWords.some((iw) => iw.endsWith(w) || iw.includes(w)));
-        });
-      }
+      const matchedSite = this.findSiteInQuery(text, assetsData, requestedEntity);
 
       if (matchedSite) {
         let lookupSpanId = null;
@@ -812,7 +879,21 @@ export class AgentBotService {
         }
 
         let responseText = '';
-        if (isRainInquiry) {
+        if (isFee) {
+          const rawFee = (matchedSite.entry_fee || '').trim();
+          const isPaid = Boolean(rawFee && !rawFee.includes('חינם') && !rawFee.toLowerCase().includes('free'));
+          const officialUrl = matchedSite.payment_url || matchedSite.booking_url || matchedSite.website || `https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}`;
+          proposal.payment_url = isPaid ? officialUrl : proposal.payment_url;
+          if (isPaid) {
+            responseText = `💳 דמי כניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\n• סטטוס כניסה במאגר: ${rawFee}\n• אתר מנוהל ע"י רשות הטבע והגנים (רט"ג) — המחירים העדכניים בש"ח, הנחות ותיאום ביקור מתעדכנים באתר הרשמי בלבד (אינני ממציא סכומים לא מאומתים).\n• קישור רשמי לפרטים ותשלום: ${officialUrl}\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
+          } else if (rawFee) {
+            responseText = `✅ דמי כניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\n• סטטוס כניסה במאגר: ${rawFee}\n• מומלץ לוודא שעות פתיחה ועדכונים לפני היציאה.\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
+          } else {
+            responseText = `ℹ️ לגבי עלות הכניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\nבמאגר המאומת שלנו לא מופיע תעריף כניסה רשמי לאתר זה (אתרי קק"ל ושטחים פתוחים רבים הם ללא תשלום, אך מומלץ לוודא מראש).\n• ניתן לבדוק עדכונים רשמיים באתר רט"ג: https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
+          }
+        } else if (isReception) {
+          responseText = `📶 קליטה סלולרית ב${matchedSite.name} (${matchedSite.region}):\n\n• איני מציג מדדי קליטה מומצאים בזמן אמת — איכות הקליטה בשמורות טבע, מצוקים וערוצי נחלים מושפעת מתנאי שטח (גובה, קניונים, קירות סלע) ומשתנה בין ספקי הסלולר.\n• מומלץ לבדוק את כרטיס האתר במפה וכן במפת הכיסוי הסלולרי הרשמית של משרד התקשורת:\n  https://israelmoc.cellmaps.com/\n• טיפ בטיחות: הורידו מפה לשימוש לא מקוון מראש, שתפו מסלול עם איש קשר, וזכרו שמוקד החירום 112 פועל דרך כל רשת זמינה (משטרה וחילוץ: 100).\n\nלחצו על הכרטיסייה למטה לצפייה ב${matchedSite.name} על גבי המפה 🗺️.`;
+        } else if (isRainInquiry) {
           const precipNum = weather?.precipProb !== undefined 
             ? weather.precipProb 
             : (parseFloat(String(weather?.rain).replace(/[^\d.]/g, '')) || 0);
@@ -837,7 +918,9 @@ export class AgentBotService {
           responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${matchedSite.stroller_accessible ? '♿ נגיש לעגלות\n' : ''}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         }
 
-        const updatedState = { ...currentState, lastProposals: [proposal] };
+        const updatedSeenIds = Array.from(new Set([...(currentState.seenSiteIds || []), proposal.id]));
+        const updatedState = { ...currentState, lastProposals: [proposal], seenSiteIds: updatedSeenIds };
+        const lookupLabel = isFee ? 'בדיקת דמי כניסה' : isReception ? 'בדיקת קליטה סלולרית' : isWeatherInquiry ? 'בדיקת מזג אוויר וגשם' : 'חיפוש ישיר';
         return {
           text: responseText,
           state: updatedState,
@@ -847,9 +930,22 @@ export class AgentBotService {
             { label: '🏞️ חפש מסלול אחר באזור', value: `מחפש מסלולים ב${matchedSite.region}` },
           ],
           proposals: [proposal],
-          toolActivity: `🔍 ${isWeatherInquiry ? 'בדיקת מזג אוויר וגשם' : 'חיפוש ישיר'}: ${matchedSite.name} (${dayLabel})`,
+          toolActivity: `🔍 ${lookupLabel}: ${matchedSite.name} (${dayLabel})`,
         };
       } else {
+        if (isReception) {
+          return {
+            text: `📶 קליטה סלולרית במסלולי טבע בישראל:\n\n• כיסוי סלולרי משתנה מאוד לפי טופוגרפיה, קניונים ומפעיל סלולרי — אינני ממציא נתוני קליטה.\n• לבדיקת כיסוי מדויקת לפי מיקום, ניתן לפתוח את מפת הכיסוי הרשמית של משרד התקשורת: https://israelmoc.cellmaps.com/\n• לחצו על שם אתר ספציפי או כתבו לי את שמו (לדוגמה: "יש קליטה סלולרית במצדה?"), ואפתח לכם את הכרטיס המתאים.`,
+            state: currentState,
+            options: [
+              { label: '📶 בדיקת קליטה במצדה', value: 'יש קליטה סלולרית במצדה?' },
+              { label: '📶 בדיקת קליטה בעין גדי', value: 'יש קליטה סלולרית בעין גדי?' },
+              { label: '🔄 התחל מחדש', value: 'התחל מחדש' },
+            ],
+            proposals: [],
+            toolActivity: '📶 מידע כללי על קליטה סלולרית • הפניה למפת משרד התקשורת',
+          };
+        }
         // Direct lookup intent present but site not matched in Israel database
         const hasIsraeliRegion = (
           text.includes('צפון') || text.includes('גליל') || text.includes('גולן') ||
@@ -1222,13 +1318,8 @@ export class AgentBotService {
         (!currentState.specialNeeds && state.specialNeeds) ||
         (state.originCoords && state.originCoords !== currentState.originCoords)
       );
-      const hasMoreIntent = (
-        /(?:^|\s)עוד\s+(?:אפשרויות|מסלולים|הצעות|אתרים|רעיונות|משהו)/.test(text) || text === 'עוד' ||
-        text.includes('הצג עוד') || text.includes('תציע עוד') || text.includes('הבא') || text.includes('נוספים') ||
-        text.includes('אחרים') || text.includes('החלף') || text.includes('רענן') ||
-        text.includes('אפשרויות נוספות')
-      );
-      if (!hasAnyNewParameter && !hasMoreIntent) {
+      const { isMoreOrReject, isStrongReset } = isRejectionOrMoreIntent(text);
+      if (!hasAnyNewParameter && !isMoreOrReject) {
         return {
           text: 'המסלולים שהוצעו למעלה מותאמים להעדפות שבחרתם 🌿.\n\nהאם תרצו לשנות משהו בהעדפות (אזור, מועד, גילאי הילדים או סגנון המסלול), או שתרצו שאציג אפשרויות נוספות?',
           state: currentState,
@@ -1242,6 +1333,39 @@ export class AgentBotService {
           proposals: currentState.lastProposals || [],
           toolActivity: '💡 שיחה מתמשכת: נדרש עדכון פרמטרים או בקשה להצעות נוספות',
         };
+      }
+      if (isMoreOrReject) {
+        const prevSeenIds = Array.from(new Set([
+          ...(currentState.seenSiteIds || []),
+          ...(currentState.lastProposals || []).map((p) => p.id),
+        ].filter((id) => id !== undefined && id !== null)));
+        state.seenSiteIds = prevSeenIds;
+        state._excludeSiteIds = prevSeenIds;
+        state._isRejectionTurn = true;
+        if (isStrongReset) {
+          state._isStrongReset = true;
+          // If the user forgot what they asked or rejected everything ("אחר לגמרי" / "שכחתי"),
+          // relax stale narrow feature/concept unless the user explicitly specified a new one this turn.
+          if (!freshExtraction.feature && !freshExtraction.concept) {
+            state.concept = null;
+            if (state.feature !== 'stroller' || text.includes('שכחתי')) {
+              state.feature = 'any';
+              state.featureLabel = 'כל סגנונות המסלול';
+            }
+          }
+          if (text.includes('שכחתי') && !freshExtraction.region) {
+            state.region = 'all';
+            state.regionLabel = 'כל הארץ';
+            state.maxDistanceKm = null;
+            state.originCoords = null;
+            state.originCity = null;
+            state.originName = null;
+            state.wheelchairNote = false;
+            state.isSenior = false;
+            state.minAge = 4;
+            state.minAgeLabel = '4+ (ילדים קטנים)';
+          }
+        }
       }
     }
 
@@ -1282,7 +1406,13 @@ export class AgentBotService {
       });
     }
 
-    let candidates = filterCandidatesByGeo(clonedAssets, state).filter((site) => {
+    const excludeIds = new Set(Array.isArray(state._excludeSiteIds) ? state._excludeSiteIds : []);
+    const isRejectionTurn = Boolean(state._isRejectionTurn);
+    delete state._excludeSiteIds;
+    delete state._isRejectionTurn;
+    delete state._isStrongReset;
+
+    const matchesSafetyAndWater = (site) => {
       if (site.min_age > targetAge) return false;
       if (targetAge === 0 && !site.stroller_accessible && site.min_age > 0) return false;
       if (state.excludeWater || state.feature === 'dry') {
@@ -1305,6 +1435,10 @@ export class AgentBotService {
           return false;
         }
       }
+      return true;
+    };
+
+    const matchesFeature = (site) => {
       if (state.feature === 'shade') {
         const types = (site.type || []).join(' ') + ' ' + (site.name || '');
         const isShadeForest = (
@@ -1321,7 +1455,37 @@ export class AgentBotService {
         if (!isWaterAsset(site)) return false;
       }
       return true;
-    });
+    };
+
+    const geoPool = filterCandidatesByGeo(clonedAssets, state);
+    const basePool = geoPool.filter((site) => matchesSafetyAndWater(site) && matchesFeature(site));
+    let candidates = excludeIds.size > 0
+      ? basePool.filter((site) => !excludeIds.has(site.id))
+      : basePool;
+    let broadenedForVariety = false;
+    let exhaustedAllMatches = false;
+
+    if (excludeIds.size > 0 && candidates.length === 0) {
+      // Progressive relaxation #1: relax feature/concept within same region while keeping safety & excluding seen IDs
+      const sameRegionUnseen = geoPool.filter((site) => matchesSafetyAndWater(site) && !excludeIds.has(site.id));
+      if (sameRegionUnseen.length > 0) {
+        candidates = sameRegionUnseen;
+        broadenedForVariety = true;
+      } else {
+        // Progressive relaxation #2: broaden to all safe regions in Israel while still excluding seen IDs
+        const allRegionUnseen = clonedAssets.filter((site) => matchesSafetyAndWater(site) && !excludeIds.has(site.id));
+        if (allRegionUnseen.length > 0) {
+          candidates = allRegionUnseen;
+          broadenedForVariety = true;
+        } else if (basePool.length > 0) {
+          // Progressive relaxation #3: every matching site in DB was shown; wrap around avoiding immediate last proposals if possible
+          const lastIds = new Set((state.lastProposals || []).map((p) => p.id));
+          const notImmediateRepeat = basePool.filter((site) => !lastIds.has(site.id));
+          candidates = notImmediateRepeat.length > 0 ? notImmediateRepeat : basePool;
+          exhaustedAllMatches = true;
+        }
+      }
+    }
 
     if (filterSpanId) {
       AgentTelemetryService.endSpan(filterSpanId, 'OK', {
@@ -1545,10 +1709,22 @@ export class AgentBotService {
       ? `📅 **שימו לב:** מועד הטיול הוא ${state.diffDays ? `בעוד ${state.diffDays} ימים` : 'מעבר ל-14 ימים'}, מעבר לטווח תחזית חיה. נתוני מזג האוויר המוצגים מבוססים על ממוצעים עונתיים ונתונים היסטוריים (**הערכה עונתית בערבון מוגבל ⚠️** ולא על תחזית חיה). מומלץ להתעדכן בתחזית חיה בימים הסמוכים ליציאה! 🗺️`
       : `הצלבת הנתונים המטאורולוגיים בוצעה מול **${weatherSource}** ונבדקו כל אזהרות הבטיחות. בחרו מסלול כדי לצפות בו על גבי המפה! 🗺️`;
 
-    const introText = `${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}${rainWarning}${dogBanner}${wheelchairBanner}${conflictBanner}${bbqBanner}`;
+    const varietyPrefix = isRejectionTurn
+      ? (exhaustedAllMatches
+          ? 'הראיתי לכם כבר את כל המסלולים התואמים במאגר, הנה סבב רענן מהאפשרויות המובילות 🌿:\n\n'
+          : broadenedForVariety
+            ? 'הנה אפשרויות חדשות ושונות לגמרי (הרחבתי מעט את הסינון כדי לא לחזור על ההצעות הקודמות) 🌿:\n\n'
+            : 'הנה אפשרויות חדשות שלא הופיעו קודם 🌿:\n\n')
+      : '';
 
-    // Store proposals in state for follow-up questions
+    const introText = `${varietyPrefix}${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}${rainWarning}${dogBanner}${wheelchairBanner}${conflictBanner}${bbqBanner}`;
+
+    // Store proposals & update seen IDs in state for follow-up questions and non-repeating pagination
     state.lastProposals = proposals;
+    const newIds = proposals.map((p) => p.id).filter((id) => id !== undefined && id !== null);
+    state.seenSiteIds = exhaustedAllMatches
+      ? newIds
+      : Array.from(new Set([...(state.seenSiteIds || []), ...newIds]));
 
     // Attach contextual What-If crisis scenario to EVERY proposal
     proposals.forEach((p) => {
