@@ -580,7 +580,7 @@ export default function App() {
             >
               <Compass className="w-5 h-5 shrink-0" />
               <div className={lang === 'en' ? 'text-left leading-tight' : 'text-right leading-tight'}>
-                <div>{t(lang, 'agentTitle')}</div>
+                <div>{lang === 'en' ? 'Hiking Assistant' : 'סוכן הטיולים'}</div>
                 <div className="text-[11px] font-medium opacity-90">
                   {lang === 'en' ? 'Personalized trail advisor' : 'תכנון מסלולים מותאם אישית'}
                 </div>
@@ -674,7 +674,7 @@ export default function App() {
         />
       </div>
       {/* Lightweight Opt-In GA4 Consent Pill (MOD-05 / D-018) */}
-      <ConsentPill lang={lang} isLightMode={isLightMode} />
+      <ConsentPill lang={lang} isLightMode={isLightMode} hideOnMobile={isChatBotOpen} />
     </div>
   );
 }

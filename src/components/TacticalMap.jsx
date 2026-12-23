@@ -382,8 +382,8 @@ export default function TacticalMap({
       {/* Unified Limestone & Single Cypress Map Filter Capsule */}
       <div className={`absolute top-3 left-1/2 transform -translate-x-1/2 z-[1000] flex flex-nowrap items-center gap-1 px-1.5 py-1 rounded-full border shadow-md pointer-events-auto max-w-[95vw] sm:max-w-max overflow-x-auto no-scrollbar ${
         isLightMode
-          ? 'bg-white/96 border-[#D8DFD9]'
-          : 'bg-[#171C19]/96 border-[#2B352F]'
+          ? 'bg-white/95 border-[#D8DFD9]'
+          : 'bg-[#171C19]/95 border-[#2B352F]'
       }`}>
         {recommendedAssetIds && recommendedAssetIds.length > 0 && (
           <button
