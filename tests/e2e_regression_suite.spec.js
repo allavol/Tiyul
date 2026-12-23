@@ -240,6 +240,10 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     // Masada FloatingMapCard should auto-open via ?site=102 deep-link with real photo & authentic WhatsApp button
     const waBtn = page.locator('[data-testid="whatsapp-share-btn"]');
     await expect(waBtn).toBeVisible({ timeout: 10000 });
+    // F18: Non-blocking live alerts strip must render and resolve cleanly (never stuck spinning)
+    const alertStrip = page.locator('[data-testid="live-alert-status"]');
+    await expect(alertStrip).toBeVisible({ timeout: 5000 });
+    await expect(alertStrip).not.toHaveAttribute('data-alert-state', 'loading', { timeout: 5000 });
     await expect(waBtn).toHaveAttribute('aria-label', 'שתפו אתר בוואטסאפ');
     await expect(waBtn.locator('svg')).toBeVisible();
     const waHref = await waBtn.getAttribute('href');

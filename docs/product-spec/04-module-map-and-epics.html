@@ -391,7 +391,7 @@ flowchart TD
         </div>
       </div>
 
-      <div class="section-title">3. טבלת Backlog מלאה עם סטטוס והערכות <span class="tag">19 Items</span></div>
+      <div class="section-title">3. טבלת Backlog מלאה עם סטטוס והערכות <span class="tag">21 Items</span></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -666,6 +666,35 @@ flowchart TD
           "BDK-03 [Governance] מחיקת 4 קבצים כפולים/ישנים ועדכון AGENTS.md + 5 סוכנים נקיים (S)"
         ],
         spec: ".agents/skills/run-bodki-evals/SKILL.md"
+      },
+      {
+        horizon: "later", status: "ready", estMin: 20, commit: null,
+        id: "F17", issue: 32, epic: "EP-01.4", mod: "MOD-01", moscow: "Should", size: "M", milestone: "R2",
+        title: "זיכרון משפחתי מצטבר (Memory) מקומי ב-$0 — ללא הרשמה",
+        value: "משפחה שחוזרת בסופ״ש הבא לא מסבירה מחדש עיר מוצא, גיל ומנוי מטמון; סימון 'הייתי כאן' מופרד מצפייה.",
+        outcome: "באפיון (Grill-Me): localStorage בלבד, הפרדה בין 'בחרתי באתר' ל-'ביקרתי בו', ואיפוס פרטני או מלא.",
+        deps: "F13 (#14)",
+        tasks: [
+          "F17-01 [תשתית] MemoryService.js מבוסס localStorage (S)",
+          "F17-02 [מנוע AI] שילוב ברירות מחדל + 'כבר היינו ב...' (M)",
+          "F17-03 [מסך] פרופיל קומפקטי + מתג 'הייתי כאן' + כפתור ניקוי (M)",
+          "F17-04 [בדיקות] Vitest + Playwright E2E (S)"
+        ],
+        spec: "https://github.com/allavol/Tiyul/issues/32"
+      },
+      {
+        horizon: "next", status: "done", estMin: 18, commit: "F18",
+        id: "F18", issue: 33, epic: "EP-04.2", mod: "MOD-04", moscow: "Should", size: "M", milestone: "Post-Launch Polish",
+        title: "בדיקת התראות וסגירות רשמיות חיות (Cron + ספינר לא-חוסם)",
+        value: "בפתיחת כרטיס אתר מוצג פס בדיקה לא-חוסם מול פיד רשמי ללא CORS, כולל חותמת זמן ולינק ישיר.",
+        outcome: "public/live_alerts.json מתעדכן כל 4 שעות ע״י GitHub Actions Cron (4/4 מקורות זמינים) + Fallback כנה אופליין.",
+        deps: "F14 (#26)",
+        tasks: [
+          "F18-01 [Python/CI] scripts/fetch_live_alerts.py + live-alerts.yml (M)",
+          "F18-02 [Frontend] LiveAlertsService.js + פס ספינר לא-חוסם בכרטיס (<=600px) (M)",
+          "F18-03 [בדיקות] test_live_alerts.py + f18_live_alerts.test.js + Playwright E2E (S)"
+        ],
+        spec: ".agents/skills/fetch-water-pollution/SKILL.md"
       },
       {
         horizon: "later", status: "backlog", estMin: 0, commit: null,
