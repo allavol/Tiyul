@@ -26,7 +26,7 @@ import urllib.request
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_PATH = ROOT_DIR / "assets_db.json"
-OUTPUT_PATH = ROOT_DIR / "public" / "cellular_coverage.json"
+OUTPUT_PATH = ROOT_DIR / "src" / "data" / "cellular_coverage.json"
 
 RESOURCE_ID = "8935c8e5-ec77-421f-af86-d970583195f8"
 CKAN_BASE_URL = "https://data.gov.il/api/3/action/datastore_search"

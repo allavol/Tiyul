@@ -52,6 +52,7 @@ function makeOpenMeteoOkResponse(tempMax = 25) {
 
 describe('Explorer Bug Fixes (BUG-12, BUG-13, BUG-14, BUG-15)', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TOMORROW_IO_API_KEY', '');
     vi.stubGlobal('sessionStorage', createMemoryStorage());
     WeatherService.clearCache();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(makeOpenMeteoOkResponse(24)));
@@ -59,6 +60,7 @@ describe('Explorer Bug Fixes (BUG-12, BUG-13, BUG-14, BUG-15)', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     WeatherService.clearCache();
@@ -123,7 +125,8 @@ describe('Explorer Bug Fixes (BUG-12, BUG-13, BUG-14, BUG-15)', () => {
       expect(res.proposals[0].name).toContain('מצדה');
       expect(res.proposals[0].name).not.toContain('דרך בורמה');
       expect(res.text).toContain('מצדה');
-      expect(res.text).toContain('https://israelmoc.cellmaps.com/');
+      expect(res.text).toContain('data.gov.il');
+      expect(res.text).toContain('https://israelmoc.cellmaps.com/?page=Map');
       expect(res.text).toContain('112');
       // Must not fabricate signal bars
       expect(res.text).not.toMatch(/\d\s*\/\s*5\s*קווים|קליטה מלאה 100%|5G/);

@@ -17,7 +17,7 @@ description: Collects official Israeli active cellular antenna data from data.go
 
 ## הפרדה נכונה: Skill מול Script
 - **הסקיל הזה** מתעד את המתודולוגיה, ספי המרחק, וכללי הבטיחות ואפס-ההזיות.
-- **הסקריפט הדטרמיניסטי** `scripts/fetch_cellular_coverage.py` רץ ב-GitHub Actions Cron שבועי (`.github/workflows/cellular-coverage.yml`) ומייצר את `public/cellular_coverage.json` ללא עלות וללא בעיות CORS בדפדפן.
+- **הסקריפט הדטרמיניסטי** `scripts/fetch_cellular_coverage.py` רץ ב-GitHub Actions Cron שבועי (`.github/workflows/cellular-coverage.yml`) ומייצר את `src/data/cellular_coverage.json` ללא עלות וללא בעיות CORS בדפדפן.
 
 ## כללי אפס-הזיות ובטיחות למטיילים
 1. **סינון אנטנות פנימיות (`אתר זעיר פנימי`):** לא מחשיבים מגברי קליטה בקניונים/משרדים כהוכחה לקליטה בשביל טבע פתוח.

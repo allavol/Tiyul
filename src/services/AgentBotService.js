@@ -10,6 +10,8 @@
  */
 
 import assetsData from '../../assets_db.json' with { type: 'json' };
+import cellularCoverageData from '../data/cellular_coverage.json' with { type: 'json' };
+import { evaluateSiteCellularCoverage, OFFICIAL_CELLULAR_MAP_URL } from './CellularCoverageService.js';
 import { WeatherService } from './WeatherService.js';
 import { getWaterAdvisory, isWaterAsset } from '../utils/weatherUtils.js';
 import { calculateHaversineDistanceKm } from '../utils/geoUtils.js';
@@ -892,7 +894,11 @@ export class AgentBotService {
             responseText = `ℹ️ לגבי עלות הכניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\nבמאגר המאומת שלנו לא מופיע תעריף כניסה רשמי לאתר זה (אתרי קק"ל ושטחים פתוחים רבים הם ללא תשלום, אך מומלץ לוודא מראש).\n• ניתן לבדוק עדכונים רשמיים באתר רט"ג: https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
           }
         } else if (isReception) {
-          responseText = `📶 קליטה סלולרית ב${matchedSite.name} (${matchedSite.region}):\n\n• איני מציג מדדי קליטה מומצאים בזמן אמת — איכות הקליטה בשמורות טבע, מצוקים וערוצי נחלים מושפעת מתנאי שטח (גובה, קניונים, קירות סלע) ומשתנה בין ספקי הסלולר.\n• מומלץ לבדוק את כרטיס האתר במפה וכן במפת הכיסוי הסלולרי הרשמית של משרד התקשורת:\n  https://israelmoc.cellmaps.com/\n• טיפ בטיחות: הורידו מפה לשימוש לא מקוון מראש, שתפו מסלול עם איש קשר, וזכרו שמוקד החירום 112 פועל דרך כל רשת זמינה (משטרה וחילוץ: 100).\n\nלחצו על הכרטיסייה למטה לצפייה ב${matchedSite.name} על גבי המפה 🗺️.`;
+          const cov = evaluateSiteCellularCoverage(matchedSite, cellularCoverageData, { lang: 'he' });
+          const summaryLine = cov.level !== 'unknown'
+            ? `• ${cov.label} — מרחק משוער של ${cov.nearestKm} ק״מ מאנטנה חיצונית פעילה (מאגר data.gov.il, ללא אנטנות פנימיות).${cov.techs.length ? `\n• דורות שידור בסביבה (5 ק״מ): ${cov.techs.join(', ')}.` : ''}${cov.carriers.length ? `\n• מפעילות פעילות בסביבה: ${cov.carriers.join(', ')}.` : ''}`
+            : `• לא נמצאו נתוני אנטנות מספקים לאתר זה — מומלץ לבדוק ישירות במפת משרד התקשורת.`;
+          responseText = `📶 קליטה סלולרית ב${matchedSite.name} (${matchedSite.region}):\n\n${summaryLine}\n• שימו לב: הערכה מבוססת על קרבה לאנטנות בלבד — ערוצי נחלים, מערות ומצוקים עלולים לחסום אות.\n• מפת הכיסוי והמהירויות הרשמית של משרד התקשורת (Ookla): ${OFFICIAL_CELLULAR_MAP_URL}\n• טיפ בטיחות: הורידו מפה לא מקוונת מראש. בחירום, מוקד 112 פועל דרך כל רשת זמינה (משטרה וחילוץ: 100).\n\nלחצו על הכרטיסייה למטה לצפייה ב${matchedSite.name} על גבי המפה 🗺️.`;
         } else if (isRainInquiry) {
           const precipNum = weather?.precipProb !== undefined 
             ? weather.precipProb 
@@ -935,7 +941,7 @@ export class AgentBotService {
       } else {
         if (isReception) {
           return {
-            text: `📶 קליטה סלולרית במסלולי טבע בישראל:\n\n• כיסוי סלולרי משתנה מאוד לפי טופוגרפיה, קניונים ומפעיל סלולרי — אינני ממציא נתוני קליטה.\n• לבדיקת כיסוי מדויקת לפי מיקום, ניתן לפתוח את מפת הכיסוי הרשמית של משרד התקשורת: https://israelmoc.cellmaps.com/\n• לחצו על שם אתר ספציפי או כתבו לי את שמו (לדוגמה: "יש קליטה סלולרית במצדה?"), ואפתח לכם את הכרטיס המתאים.`,
+            text: `📶 קליטה סלולרית במסלולי טבע בישראל:\n\n• כיסוי סלולרי משתנה מאוד לפי טופוגרפיה, קניונים ומפעיל סלולרי.\n• לבדיקת כיסוי מדויקת לפי מיקום וחברה, פתחו את מפת הכיסוי הרשמית של משרד התקשורת: ${OFFICIAL_CELLULAR_MAP_URL}\n• כתבו לי שם של אתר ספציפי (לדוגמה: "יש קליטה סלולרית במצדה?"), ואציג את הנתונים ממאגר האנטנות הממשלתי (data.gov.il) ואת הכרטיס במפה.`,
             state: currentState,
             options: [
               { label: '📶 בדיקת קליטה במצדה', value: 'יש קליטה סלולרית במצדה?' },
