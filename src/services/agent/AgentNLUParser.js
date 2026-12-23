@@ -251,10 +251,11 @@ export const HEBREW_MONTHS = [
 export const TYPO_CORRECTIONS = {
   // Region typos
   'גלליל': 'גליל', 'גאליל': 'גליל', 'גלייל': 'גליל',
-  'ירושליים': 'ירושלים', 'ירושלאים': 'ירושלים',
+  'ירושליים': 'ירושלים', 'ירושלאים': 'ירושלים', 'ירושלם': 'ירושלים',
   'גולאן': 'גולן',
   'כנררת': 'כנרת', 'כינרת': 'כנרת',
   'חרמן': 'חרמון',
+  'מחרתים': 'מחרתיים', 'איזור': 'אזור',
   // Feature typos
   'סנפליג': 'סנפלינג', 'סנפאלינג': 'סנפלינג', 'סנפליינג': 'סנפלינג',
   'מוצאל': 'מוצל', 'מצל': 'מוצל', 'מוצלל': 'מוצל', 'מוצר': 'מוצל',
@@ -694,24 +695,33 @@ export function detectSeniorAge(text) {
   return seniors.length > 0 ? Math.max(...seniors) : null;
 }
 
+/** Strip clauses where a baby/toddler is explicitly staying home or not joining */
+function scrubNegatedBabyClause(text) {
+  return (text || '').replace(
+    /(?:ה?תינוק(?:ת|ות)?|ה?פעוט(?:ה|ות)?|ה?קטן|ה?קטנה)\s+(?:נשאר|נשארת|נשארים|לא\s+בא|לא\s+באה|לא\s+מגיע|לא\s+מגיעה|בבית|אצל\s+(?:סבא|סבתא))/g,
+    ' '
+  );
+}
+
 /**
  * Collect every age mentioned in the text (numeric, textual and categorical)
  */
 function collectAgesFromText(text) {
   if (!text || typeof text !== 'string') return [];
 
+  const scrubbedText = scrubNegatedBabyClause(text);
   const foundAges = [];
 
   // Baby / Stroller categorical keywords (detect 0+ unless baby has an attached explicit age or stroller is negated)
   const hasNegativeStroller = (
-    text.includes('ללא עגלה') || text.includes('בלי עגלה') ||
-    text.includes('ללא עגלות') || text.includes('בלי עגלות') ||
-    text.includes('אין עגלה') || text.includes('לא עגלה')
+    scrubbedText.includes('ללא עגלה') || scrubbedText.includes('בלי עגלה') ||
+    scrubbedText.includes('ללא עגלות') || scrubbedText.includes('בלי עגלות') ||
+    scrubbedText.includes('אין עגלה') || scrubbedText.includes('לא עגלה')
   );
   const isStandaloneBaby = (
-    text.includes('0+') || 
-    ((text.includes('עגלה') || text.includes('עגלות')) && !hasNegativeStroller) ||
-    (/(?:תינוק|תינוקת|פעוט)/.test(text) && !/(?:תינוק|תינוקת|פעוט)\s+(?:בן|בת|בגיל|ב(?:\s*[-–]\s*|\s*)\d)/.test(text))
+    scrubbedText.includes('0+') || 
+    ((scrubbedText.includes('עגלה') || scrubbedText.includes('עגלות') || scrubbedText.includes('טיולון')) && !hasNegativeStroller) ||
+    (/(?:תינוק|תינוקת|פעוט)/.test(scrubbedText) && !/(?:תינוק|תינוקת|פעוט)\s+(?:בן|בת|בגיל|ב(?:\s*[-–]\s*|\s*)\d)/.test(scrubbedText))
   );
   if (isStandaloneBaby) {
     foundAges.push(0);
@@ -1159,6 +1169,17 @@ export function extractParameters(message, currentState) {
     updated.excludeRegions = Array.from(excludedRegions);
   }
 
+  // Self-correction pivot inside the same sentence: "אולי צפון? לא בעצם דרום" -> evaluate the clause AFTER the pivot!
+  const pivotRegex = /(?:לא\s+בעצם|בעצם|במקום\s+(?:זה|זאת)|אלא|עדיף|actually|instead)\s+(.+)$/i;
+  const pivotMatch = regionSearchText.match(pivotRegex);
+  if (pivotMatch && pivotMatch[1]) {
+    const postPivot = pivotMatch[1].trim();
+    const postHasRegion = /(?:צפון|דרום|מרכז|ירושלים|בירה|שפלה|גולן|נגב|אילת|כנרת|גליל|כרמל|חרמון|שרון|north|south|center|jerusalem|golan|negev|galilee|carmel)/i.test(postPivot);
+    if (postHasRegion) {
+      regionSearchText = postPivot;
+    }
+  }
+
   const distMatch = regionSearchText.match(/(?:עד|ברדיוס של|בטווח של|במרחק של|מרחק של)?\s*(\d+)\s*(?:ק["״]?מ|קילומטר|קמ|קילומטרים)/);
 
   // Target Destination Regions detection
@@ -1171,7 +1192,10 @@ export function extractParameters(message, currentState) {
     regionSearchText.includes('תל חדיד') || regionSearchText.includes('עמק איילון')
   );
 
-  const isJerusalemRegion = TAXONOMY_REGIONS.jerusalem.keywords.some((kw) => regionSearchText.includes(kw));
+  const isJerusalemRegion = (
+    TAXONOMY_REGIONS.jerusalem.keywords.some((kw) => regionSearchText.includes(kw)) ||
+    /(?:^|[^\u0590-\u05fe])(?:ל|ה|ב)?בירה(?=[^\u0590-\u05fe]|$)/.test(regionSearchText)
+  );
 
   const isWestGalileeRegion = (
     regionSearchText.includes('גליל מערבי') || regionSearchText.includes('בגליל המערבי') || regionSearchText.includes('לגליל המערבי') ||
@@ -1231,6 +1255,8 @@ export function extractParameters(message, currentState) {
   const isCityProximityQuery = Boolean(
     foundCity &&
     !distMatch &&
+    !isJerusalemRegion &&
+    !['ירושלים', 'בירה'].some((n) => foundCity.names.includes(n)) &&
     foundCity.names.some((name) => new RegExp(`(?:ליד|בסביבת|לאזור|באזור|קרוב\\s+ל|סמוך\\s+ל)\\s*${name}`).test(regionSearchText))
   );
   const isNorthRegion = isNorthExplicit || (!hasOtherDest && !(foundCity && foundCity.label === 'חיפה') && (regionSearchText.includes('חיפה') || regionSearchText.includes('בחיפה')));
@@ -1370,7 +1396,8 @@ export function extractParameters(message, currentState) {
 
   // If user starts a fresh trip request in a new region (e.g. "טיול בשבת לאזור באר שבע"),
   // clear stale feature from a previous region unless feature was explicitly mentioned in this turn
-  const hasExplicitNewTripIntent = text.includes('טיול') && updated.region && currentState?.region && updated.region !== currentState.region;
+  const keepsPreviousStyle = /(?:אותו\s+(?:סוג|דבר|סגנון|טיול)|לאותו\s+(?:סוג|דבר|סגנון|טיול)|באותו\s+סגנון)/.test(text);
+  const hasExplicitNewTripIntent = !keepsPreviousStyle && text.includes('טיול') && updated.region && currentState?.region && updated.region !== currentState.region;
 
   // 3. Feature extraction with negation and dry/land awareness
   const isNoWater = (
@@ -1424,6 +1451,15 @@ export function extractParameters(message, currentState) {
     text.includes('בלי להחליף בגדים') ||
     text.includes('ללא סנדלי שורש') ||
     text.includes('לא להתרטב') ||
+    text.includes('לא בא לנו להירטב') ||
+    text.includes('לא בא לנו להרטב') ||
+    text.includes('לא בא לי להירטב') ||
+    text.includes('לא בא לי להרטב') ||
+    text.includes('תבטל את המים') ||
+    text.includes('בטל את המים') ||
+    text.includes('לבטל את המים') ||
+    text.includes('תבטל מים') ||
+    text.includes('להוריד את המים') ||
     text.includes('יבשה לחלוטין') ||
     /(?:^|[^\u0590-\u05fe])יבש(?=[^\u0590-\u05fe]|$)/.test(text) ||
     /(?:^|[^\u0590-\u05fe])יבשים(?=[^\u0590-\u05fe]|$)/.test(text) ||
@@ -1434,6 +1470,10 @@ export function extractParameters(message, currentState) {
 
   if (isNoWater) {
     updated.excludeWater = true;
+    if (updated.feature === 'water' || updated.feature === 'spring') {
+      updated.feature = 'dry';
+      updated.featureLabel = 'מסלול יבש (ללא מים)';
+    }
   }
 
   // Negated style phrases: "לא תצפיות", "בלי נוף", "ללא סנפלינג" must NOT select that style.
@@ -1496,7 +1536,8 @@ export function extractParameters(message, currentState) {
   );
 
   const isExplicitModerateDifficulty = (
-    /(?:^|[^\u0590-\u05fe])(?:בינוני|בינונית|בינוניים|בינוניות|קושי בינוני|רמת קושי בינונית)(?![\u0590-\u05fe])/.test(text)
+    /(?:^|[^\u0590-\u05fe])(?:בינוני|בינונית|בינוניים|בינוניות|קושי בינוני|רמת קושי בינונית)(?![\u0590-\u05fe])/.test(text) ||
+    /(?:לא\s+(?:רוצים|מחפשים|בא\s+לנו)?\s*(?:מסלול\s+)?(?:קורע|מפרך)|לא\s+(?:משעמם|קשה\s+מדי))/.test(text)
   );
 
   const isExplicitEasyDifficulty = (
@@ -1595,9 +1636,10 @@ export function extractParameters(message, currentState) {
     text.includes('כיסא גלגלים') || text.includes('כסא גלגלים') || text.includes('קשיש') || text.includes('קשישים') ||
     text.includes('הליכון') || text.includes('מוגבל בהליכה') || text.includes('מוגבלות')
   );
+  const scrubbedBabyText = scrubNegatedBabyClause(text);
   const hasBabyOrStroller = (
-    text.includes('0+') || text.includes('תינוק') || text.includes('תינוקת') || text.includes('פעוט') ||
-    ((text.includes('עגלה') || text.includes('עגלות') || text.includes('טיולון')) && !text.includes('בלי עגלה') && !text.includes('ללא עגלה') && !text.includes('בלי עגלות') && !text.includes('ללא עגלות'))
+    scrubbedBabyText.includes('0+') || scrubbedBabyText.includes('תינוק') || scrubbedBabyText.includes('תינוקת') || scrubbedBabyText.includes('פעוט') ||
+    ((scrubbedBabyText.includes('עגלה') || scrubbedBabyText.includes('עגלות') || scrubbedBabyText.includes('טיולון')) && !scrubbedBabyText.includes('בלי עגלה') && !scrubbedBabyText.includes('ללא עגלה') && !scrubbedBabyText.includes('בלי עגלות') && !scrubbedBabyText.includes('ללא עגלות'))
   );
   const hasHighlyRestrictedPopulation = hasWheelchairOrSenior || hasBabyOrStroller;
 
@@ -1691,7 +1733,7 @@ export function extractParameters(message, currentState) {
   } else if (
     !isNoWater && (
       text.includes('הליכה במים') || text.includes('הלחכה במים') || text.includes('בתוך המים') ||
-      text.includes('מסלול מים') || text.includes('מים') || text.includes('רטוב') || text.includes('נחל זורם') ||
+      text.includes('מסלול מים') || text.includes('מים') || text.includes('רטוב') || text.includes('להתרטב') || text.includes('להרטב') || text.includes('נחל זורם') ||
       text.includes('מג\'רסה') || text.includes('מג׳רסה') || text.includes('מגרסה') ||
       text.includes('דליות') || text.includes('זאכי') || text.includes('שניר') || text.includes('תל דן')
     )
@@ -1699,7 +1741,7 @@ export function extractParameters(message, currentState) {
     updated.feature = 'water';
     updated.featureLabel = 'הליכה בתוך המים';
     updated.excludeWater = false;
-  } else if (!isNoWater && (text.includes('מעיין') || text.includes('מעיינות') || text.includes('מעינות') || text.includes('בריכה') || text.includes('בריכות') || text.includes('שכשוך') || text.includes('טבילה'))) {
+  } else if (!isNoWater && (text.includes('מעיין') || text.includes('מעיינות') || text.includes('מעינות') || text.includes('בריכה') || text.includes('בריכות') || text.includes('שכשוך') || text.includes('טבילה') || text.includes('לטבול'))) {
     updated.feature = 'spring';
     updated.featureLabel = 'מעיין / בריכת שכשוך';
     updated.excludeWater = false;
@@ -2182,7 +2224,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|מטמון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one

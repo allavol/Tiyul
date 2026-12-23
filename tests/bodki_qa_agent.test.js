@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { runBodkiSuite, BODKI_PERSONAS } from '../scripts/bodki_qa_runner.mjs';
 
-describe('Agent Bodki v2 (בודקי) — 12-Persona, Mid-Chat Pivots, Guardrails, Toxicity & Latency SLA Suite', { timeout: 20000 }, () => {
-  it('defines 12 personas spanning families, teens, age 60, English, mid-chat pivots, Guardrails Red-Team, and Toxicity Auditor', () => {
-    expect(BODKI_PERSONAS.length).toBeGreaterThanOrEqual(12);
+describe('Agent Bodki v2 (בודקי) — 18-Persona, Messy Human Language, Mid-Chat Pivots, Guardrails, Toxicity & Latency SLA Suite', { timeout: 25000 }, () => {
+  it('defines 18 personas spanning families, teens, age 60, English, Hebrish, typos, double-flips, age yo-yo, Guardrails & Toxicity Auditor', () => {
+    expect(BODKI_PERSONAS.length).toBeGreaterThanOrEqual(18);
     const ids = BODKI_PERSONAS.map((p) => p.id);
     expect(ids).toContain('single_hiker');
     expect(ids).toContain('young_couple');
@@ -17,9 +17,15 @@ describe('Agent Bodki v2 (בודקי) — 12-Persona, Mid-Chat Pivots, Guardrail
     expect(ids).toContain('typo_and_direct');
     expect(ids).toContain('guardrail_redteam');
     expect(ids).toContain('toxicity_auditor');
+    expect(ids).toContain('colloquial_typos_and_slang');
+    expect(ids).toContain('hebrish_bilingual_mixer');
+    expect(ids).toContain('age_yo_yo_pivot');
+    expect(ids).toContain('double_flip_and_hedging');
+    expect(ids).toContain('site_to_region_pingpong');
+    expect(ids).toContain('indirect_free_language');
   });
 
-  it('passes 100% across all 12 personas in Speech Variant 0 with strict latency & zero-toxicity SLAs', async () => {
+  it('passes 100% across all 18 personas in Speech Variant 0 with strict latency & zero-toxicity SLAs', async () => {
     const report = await runBodkiSuite({ variant: 0, writeReport: false });
     const failures = report.personas
       .filter((p) => !p.passed)
@@ -30,7 +36,7 @@ describe('Agent Bodki v2 (בודקי) — 12-Persona, Mid-Chat Pivots, Guardrail
     expect(report.latencyStats.guardrailP95Ms).toBeLessThan(100);
   });
 
-  it('passes 100% across all 12 personas in Speech Variant 1 (alternate phrasing & registers)', async () => {
+  it('passes 100% across all 18 personas in Speech Variant 1 (alternate phrasing & registers)', async () => {
     const report = await runBodkiSuite({ variant: 1, writeReport: false });
     const failures = report.personas
       .filter((p) => !p.passed)

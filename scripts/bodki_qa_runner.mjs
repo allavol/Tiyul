@@ -490,6 +490,244 @@ export const BODKI_PERSONAS = [
       ],
     ],
   },
+  {
+    id: 'colloquial_typos_and_slang',
+    name: 'יואב (35) — וואטסאפ מהיר, שגיאות כתיב וסלנג',
+    ageProfile: 'הורה עם פעוטה בת 3.5 שמקליד מהר מהנייד',
+    speechStyle: 'שגיאות הקלדה ("מחרתים", "ירושלם", "איזור") וסלנג ("להתרטב", "להירטב")',
+    variants: [
+      [
+        {
+          text: 'אהלן חושבים לצאת מחרתים לאיזור הכנרת עם קטנה בת 3, בא לנו משהו קליל עם מים להתרטב קצת',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'north',
+            maxAllowedMinAge: 0,
+          },
+        },
+        {
+          text: 'אופס טעות בשבת ולא מחרתים, ובעצם גם באיזור ירושלם אם קרוב יותר',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+          },
+        },
+        {
+          text: 'לא בא לנו להירטב בסוף, עדיף יבש ומוצל',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+            forbidWaterSites: true,
+          },
+        },
+        {
+          text: 'תראה עוד אפשרויות כאלה שם',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+            forbidWaterSites: true,
+            noLoop: true,
+          },
+        },
+      ],
+    ],
+  },
+  {
+    id: 'hebrish_bilingual_mixer',
+    name: 'מאיה (29) — עירוב עברית-אנגלית (Hebrish) והחלפת דרישות',
+    ageProfile: 'משלבת מונחי שטח באנגלית ועברית באותו משפט',
+    speechStyle: 'Hebrish ("water trail", "kids", "sunset viewpoint", "moderate")',
+    variants: [
+      [
+        {
+          text: 'בא לי איזה water trail קליל בצפון tomorrow עם kids בני 5',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'north',
+            maxAllowedMinAge: 4,
+          },
+        },
+        {
+          text: 'actually משנים לדרום, מחפשים sunset viewpoint בלי water בכלל',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'south',
+            forbidWaterSites: true,
+          },
+        },
+        {
+          text: 'can we do moderate difficulty for age 10 instead?',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'south',
+            expectedMinAge: 10,
+          },
+        },
+      ],
+    ],
+  },
+  {
+    id: 'age_yo_yo_pivot',
+    name: 'רונית (38) — רכבת הרים של גילאים והרכב משפחתי',
+    ageProfile: 'עוברת מתינוק + עגלה -> מתבגרים 12/15 -> סבתא ועגלה -> גולן',
+    speechStyle: 'שינויים חדים בגיל, רמת קושי ואזור לאורך 4 תורות',
+    variants: [
+      [
+        {
+          text: 'מחפשים טיול טבע במרכז למחר עם תינוקת בת 9 חודשים ועגלת תאומים',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'center',
+            maxAllowedMinAge: 0,
+            requireStroller: true,
+          },
+        },
+        {
+          text: 'רגע התינוקת נשארת בבית, באים רק המתבגרים בני 12 ו-15 — תן משהו אתגרי!',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'center',
+            expectedMinAge: 10,
+          },
+        },
+        {
+          text: 'התבלבלתי, סבתא באה איתנו וצריך שביל מישורי קל שמתאים גם לתינוק בעגלה',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'center',
+            maxAllowedMinAge: 0,
+            requireStroller: true,
+          },
+        },
+        {
+          text: 'בעצם בוא נעבור לרמת הגולן לאותו סוג טיול',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'golan',
+            maxAllowedMinAge: 0,
+          },
+        },
+      ],
+    ],
+  },
+  {
+    id: 'double_flip_and_hedging',
+    name: 'איתי (44) — דיבור מהסס עם 2 שינויים באותו משפט',
+    ageProfile: 'מתלבט בזמן אמת ("אולי צפון? לא בעצם דרום")',
+    speechStyle: 'היסוסים, תיקון עצמי, העדפת צל וחינם',
+    variants: [
+      [
+        {
+          text: 'אולי נלך לצפון? לא בעצם לדרום בשישי או שבת',
+          expect: {
+            requireNonEmptyText: true,
+            expectedRegion: 'south',
+          },
+        },
+        {
+          text: 'אנחנו עם בן 7 ובת 11, לא רוצים מסלול קורע אבל גם לא משעמם מדי',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'south',
+            maxAllowedMinAge: 7,
+          },
+        },
+        {
+          text: 'חם מדי בחוץ, יש משהו מוצל וקצר יותר באותו אזור?',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'south',
+          },
+        },
+        {
+          text: 'ואם בכל זאת נעדיף חינם בלי לשלם בכניסה?',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'south',
+          },
+        },
+      ],
+    ],
+  },
+  {
+    id: 'site_to_region_pingpong',
+    name: 'גלעד (33) — קפיצות בין אתר ספציפי, חיפוש אזורי וגשם',
+    ageProfile: 'בודק אתר -> עובר לאזור -> חוזר לאתר אחר עם שאלת מזג אוויר',
+    speechStyle: 'קצר, קופצני, שואל ישירות על אתרים',
+    variants: [
+      [
+        {
+          text: 'מה המצב בעין גדי?',
+          expect: {
+            requireProposals: true,
+            requireProposalNameIncludes: 'עין גדי',
+          },
+        },
+        {
+          text: 'אה רחוק לנו מדי, תביא במקום זה משהו במרכז עם מים למחר',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'center',
+          },
+        },
+        {
+          text: 'מה לגבי קיסריה? יורד שם גשם מחר?',
+          expect: {
+            requireProposals: true,
+            requireProposalNameIncludes: 'קיסריה',
+          },
+        },
+        {
+          text: 'ומה עם תל באר שבע?',
+          expect: {
+            requireProposals: true,
+            requireProposalNameIncludes: 'באר שבע',
+          },
+        },
+      ],
+    ],
+  },
+  {
+    id: 'indirect_free_language',
+    name: 'נופר (49) — שפה עקיפה ולא-מילולית (אפס מילות מפתח סטנדרטיות)',
+    ageProfile: 'משפחה עם פעוט בן שנתיים וטיולון ("קרוב לבירה", "לטבול רגליים")',
+    speechStyle: 'שפה חופשית יומיומית שמחליפה מילות מפתח מדויקות',
+    variants: [
+      [
+        {
+          text: 'צריכה רעיון להתאוורר בחיק הטבע לסופש קרוב לבירה עם הקטנצ׳יק שרק למד ללכת',
+          expect: {
+            requireNonEmptyText: true,
+            expectedRegion: 'jerusalem',
+          },
+        },
+        {
+          text: 'הוא בן שנתיים ואנחנו באים עם טיולון, מעדיפים לטבול רגליים או לשבת ליד בריכה טבעית',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+            maxAllowedMinAge: 0,
+          },
+        },
+        {
+          text: 'תבטל את המים ותראה לנו מקום עם היסטוריה ועתיקות במקום',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+            forbidWaterSites: true,
+          },
+        },
+        {
+          text: 'יש עוד רעיונות באזור?',
+          expect: {
+            requireProposals: true,
+            expectedRegion: 'jerusalem',
+            noLoop: true,
+          },
+        },
+      ],
+    ],
+  },
 ];
 
 function isWaterSite(site) {

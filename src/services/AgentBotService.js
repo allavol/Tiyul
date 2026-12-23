@@ -596,7 +596,8 @@ export class AgentBotService {
     // 1.45 Inquiry about whether trails for older children include stroller paths
     const isStrollerInquiry = (
       (text.includes('עגל') || text.includes('עגלה') || text.includes('עגלות')) &&
-      (text.includes('כולל') || text.includes('כוללים') || text.includes('נכלל') || text.includes('מתאים גם') || text.includes('האם זה כולל') || text.includes('האם מסלול') || text.includes('האם מסלולים')) &&
+      (text.includes('?') || text.startsWith('האם') || text.includes('כולל') || text.includes('כוללים') || text.includes('נכלל')) &&
+      !(text.includes('צריך שביל') || text.includes('רוצים') || text.includes('מחפשים') || text.includes('באה איתנו') || text.includes('בא איתנו')) &&
       (text.includes('בן') || text.includes('בת') || text.includes('גיל') || text.includes('ילד') || text.includes('11') || text.includes('10') || text.includes('נוער') || text.includes('בוגר'))
     );
     if (isStrollerInquiry) {
@@ -683,6 +684,7 @@ export class AgentBotService {
     );
     const isInfoLookupIntent = [
       'ספר לי על', 'ספרי לי על', 'מה יש ב', 'מידע על', 'תגיד לי על', 'מכיר את', 'מכירה את',
+      'מה המצב ב', 'מה קורה ב', 'מה לגבי', 'ומה עם', 'מה עם',
       'איך מגיעים ל', 'איך להגיע ל', 'האם פתוח', 'האם פתוחה', 'האם שמורת', 'האם גן לאומי', 'האם האתר',
       'איפה נמצא', 'איפה נמצאת', 'באיזה אזור'
     ].some((intent) => text.includes(intent)) || isLocationOrRegionQuestion;

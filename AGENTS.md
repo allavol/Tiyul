@@ -4,8 +4,8 @@
 
 All agents and engineers operating in this repository must strictly adhere to a **$0 total cost policy**:
 
-1. **AI / LLMs**: Use only local LLMs (Ollama / Llama 3 via `http://127.0.0.1:11434`) or local rule heuristics. Never invoke paid cloud endpoints.
-2. **Maps & GIS**: Use only free basemap tiles (CartoDB Dark Matter / OpenStreetMap). Never use paid Mapbox or Google Maps Platform keys.
+1. **AI / LLMs**: Use only local LLMs (WebLLM/Transformers.js in-browser, Ollama via `http://127.0.0.1:11434`) or deterministic rule heuristics. Never invoke paid cloud endpoints.
+2. **Maps & GIS**: Use only free zero-API-key basemap tiles (with Esri World Street Map automatic fallback / OpenStreetMap). Never use paid Mapbox or Google Maps Platform keys.
 3. **Weather / OSINT**: Use deterministic local scenario simulation or free-tier APIs without overage risk.
 4. **Hosting & Compute**: Run completely client-side in Vite and on local Python runtimes. No billable cloud resources.
 
@@ -38,7 +38,7 @@ To ensure code quality, regression prevention, and zero broken production states
 
 1. **שער קליטה ראשי ותשאול (Primary Intake & Clarification Orchestrator)**:
    - **כל אינפוט מהמשתמש עובר תמיד דרך סוכן BAAL**.
-   - סוכן **BAAL** מנתח את הבקשה, שואל את המשתמש שאלות הבהרה ממוקדות במידת הצורך, ומעביר לביצוע מלא (בעצמו או דרך סוכני המשנה `shahar`, `ariel`, `auditor`).
+   - סוכן **BAAL** מנתח את הבקשה, שואל את המשתמש שאלות הבהרה ממוקדות במידת הצורך, ומעביר לביצוע מלא (בעצמו או דרך סוכני המשנה `ariel`, `bodki`, `auditor`, `sayari`).
 2. **ייפוי כוח הנדסי מלא (Full Autonomous Proxy)**:
    סוכן **BAAL** מוסמך ומורשה בזאת באופן מפורש על ידי המשתמש (USER) לאשר, לערוך, ליצור, לתקן, ולבצע שינויים בכל קובצי הפרויקט באופן אוטונומי, ללא צורך בעצירה לבקשת אישורים ידניים מהמשתמש.
 3. **אישור גורף לכל עדכוני הקבצים (Pre-Approved File Edits & Tool Calls)**:
@@ -49,11 +49,13 @@ To ensure code quality, regression prevention, and zero broken production states
 5. **חובת עדכון אוטונומי של כל סוויטות הבדיקות (Mandatory Autonomous Test Maintenance)**:
    - בכל שינוי קוד, לוגיקה, אלגוריתמיקה או ממשק משתמש (UI), **סוכן BAAL מחויב לעדכן את קובצי הבדיקות באופן אוטונומי ומיידי**, ללא צורך בהנחיה או הוראה מהמשתמש.
    - אסור להשאיר בדיקות שבורות או סלקטורים ישנים.
-   - סוכן BAAL מחויב להריץ ולוודא 100% מעבר בכל 4 סוויטות הבדיקות:
+   - סוכן BAAL מחויב להריץ ולוודא 100% מעבר בכל 6 סוויטות הבדיקות + Build:
      1. `npm test` — בדיקות יחידה ואינטגרציה (Vitest)
      2. `npm run test:resilience` — עמידות סוכן ומניעת לולאות (Node)
-     3. `python -m unittest tests/test_skills.py` — סקילים טקטיים ואבטחת GIS (Python)
-     4. `npx playwright test tests/chat_resilience.spec.js` — בדיקות דפדפן ו-E2E (Playwright)
+     3. `npm run test:bodki` — בודקי v2 (18 פרסונות אנושיות, 60 תורות, Guardrails, Toxicity, Latency SLA)
+     4. `python -m unittest discover -s tests -p "test_*.py"` — סקילים טקטיים ואבטחת GIS (Python)
+     5. `npx playwright test --reporter=list` — בדיקות דפדפן, מובייל `390×844`, WCAG 2.1 AA ו-E2E (Playwright)
+     6. `npm run build` — בניית Vite/PWA ללא שגיאות
    - **כלל אפס-רגרסיות (`D-022`)**: כל באג שמתגלה בולידציה חיה נרשם מיידית כ-GitHub Bug Issue ב-`allavol/Tiyul` ונוספת עבורו בדיקת רגרסיה קבועה (Unit + Playwright E2E) בסוויטות הבדיקה!
 6. **שבירת לולאות אינסופיות (Infinite Loop Breaker)**:
    במידה ומתרחשת לולאה אינסופית, חסימה, או כשל טכני חוזר — סוכן BAAL מוסמך לעצור את הלולאה מיידית, לבחור חלופת מעקף (Failsafe / Fallback), ולהמשיך הלאה בביצוע המשימות ללא עיכוב.
