@@ -23,6 +23,14 @@ import { WeatherService } from './WeatherService.js';
 import { getWaterAdvisory, isWaterAsset } from '../utils/weatherUtils.js';
 import { calculateHaversineDistanceKm } from '../utils/geoUtils.js';
 import { getDriveTimeFromOrigin, setOriginCity } from './osrmService.js';
+import {
+  getMemory,
+  markVisited,
+  setMatmonPass,
+  resetMemory,
+  applyVisitedDemotion,
+  isMatmonSite,
+} from './FamilyMemoryService.js';
 
 // Import modular sub-engines
 import { 
@@ -296,6 +304,129 @@ export class AgentBotService {
   }
 
   /**
+   * Handle explicit local Family Memory chat commands (F17 / #32).
+   * - Reset memory: "אפס זיכרון" / "נקה זיכרון"
+   * - Matmon pass: "תזכור שיש לנו מנוי מטמון" / "יש לנו מטמון"
+   * - Visited site: "כבר היינו ב<site>"
+   * Strictly ignores fee/general questions containing "?" or inquiry verbs.
+   */
+  static _handleFamilyMemoryCommand(message, currentState) {
+    const raw = (message || '').trim();
+    if (!raw) return null;
+    const text = raw.toLowerCase();
+
+    // 1. Full memory reset command
+    const isMemoryResetCmd = (
+      text.includes('אפס זיכרון') ||
+      text.includes('אפס את הזיכרון') ||
+      text.includes('נקה זיכרון') ||
+      text.includes('נקה את הזיכרון') ||
+      text.includes('מחק זיכרון') ||
+      text.includes('מחק את הזיכרון') ||
+      text.includes('איפוס זיכרון') ||
+      text.includes('ניקוי זיכרון') ||
+      /\b(?:reset|clear)\s+(?:family\s+)?memory\b/i.test(text)
+    );
+    if (isMemoryResetCmd && !text.includes('?')) {
+      resetMemory();
+      const isEn = !/[\u0590-\u05FF]/.test(raw);
+      return {
+        text: isEn
+          ? 'Your local family memory has been cleared (visited sites, Matmon pass, kids ages, and home city). Everything stays strictly local in your browser ($0, no login).'
+          : 'הזיכרון המשפחתי המקומי אופס ונוקה בהצלחה (אתרים שכבר ביקרתם בהם, מנוי מטמון, גילאי ילדים ועיר מוצא). הכול נשמר מקומית בדפדפן שלכם בלבד, ללא הרשמה ($0).',
+        state: currentState,
+        options: [
+          { label: isEn ? '🌲 Plan a trail in the North' : '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+          { label: isEn ? '💧 Water trail in Center' : '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
+        ],
+        proposals: [],
+        toolActivity: isEn ? '🧹 Family memory reset (localStorage)' : '🧹 איפוס זיכרון משפחתי מקומי (localStorage)',
+      };
+    }
+
+    // Never treat questions / pricing lookups as memory updates
+    const isQuestionLike = (
+      text.includes('?') ||
+      /(?:^|\s)(?:האם|מקבלים|מקבל|תקף|כמה עולה|מה המחיר|עלות|מחיר|איפה קונים|אפשר לקנות|יש הנחה)(?:\s|$)/.test(text)
+    );
+    if (isQuestionLike) return null;
+
+    // 2. Matmon pass ownership command
+    const matmonRemoveCmd = /(?:אין\s+לנו|אין\s+לי|תשכח\s+מ|בטל|הסר|we\s+don'?t\s+have)\s*(?:את\s+)?(?:מנוי\s+)?(?:מטמון|matmon)/i.test(text);
+    const matmonSaveCmd = (
+      /(?:תזכור|זכור|שמור|רשום|סמן|תעדכן|עדכן)\s+(?:ש)?(?:יש\s+(?:לנו|לי)|אנחנו\s+מנויי)\s*(?:מנוי\s+)?מטמון/.test(text) ||
+      /(?:^|[\s,.!])(?:יש\s+(?:לנו|לי)\s+(?:מנוי\s+)?מטמון|אנחנו\s+מנויי\s+מטמון)(?:$|[\s,.!])/.test(text) ||
+      /\b(?:remember\s+)?we\s+have\s+(?:a\s+)?matmon(?:\s+pass)?\b/i.test(text)
+    );
+    if (matmonRemoveCmd || matmonSaveCmd) {
+      const enabled = !matmonRemoveCmd;
+      setMatmonPass(enabled);
+      const isEn = !/[\u0590-\u05FF]/.test(raw);
+      return {
+        text: enabled
+          ? (isEn
+              ? 'Got it! I saved in your local family memory that you have a Matmon pass. From now on, eligible INPA sites will be noted as included in your pass. You can change or clear this anytime in Family Memory ($0, browser-only).'
+              : 'שמרתי בזיכרון המשפחתי המקומי שיש לכם מנוי מטמון ✓. מעכשיו אסמן עבורכם אתרי רט"ג הכלולים במנוי שלכם. אפשר לעדכן או לאפס בכל עת דרך הזיכרון המשפחתי (נשמר מקומית בדפדפן בלבד, ללא הרשמה).')
+          : (isEn
+              ? 'Updated your local family memory: Matmon pass removed.'
+              : 'עודכן בזיכרון המשפחתי המקומי: הסרתי את סימון מנוי המטמון.'),
+        state: currentState,
+        options: [
+          { label: isEn ? '🏞️ Recommended reserves' : '🏞️ הצג שמורות מומלצות בצפון', value: 'רוצה טיול בצפון למחר עם ילדים' },
+          { label: isEn ? '🧹 Clear memory' : '🧹 אפס זיכרון', value: 'אפס זיכרון' },
+        ],
+        proposals: [],
+        toolActivity: enabled ? '🎟️ נשמר מנוי מטמון בזיכרון המקומי' : '🎟️ הוסר מנוי מטמון מהזיכרון המקומי',
+      };
+    }
+
+    // 3. Explicit visited site statement: "כבר היינו ב<site>"
+    const visitedMatch = raw.match(
+      /(?:^|[\s,.!])(?:תזכור\s+ש|סמן\s+ש|תסמן\s+ש)?(?:כבר\s+(?:היינו|הייתי|ביקרנו|ביקרתי)|(?:היינו|הייתי|ביקרנו|ביקרתי)\s+כבר)\s+ב[-\s]?([^,.!?;]+)/
+    ) || raw.match(
+      /(?:we\s+already\s+visited|i\s+already\s+visited|already\s+been\s+to)\s+([^,.!?;]+)/i
+    );
+    if (visitedMatch && visitedMatch[1]) {
+      const sitePhrase = visitedMatch[1]
+        .replace(/\s+(?:ו?(?:תציע|תמליץ|רוצים|מחפשים|אשמח|אנחנו|נשמח).*)$/, '')
+        .trim();
+      if (sitePhrase.length >= 2) {
+        const matchedSite = this.findSiteInQuery(sitePhrase, assetsData);
+        const isEn = !/[\u0590-\u05FF]/.test(raw);
+        if (matchedSite) {
+          markVisited(matchedSite.id);
+          const displayName = isEn ? (matchedSite.name_en || matchedSite.name) : matchedSite.name;
+          return {
+            text: isEn
+              ? `Marked ${displayName} as visited ✓. It will now appear lower in future recommendations (never hidden) with a "Visited before ✓" tag. You can undo this anytime in Family Memory or say "reset memory".`
+              : `סימנתי שכבר הייתם ב${matchedSite.name} ✓. האתר יופיע בהמשך הדירוג בהמלצות עתידיות (לא יוסתר לחלוטין) עם התווית "כבר הייתם כאן ✓". אפשר להסיר את הסימון בכל עת במסך הזיכרון המשפחתי או לכתוב "אפס זיכרון".`,
+            state: currentState,
+            options: [
+              { label: isEn ? '🌲 Show more trails' : '🌲 הצג מסלולים נוספים באזור', value: `מחפש מסלול ב${matchedSite.region} למחר` },
+              { label: isEn ? '🧹 Clear memory' : '🧹 אפס זיכרון', value: 'אפס זיכרון' },
+            ],
+            proposals: [],
+            toolActivity: `✓ סומן כאתר שכבר ביקרתם בו: ${matchedSite.name}`,
+          };
+        }
+        return {
+          text: isEn
+            ? `I couldn't find "${sitePhrase}" in the verified trail database. Try writing the full site name, or click the "Visited ✓" button directly on its map card.`
+            : `לא זיהיתי את "${sitePhrase}" במאגר האתרים המאומת. נסו לכתוב את השם המלא של האתר, או לחצו על הכפתור "הייתי כאן ✓" ישירות בכרטיס האתר במפה.`,
+          state: currentState,
+          options: [
+            { label: isEn ? '🌲 Plan a hike' : '🌲 תכנן טיול חדש', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+          ],
+          proposals: [],
+          toolActivity: `❓ לא נמצא אתר לסימון ביקור: ${sitePhrase}`,
+        };
+      }
+    }
+
+    return null;
+  }
+
+  /**
    * Resolve a specific site asset mentioned in user text using exact alias lookup,
    * full-name match, core-name match (with Hebrew prefix stripping), and safe distinctive word matching.
    * Prevents false positives like matching "בית ספר שדה חרמון" when asking about Caesarea.
@@ -496,6 +627,12 @@ export class AgentBotService {
 
     const text = (message || '').toLowerCase();
     const currentState = sessionState || this.getInitialState();
+
+    // 1.01 Explicit Local Family Memory Commands (F17 / #32 — $0, localStorage, zero asterisks)
+    const memoryCmd = this._handleFamilyMemoryCommand(message, currentState);
+    if (memoryCmd) {
+      return memoryCmd;
+    }
 
     // 1.02 Off-topic gate (positive scope check): anything with no hiking/planning signal is refused politely
     if (!isInScope(message)) {
@@ -850,6 +987,12 @@ export class AgentBotService {
         } catch (e) { /* fallback */ }
 
         const advisory = getWaterAdvisory(matchedSite);
+        const familyMemory = getMemory();
+        const visitedBefore = familyMemory.visitedIds.some((id) => String(id) === String(matchedSite.id));
+        const matmonIncluded = Boolean(familyMemory.hasMatmonPass && isMatmonSite(matchedSite));
+        let directRationale = `אתר ${matchedSite.name} באזור ${matchedSite.region}`;
+        if (visitedBefore) directRationale = `${directRationale} · כבר הייתם כאן ✓`;
+        if (matmonIncluded) directRationale = `${directRationale} · כלול במנוי מטמון שלכם`;
         const proposal = {
           id: matchedSite.id,
           name: matchedSite.name,
@@ -887,7 +1030,9 @@ export class AgentBotService {
           },
           safetyBadge: !advisory ? 'בטוח ומומלץ לטיול 🛡️' : 'נדרשת תשומת לב ⚠️',
           waterAdvisory: advisory,
-          matchRationale: `אתר ${matchedSite.name} באזור ${matchedSite.region}`,
+          visitedBefore,
+          matmonIncluded,
+          matchRationale: directRationale,
         };
         if (lookupSpanId) {
           AgentTelemetryService.endSpan(lookupSpanId, 'OK', {
@@ -902,7 +1047,8 @@ export class AgentBotService {
           const officialUrl = matchedSite.payment_url || matchedSite.booking_url || matchedSite.website || `https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}`;
           proposal.payment_url = isPaid ? officialUrl : proposal.payment_url;
           if (isPaid) {
-            responseText = `💳 דמי כניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\n• סטטוס כניסה במאגר: ${rawFee}\n• אתר מנוהל ע"י רשות הטבע והגנים (רט"ג) — המחירים העדכניים בש"ח, הנחות ותיאום ביקור מתעדכנים באתר הרשמי בלבד (אינני ממציא סכומים לא מאומתים).\n• קישור רשמי לפרטים ותשלום: ${officialUrl}\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
+            const matmonNote = matmonIncluded ? '\n• כלול במנוי מטמון שלכם ✓' : '';
+            responseText = `💳 דמי כניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\n• סטטוס כניסה במאגר: ${rawFee}${matmonNote}\n• אתר מנוהל ע"י רשות הטבע והגנים (רט"ג) — המחירים העדכניים בש"ח, הנחות ותיאום ביקור מתעדכנים באתר הרשמי בלבד (אינני ממציא סכומים לא מאומתים).\n• קישור רשמי לפרטים ותשלום: ${officialUrl}\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
           } else if (rawFee) {
             responseText = `✅ דמי כניסה עבור ${matchedSite.name} (${matchedSite.region}):\n\n• סטטוס כניסה במאגר: ${rawFee}\n• מומלץ לוודא שעות פתיחה ועדכונים לפני היציאה.\n\nלחצו על הכרטיסייה למטה לצפייה באתר על גבי המפה 🗺️.`;
           } else {
@@ -1575,6 +1721,18 @@ export class AgentBotService {
     const semanticScores = state._semanticScores || null;
     delete state._semanticScores;
     rankCandidates(candidates, state, rawText, semanticScores);
+
+    // F17 (#32): Local Family Memory — demote visited sites BELOW unvisited peers, NEVER hide them
+    const familyMemory = getMemory();
+    const visitedIds = Array.isArray(familyMemory.visitedIds) ? familyMemory.visitedIds : [];
+    const visitedIdSet = new Set(visitedIds.map((id) => String(id)));
+    const hasMatmonPass = Boolean(familyMemory.hasMatmonPass);
+    if (visitedIdSet.size > 0) {
+      const demoted = applyVisitedDemotion(candidates, visitedIds);
+      candidates.length = 0;
+      candidates.push(...demoted);
+    }
+
     const topSites = selectDiverseTopCandidates(candidates, state, rawText, 3);
     if (rankSpanId) {
       AgentTelemetryService.endSpan(rankSpanId, 'OK', {
@@ -1610,6 +1768,15 @@ export class AgentBotService {
 
       const advisory = getWaterAdvisory(site);
       const isSafe = (!weather || weather.isTempSafe) && (!weather || weather.isRainSafe) && !advisory;
+      const visitedBefore = visitedIdSet.has(String(site.id));
+      const matmonIncluded = hasMatmonPass && isMatmonSite(site);
+      let matchRationale = this.buildRationale(site, state, weather);
+      if (visitedBefore) {
+        matchRationale = `${matchRationale} · כבר הייתם כאן ✓`;
+      }
+      if (matmonIncluded) {
+        matchRationale = `${matchRationale} · כלול במנוי מטמון שלכם`;
+      }
 
       proposals.push({
         id: site.id,
@@ -1651,7 +1818,9 @@ export class AgentBotService {
         },
         safetyBadge: isSafe ? 'בטוח ומומלץ לטיול 🛡️' : 'נדרשת תשומת לב ⚠️',
         waterAdvisory: advisory,
-        matchRationale: this.buildRationale(site, state, weather),
+        visitedBefore,
+        matmonIncluded,
+        matchRationale,
       });
     }
 
