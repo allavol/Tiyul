@@ -12,6 +12,13 @@
 import assetsData from '../../assets_db.json' with { type: 'json' };
 import cellularCoverageData from '../data/cellular_coverage.json' with { type: 'json' };
 import { evaluateSiteCellularCoverage, OFFICIAL_CELLULAR_MAP_URL } from './CellularCoverageService.js';
+import accessibilityData from '../data/accessibility_data.json' with { type: 'json' };
+import {
+  evaluateSiteAccessibility,
+  summarizeProposalsAccessibility,
+  formatDogHazards,
+  OFFICIAL_ACCESSIBILITY_URL,
+} from './AccessibilityService.js';
 import { WeatherService } from './WeatherService.js';
 import { getWaterAdvisory, isWaterAsset } from '../utils/weatherUtils.js';
 import { calculateHaversineDistanceKm } from '../utils/geoUtils.js';
@@ -628,11 +635,14 @@ export class AgentBotService {
         const idx = ordMap[selectedMatch[1] || selectedMatch[2]] ?? 0;
         const proposal = currentState.lastProposals[idx];
         if (proposal) {
+          const propAcc = evaluateSiteAccessibility(proposal, accessibilityData, { lang: 'he' });
           const details = [
-            `📍 **${proposal.name}**`,
+            `📍 ${proposal.name}`,
             `🗺️ אזור: ${proposal.region}`,
             `👶 גיל מינימלי: ${proposal.min_age}+`,
-            proposal.stroller_accessible ? '♿ נגיש לעגלות' : '',
+            propAcc.verified
+              ? `♿ ${propAcc.badgeLabel} (${propAcc.wheelchairEvidence || 'OpenStreetMap'})`
+              : (proposal.stroller_accessible ? '✓ נגיש לעגלות (נגישות לכיסא גלגלים: לא מאומת)' : ''),
             proposal.weather ? `🌡️ ${proposal.weather.temp} (${proposal.weather.conditions})` : '',
             proposal.matchRationale ? `💡 ${proposal.matchRationale}` : '',
           ].filter(Boolean).join('\n');
@@ -682,10 +692,15 @@ export class AgentBotService {
           answerText = isArch
             ? `✅ **כן!** **${matchedSite.name}** כולל ערך ארכיאולוגי/היסטורי (${(matchedSite.type || []).join(', ')}).`
             : `❌ **לא.** **${matchedSite.name}** אינו מסווג כאתר ארכיאולוגי — זהו אתר מסוג: **${(matchedSite.type || []).join(', ')}** (באזור ${matchedSite.region}).`;
-        } else if (text.includes('עגלה') || text.includes('עגלות') || text.includes('נגיש')) {
-          answerText = matchedSite.stroller_accessible
-            ? `✅ **כן!** **${matchedSite.name}** מוגדר כנגיש לעגלות (גיל מינימלי ${matchedSite.min_age}+).`
-            : `❌ **לא.** **${matchedSite.name}** אינו נגיש לעגלות (מותאם לגילאי ${matchedSite.min_age}+).`;
+        } else if (text.includes('עגלה') || text.includes('עגלות') || text.includes('נגיש') || text.includes('כיסא גלגלים')) {
+          const siteAcc = evaluateSiteAccessibility(matchedSite, accessibilityData, { lang: 'he' });
+          const strollerPart = matchedSite.stroller_accessible
+            ? `${matchedSite.name} מוגדר במאגר כנגיש לעגלות (גיל מינימלי ${matchedSite.min_age}+).`
+            : `${matchedSite.name} אינו מוגדר כנגיש לעגלות (מותאם לגילאי ${matchedSite.min_age}+).`;
+          const wheelchairPart = siteAcc.verified
+            ? `סטטוס כיסא גלגלים (מקור: ${siteAcc.wheelchairEvidence || 'OpenStreetMap'}): ${siteAcc.badgeLabel}.`
+            : `סטטוס כיסא גלגלים ובטיחות פיזית לכלב שירות: לא מאומת במאגר — מומלץ לאמת ישירות ב-${OFFICIAL_ACCESSIBILITY_URL}`;
+          answerText = `${matchedSite.stroller_accessible ? '✅' : 'ℹ️'} ${strollerPart} ${wheelchairPart}`;
         } else if (text.includes('מים') || text.includes('מעיין') || text.includes('שכשוך')) {
           const hasWater = isWaterAsset(matchedSite);
           answerText = hasWater
@@ -919,9 +934,17 @@ export class AgentBotService {
             : matchedSite.region_group === 'shephelah' ? 'אזור השפלה ושפלת יהודה'
             : matchedSite.region_group === 'jerusalem' ? 'אזור ירושלים וים המלח'
             : 'אזור המרכז והשרון';
-          responseText = `כן! ${matchedSite.name} ממוקמת ב${matchedSite.region} (המשויך ל${groupLabel}) 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${matchedSite.stroller_accessible ? '♿ נגיש לעגלות\n' : ''}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
+          const siteAcc = evaluateSiteAccessibility(matchedSite, accessibilityData, { lang: 'he' });
+          const accLine = siteAcc.verified
+            ? `♿ ${siteAcc.badgeLabel} (${siteAcc.wheelchairEvidence || 'OpenStreetMap'})\n`
+            : (matchedSite.stroller_accessible ? '✓ נגיש לעגלות (כיסא גלגלים: לא מאומת)\n' : '');
+          responseText = `כן! ${matchedSite.name} ממוקמת ב${matchedSite.region} (המשויך ל${groupLabel}) 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         } else {
-          responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${matchedSite.stroller_accessible ? '♿ נגיש לעגלות\n' : ''}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
+          const siteAcc = evaluateSiteAccessibility(matchedSite, accessibilityData, { lang: 'he' });
+          const accLine = siteAcc.verified
+            ? `♿ ${siteAcc.badgeLabel} (${siteAcc.wheelchairEvidence || 'OpenStreetMap'})\n`
+            : (matchedSite.stroller_accessible ? '✓ נגיש לעגלות (כיסא גלגלים: לא מאומת)\n' : '');
+          responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         }
 
         const updatedSeenIds = Array.from(new Set([...(currentState.seenSiteIds || []), proposal.id]));
@@ -1652,23 +1675,47 @@ export class AgentBotService {
       }
     }
 
-    // A1: Legal distinction between Service/Guide Dogs (permitted by law) and Pet Dogs (generally prohibited)
+    // A1: Legal distinction between Service/Guide Dogs (permitted by law) and unverified physical trail hazards
+    const accSummary = summarizeProposalsAccessibility(proposals, accessibilityData);
     let dogBanner = '';
     if (state.serviceDog) {
-      dogBanner = '\n\n🦮 **כלב שירות / נחייה:** לפי **חוק שוויון זכויות לאנשים עם מוגבלות**, כלבי שירות ונחייה **מותרים בכניסה** לשמורות הטבע והגנים הלאומיים (מומלץ לשאת תעודה/אפודה מזהה). שימו לב להתאמת תוואי השביל (סולמות/יתדות/מים עמוקים) ולעומס החום עבור הכלב, ואמתו מראש מול רט״ג.';
+      const observedHazardsText = accSummary.dogHazardSites.length > 0
+        ? ` תיוגים פיזיים שזוהו ב-OpenStreetMap בקרבת ההמלצות: ${accSummary.dogHazardSites
+            .slice(0, 3)
+            .map((h) => `${h.name} (${formatDogHazards(h.hazards, 'he').join(', ')})`)
+            .join(' · ')}.`
+        : '';
+      dogBanner = `\n\n🦮 כלב שירות / נחייה: לפי חוק שוויון זכויות לאנשים עם מוגבלות, כלבי שירות ונחייה מותרים בכניסה לאתרים מוסדרים (מומלץ לשאת תעודה/אפודה מזהה). חשוב להבחין בין זכות הכניסה החוקית לבין בטיחות פיזית בשביל: תנאי השטח (מדרגות, סולמות, מים עמוקים או אבן לוהטת) לא אומתו באופן רשמי לכלל המקטעים.${observedHazardsText} לאימות מראש מול רט״ג: ${OFFICIAL_ACCESSIBILITY_URL}`;
     } else if (state.dogWarning) {
-      dogBanner = '\n\n🐕 **שימו לב:** רוב שמורות הטבע והגנים הלאומיים **אוסרים כניסת כלבי מחמד** (חריג: כלבי שירות ונחייה מותרים לפי חוק). מומלץ לוודא מול רשות הטבע והגנים (רט״ג) לפני היציאה.';
+      dogBanner = `\n\n🐕 שימו לב: רוב שמורות הטבע והגנים הלאומיים אוסרים כניסת כלבי מחמד (חריג: כלבי שירות ונחייה מותרים לפי חוק). מומלץ לוודא מול רשות הטבע והגנים (רט״ג) לפני היציאה: ${OFFICIAL_ACCESSIBILITY_URL}`;
     }
 
-    // B2: Wheelchair / Special Needs / Senior inclusive accessibility disclaimer
+    // B2: Wheelchair / Special Needs / Senior inclusive accessibility disclaimer (strict epistemic honesty)
     let wheelchairBanner = '';
     if (state.wheelchairNote) {
+      const verifiedParts = [];
+      if (accSummary.yes.length > 0) {
+        verifiedParts.push(`מסומנים כנגישים לכיסא גלגלים ב-OpenStreetMap: ${accSummary.yes.join(', ')}`);
+      }
+      if (accSummary.limited.length > 0) {
+        verifiedParts.push(`נגישות חלקית ב-OpenStreetMap: ${accSummary.limited.join(', ')}`);
+      }
+      if (accSummary.no.length > 0) {
+        verifiedParts.push(`מסומנים כלא נגישים ב-OpenStreetMap: ${accSummary.no.join(', ')}`);
+      }
+      const verifiedSummary = verifiedParts.length > 0
+        ? ` אימות מתוך OpenStreetMap: ${verifiedParts.join(' · ')}.`
+        : '';
+      const unverifiedClause = accSummary.unverified.length > 0
+        ? ` עבור ${accSummary.unverified.length} מתוך ${accSummary.total} ההצעות הנגישות לכיסא גלגלים היא לא מאומתת (לא מאומת לנכים) — הסינון בוצע על בסיס נגישות לעגלות בלבד (stroller_accessible).`
+        : '';
+
       if (state.specialNeeds) {
-        wheelchairBanner = '\n\n♿ **נגישות וצרכים מיוחדים:** הוצגו מסלולים סלולים, מישוריים ומונגשים (0+). תנאי הנגישות המדויקים (חניות נכים, שירותים מונגשים, עזרי שמע/מגע ופינות מנוחה מוצלות) משתנים בין מקטעי האתר — מומלץ לאמת מראש בעמוד הנגישות של רט״ג.';
+        wheelchairBanner = `\n\n♿ נגישות וצרכים מיוחדים: הוצגו מסלולים הנוחים יותר לגישה (0+ / עגלות). חשוב לדעת: בהיעדר מאגר ממשלתי רשמי לנגישות שמורות טבע, הסינון נשען על נגישות לעגלות במקומות שבהם אין אימות לכיסא גלגלים (לא מאומת לנכים).${verifiedSummary}${unverifiedClause} לאימות חניות נכים, שירותים מונגשים, עזרי שמע ופינות מנוחה: ${OFFICIAL_ACCESSIBILITY_URL}`;
       } else if (state.isSenior) {
-        wheelchairBanner = '\n\n♿ **הערה חשובה:** סיננתי מסלולים סלולים ונוחים להליכה, המותאמים במיוחד לגיל הזהב וקשישים (ללא מדרגות, ללא סולמות, ועם תוואי מישורי ונוח).';
+        wheelchairBanner = `\n\n♿ הערה חשובה: סיננתי מסלולים נוחים יותר להליכה המבוססים על סימון נגישות לעגלות.${verifiedSummary}${unverifiedClause} מומלץ לאמת תוואי, מדרגות, שיפועים וצל מול רט״ג: ${OFFICIAL_ACCESSIBILITY_URL}`;
       } else {
-        wheelchairBanner = '\n\n♿ **הערה חשובה:** סיננתי מסלולים סלולים ונגישים לעגלות. עם זאת, **נגישות לכיסא גלגלים עשויה להיות שונה** (שיפוע, רוחב שביל, סוג משטח). מומלץ לבדוק ישירות מול רשות הטבע והגנים.';
+        wheelchairBanner = `\n\n♿ הערה חשובה: בהיעדר אימות רשמי לכל אתר, הסינון נשען על נגישות לעגלות (stroller_accessible) — נגישות לכיסא גלגלים עשויה להיות שונה (שיפוע, רוחב שביל, סוג משטח) ומסומנת כלא מאומת לנכים היכן שאין תג מפורש.${verifiedSummary}${unverifiedClause} לאימות ישיר מול רט״ג: ${OFFICIAL_ACCESSIBILITY_URL}`;
       }
     }
 
