@@ -5,6 +5,10 @@ description: Collects water quality advisories, bacterial contamination warnings
 
 # Fetch Water Pollution Skill
 
+## Best Practice Architecture (F18 #33 — Script vs Skill)
+- **Scripts / Cron (Deterministic Code):** `scripts/fetch_live_alerts.py` + `.github/workflows/live-alerts.yml` (every 4h, `$0`) write CORS-free `public/live_alerts.json`, consumed by `src/services/LiveAlertsService.js`.
+- **Skill Rules (This SOP):** Never block card opening with a modal spinner; always show `last_verified_at` freshness + direct official link; mark unreachable sources honestly as `fallback_manual` (never hallucinate "all clear").
+
 ## Purpose
 Monitors health and environmental open data for bacterial contamination, turbidity, and swimming bans across Israeli streams, rivers, and natural springs.
 

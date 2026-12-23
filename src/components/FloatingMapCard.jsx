@@ -23,6 +23,7 @@ import { AnalyticsService } from '../services/AnalyticsService';
 import { buildWhatsAppShareUrl } from '../services/FavoritesService';
 import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
+import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -57,13 +58,24 @@ export default function FloatingMapCard({
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
   const [alternatives, setAlternatives] = useState([]);
   const [imgFailed, setImgFailed] = useState(false);
+  const [alertCheck, setAlertCheck] = useState({ loading: true, result: null });
 
-  // Reset transient states when switching sites
+  // Reset transient states when switching sites & run non-blocking live alerts check (F18)
   useEffect(() => {
     setImgFailed(false);
     setActiveTab('overview');
     setShowCityPicker(false);
-  }, [asset?.id]);
+    let active = true;
+    setAlertCheck({ loading: true, result: null });
+    checkSiteLiveAlerts(asset, { lang })
+      .then((result) => {
+        if (active) setAlertCheck({ loading: false, result });
+      })
+      .catch(() => {
+        if (active) setAlertCheck({ loading: false, result: null });
+      });
+    return () => { active = false; };
+  }, [asset?.id, lang]);
 
   // Fetch travel time incorporating origin city and target hour traffic
   useEffect(() => {
@@ -361,6 +373,53 @@ export default function FloatingMapCard({
           </button>
         </div>
       </div>
+
+      {/* ── 1.1 Non-Blocking Live Official Alerts Status Strip (F18 #33) ── */}
+      {(() => {
+        const res = alertCheck.result;
+        const status = alertCheck.loading ? 'loading' : (res?.status || 'unverified');
+        const tone =
+          status === 'loading'
+            ? (isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9] text-[#535E58]' : 'bg-[#111513] border-[#2B352F] text-[#95A19A]')
+            : status === 'clear'
+              ? (isLightMode ? 'bg-[#E8F2EE] border-[#C4DAD0] text-[#145A3E]' : 'bg-[#182D26] border-[#2A4F42] text-[#6EE7B7]')
+              : status === 'warning' || status === 'danger'
+                ? (isLightMode ? 'bg-[#FEF3C7] border-[#F5D08A] text-[#854D0E]' : 'bg-amber-950/50 border-amber-500/40 text-amber-200')
+                : (isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9] text-[#535E58]' : 'bg-[#111513] border-[#2B352F] text-[#95A19A]');
+        const firstAlert = res?.alerts?.[0];
+        return (
+          <div
+            data-testid="live-alert-status"
+            data-alert-state={status}
+            className={`mx-3.5 mb-2 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold flex items-center justify-between gap-2 ${tone}`}
+          >
+            <span className="flex items-center gap-1.5 min-w-0 truncate">
+              {status === 'loading' && (
+                <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0" aria-hidden="true" />
+              )}
+              <span className="truncate">
+                {status === 'loading'
+                  ? (isEn ? 'Checking live alerts…' : 'בודק התראות ומצב עדכני…')
+                  : status === 'clear'
+                    ? (isEn ? `✓ No active alerts · ${res.freshnessLabel}` : `✓ לא נמצאו התראות פעילות · ${res.freshnessLabel}`)
+                    : status === 'warning' || status === 'danger'
+                      ? (isEn ? `⚠ ${firstAlert?.title_en || 'Active advisory'}` : `⚠ ${firstAlert?.title_he || 'התראה פעילה'}`)
+                      : (isEn ? 'Auto-check unavailable — verify before departure' : 'אימות אוטומטי לא זמין — בדקו לפני היציאה')}
+              </span>
+            </span>
+            {status !== 'loading' && (
+              <a
+                href={res?.officialUrl || 'https://www.parks.org.il/'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 underline underline-offset-2 hover:opacity-80"
+              >
+                {isEn ? 'Official ↗' : 'מקור רשמי ↗'}
+              </a>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── 1.2 Prominent What-If Reroute Explanation Banner (when active) ── */}
       {whatIfAlert && whatIfAlert.type === 'REROUTED' && whatIfAlert.toSiteId === asset.id && (

@@ -1,0 +1,40 @@
+name: Refresh Live Official Alerts (F18)
+
+on:
+  schedule:
+    # Runs every 4 hours at $0 cost to refresh public/live_alerts.json (CORS-free static feed)
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch live official alert status
+        run: python scripts/fetch_live_alerts.py
+
+      - name: Validate live alerts unit tests
+        run: python -m unittest tests/test_live_alerts.py
+
+      - name: Commit updated live_alerts.json if changed
+        run: |
+          if [ -n "$(git status --porcelain public/live_alerts.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/live_alerts.json
+            git commit -m "chore(alerts): refresh public/live_alerts.json [skip ci]"
+            git push
+          else
+            echo "No alert changes."
+          fi
