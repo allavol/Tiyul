@@ -596,9 +596,9 @@ export default function FloatingMapCard({
                 asset.stroller_accessible
                   ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                   : theme.boxBg
-              }`}>
+              }`} title={isEn ? 'Service & guide dogs permitted by Israeli law' : 'כלבי שירות ונחייה מותרים בכניסה לפי חוק שוויון זכויות'}>
                 <span className="shrink-0">♿</span>
-                <span className="truncate">{strollerLabel}</span>
+                <span className="truncate">{asset.stroller_accessible ? (isEn ? 'Accessible · 🦮' : 'נגיש · 🦮 שירות') : strollerLabel}</span>
               </div>
               <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
                 <span className="shrink-0">🚶</span>
