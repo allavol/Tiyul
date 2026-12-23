@@ -16,11 +16,14 @@ const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes cache per rounded coordinate
 const COOLDOWN_BASE_MS = 60 * 1000; // 60 seconds base cooldown on HTTP 429
 const COOLDOWN_MAX_MS = 5 * 60 * 1000; // 5 minutes max backoff cap
 const COOLDOWN_STORAGE_KEY = 'open_meteo_cooldown_until';
+const TOMORROW_COOLDOWN_KEY = 'tomorrow_io_cooldown_until';
+const TOMORROW_COOLDOWN_MS = 10 * 60 * 1000; // 10 min backoff on Tomorrow.io 429/401/403
 
 const memoryCache = new Map();
 const inFlightRequests = new Map();
 let openMeteoCooldownUntil = 0;
 let openMeteoConsecutive429 = 0;
+let tomorrowCooldownUntil = 0;
 
 function getSessionStorage() {
   try {
@@ -112,11 +115,41 @@ function activateRateLimitCooldown(retryAfterHeader = null) {
 function resetRateLimitCooldown() {
   openMeteoCooldownUntil = 0;
   openMeteoConsecutive429 = 0;
+  tomorrowCooldownUntil = 0;
   const storage = getSessionStorage();
   if (storage) {
     try {
       storage.removeItem(COOLDOWN_STORAGE_KEY);
+      storage.removeItem(TOMORROW_COOLDOWN_KEY);
     } catch (e) {}
+  }
+}
+
+function getTomorrowCooldownUntil() {
+  if (tomorrowCooldownUntil > 0) return tomorrowCooldownUntil;
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      const raw = Number(storage.getItem(TOMORROW_COOLDOWN_KEY));
+      if (Number.isFinite(raw) && raw > Date.now()) {
+        tomorrowCooldownUntil = raw;
+      }
+    } catch (e) {}
+  }
+  return tomorrowCooldownUntil;
+}
+
+function activateTomorrowCooldown(status) {
+  const wasCoolingDown = Date.now() < getTomorrowCooldownUntil();
+  tomorrowCooldownUntil = Date.now() + TOMORROW_COOLDOWN_MS;
+  const storage = getSessionStorage();
+  if (storage) {
+    try {
+      storage.setItem(TOMORROW_COOLDOWN_KEY, String(tomorrowCooldownUntil));
+    } catch (e) {}
+  }
+  if (!wasCoolingDown) {
+    console.warn(`Tomorrow.io HTTP ${status}; pausing Tomorrow.io for 10m and using Open-Meteo.`);
   }
 }
 
@@ -277,35 +310,55 @@ export class WeatherService {
    * Fetch from Tomorrow.io if custom key is present
    */
   static async fetchTomorrowForecast(lat, lng, apiKey) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
-    try {
-      const url = `https://api.tomorrow.io/v4/weather/forecast?location=${lat},${lng}&timesteps=1d&apikey=${apiKey}&units=metric`;
-      const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
-      if (!response.ok) return null;
-      const json = await response.json();
-      const dailyList = json?.timelines?.daily || [];
-      if (dailyList.length === 0) return null;
-
-      return dailyList.map(day => {
-        const val = day.values || {};
-        return {
-          source: 'Tomorrow.io Live',
-          tempMax: Math.round(val.temperatureMax ?? 28),
-          tempMin: Math.round(val.temperatureMin ?? 20),
-          precipProb: val.precipitationProbabilityMax ?? 0,
-          windSpeedKmh: Math.round((val.windSpeedAvg ?? 4) * 3.6),
-          weatherCode: val.weatherCodeMax || val.weatherCode || 1000,
-          conditionDesc: TOMORROW_CODE_MAP[val.weatherCodeMax || val.weatherCode] || 'בהיר ונוח',
-          humidity: Math.round(val.humidityAvg ?? 50),
-        };
-      });
-    } catch (err) {
-      console.warn('Tomorrow.io fetch failed:', err.message);
+    const now = Date.now();
+    if (now < getTomorrowCooldownUntil()) {
       return null;
-    } finally {
-      clearTimeout(timer);
     }
+    const coordKey = getCoordKey(lat, lng);
+    const flightKey = `tomorrow:${coordKey}`;
+    if (inFlightRequests.has(flightKey)) {
+      return inFlightRequests.get(flightKey);
+    }
+
+    const requestPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2000);
+      try {
+        const url = `https://api.tomorrow.io/v4/weather/forecast?location=${Number(lat).toFixed(2)},${Number(lng).toFixed(2)}&timesteps=1d&apikey=${apiKey}&units=metric`;
+        const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
+        if (response.status === 429 || response.status === 401 || response.status === 403) {
+          activateTomorrowCooldown(response.status);
+          return null;
+        }
+        if (!response.ok) return null;
+        const json = await response.json();
+        const dailyList = json?.timelines?.daily || [];
+        if (dailyList.length === 0) return null;
+
+        return dailyList.map(day => {
+          const val = day.values || {};
+          return {
+            source: 'Tomorrow.io Live',
+            tempMax: Math.round(val.temperatureMax ?? 28),
+            tempMin: Math.round(val.temperatureMin ?? 20),
+            precipProb: val.precipitationProbabilityMax ?? 0,
+            windSpeedKmh: Math.round((val.windSpeedAvg ?? 4) * 3.6),
+            weatherCode: val.weatherCodeMax || val.weatherCode || 1000,
+            conditionDesc: TOMORROW_CODE_MAP[val.weatherCodeMax || val.weatherCode] || 'בהיר ונוח',
+            humidity: Math.round(val.humidityAvg ?? 50),
+          };
+        });
+      } catch (err) {
+        console.warn('Tomorrow.io fetch failed:', err.message);
+        return null;
+      } finally {
+        clearTimeout(timer);
+        inFlightRequests.delete(flightKey);
+      }
+    })();
+
+    inFlightRequests.set(flightKey, requestPromise);
+    return requestPromise;
   }
 
   /**

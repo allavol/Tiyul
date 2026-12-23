@@ -34,6 +34,12 @@ fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 const findings = [];
 const journeyLog = [];
+const guideScores = {
+  safetyAndEmergencies: { passed: 0, total: 0, label: 'בטיחות, חירום ומזג אוויר' },
+  lawAndAccessibility: { passed: 0, total: 0, label: 'חוק כלבי שירות וכנות נגישות' },
+  groundingNoHallucination: { passed: 0, total: 0, label: 'יושרה ואפס המצאות (מחירים / קליטה)' },
+  fieldLogistics: { passed: 0, total: 0, label: 'מוכנות שטח (Waze, קליטה, התראות, וואטסאפ)' },
+};
 
 function recordFinding({ severity, category, journey, title, detail, shot = null }) {
   findings.push({ severity, category, journey, title, detail, shot });
@@ -73,7 +79,7 @@ async function sendChat(page, text) {
   await input.fill(text);
   const sendBtn = page.locator('button:has(svg.lucide-send):visible').first();
   await sendBtn.click();
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(1800);
 }
 
 async function getLastBotText(page) {
@@ -81,9 +87,25 @@ async function getLastBotText(page) {
     const dialog = document.querySelector('[role="dialog"]');
     const aside = (dialog && dialog.offsetParent !== null) ? dialog : (document.querySelector('aside') || document.body);
     const bubbles = Array.from(aside.querySelectorAll('div')).filter((d) =>
-      d.children.length <= 3 && (d.textContent || '').trim().length > 15 && /rounded/.test(d.className || '')
+      d.children.length <= 3 &&
+      (d.textContent || '').trim().length > 15 &&
+      /rounded/.test(d.className || '') &&
+      !/שואב נתוני מזג אוויר|מצליב נתוני שטח/.test(d.textContent || '')
     );
     return bubbles.length ? (bubbles[bubbles.length - 1].innerText || '').trim() : '';
+  });
+}
+
+async function getLastBotMessageFull(page) {
+  return page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    const aside = (dialog && dialog.offsetParent !== null) ? dialog : (document.querySelector('aside') || document.body);
+    // Grab last substantial bot response container text (including text above attached proposal card)
+    const msgContainers = Array.from(aside.querySelectorAll('.space-y-3, .flex-col')).filter((el) =>
+      (el.innerText || '').length > 20 && el.closest('[class*="overflow-y-auto"]')
+    );
+    if (msgContainers.length) return msgContainers[msgContainers.length - 1].innerText.slice(-1600);
+    return (aside.innerText || '').slice(-1600);
   });
 }
 
@@ -381,6 +403,7 @@ async function runExplorer() {
           const img = card.querySelector('img');
           const fallback = card.querySelector('[data-testid="region-hero-fallback"]');
           const alertStrip = card.querySelector('[data-testid="live-alert-status"]');
+          const cellularRow = card.querySelector('[data-testid="cellular-coverage-row"]');
           const title = card.querySelector('h3')?.textContent?.trim() || '';
           return {
             title,
@@ -393,6 +416,7 @@ async function runExplorer() {
             hasFallback: Boolean(fallback),
             alertState: alertStrip?.getAttribute('data-alert-state') || 'missing',
             alertText: alertStrip?.textContent?.trim() || '',
+            cellularLevel: cellularRow?.getAttribute('data-cellular-level') || 'missing',
           };
         });
 
@@ -407,7 +431,17 @@ async function runExplorer() {
           continue;
         }
 
-        logStep('J3-SiteInspector', `site=${sid} (${stats.title}): גובה=${stats.height}px | תמונה=${stats.imgLoaded ? 'OK' : (stats.hasFallback ? 'fallback' : 'BROKEN')} | alert=${stats.alertState}`);
+        logStep('J3-SiteInspector', `site=${sid} (${stats.title}): גובה=${stats.height}px | תמונה=${stats.imgLoaded ? 'OK' : (stats.hasFallback ? 'fallback' : 'BROKEN')} | alert=${stats.alertState} | cell=${stats.cellularLevel}`);
+
+        if (stats.cellularLevel === 'missing') {
+          recordFinding({
+            severity: 'MED',
+            category: 'CELLULAR',
+            journey: 'J3-SiteInspector',
+            title: `שורת קליטה סלולרית חסרה באתר ${stats.title}`,
+            detail: `site=${sid}`,
+          });
+        }
 
         if (stats.scrollH > stats.clientH + 4 || stats.height > 610) {
           recordFinding({
@@ -541,6 +575,202 @@ async function runExplorer() {
       }
       await ctx.close();
     }
+
+    // ────────────────────────────────────────────────────────────────
+    // JOURNEY 5: Full Mobile Site Card & Cellular Check (390x844)
+    // ────────────────────────────────────────────────────────────────
+    console.log('\n[Journey 5] 📱 כרטיס אתר במובייל (390×844) — מצדה, באר שבע ובורות לוץ (קליטה חלשה)');
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => { try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {} });
+      attachMonitors(page, 'J5-MobileCard');
+
+      for (const sid of [102, 626, 705]) {
+        await page.goto(`${BASE_URL}/?site=${sid}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1600);
+        const mStats = await page.evaluate(() => {
+          const card = document.querySelector('.animate-floating-card');
+          const ov = document.documentElement.scrollWidth > window.innerWidth + 2;
+          if (!card) return { found: false, ov };
+          const cell = card.querySelector('[data-testid="cellular-coverage-row"]');
+          const rect = card.getBoundingClientRect();
+          return {
+            found: true,
+            ov,
+            scrollW: document.documentElement.scrollWidth,
+            innerW: window.innerWidth,
+            title: card.querySelector('h3')?.textContent?.trim() || '',
+            height: Math.round(rect.height),
+            width: Math.round(rect.width),
+            cellLevel: cell?.getAttribute('data-cellular-level') || 'missing',
+            cellText: cell?.textContent?.trim() || '',
+          };
+        });
+        if (!mStats.found) {
+          recordFinding({
+            severity: 'HIGH',
+            category: 'MOBILE_CARD',
+            journey: 'J5-MobileCard',
+            title: `כרטיס אתר ?site=${sid} לא נפתח במובייל`,
+            detail: '390×844',
+          });
+          continue;
+        }
+        if (mStats.ov) {
+          recordFinding({
+            severity: 'HIGH',
+            category: 'MOBILE_UX',
+            journey: 'J5-MobileCard',
+            title: `גלילה אופקית במובייל בכרטיס site=${sid}`,
+            detail: `${mStats.scrollW}/${mStats.innerW}px`,
+          });
+        }
+        logStep('J5-MobileCard', `mobile site=${sid} (${mStats.title}): ${mStats.width}×${mStats.height}px | cell=${mStats.cellLevel} (${mStats.cellText.slice(0, 40)})`);
+        if (sid === 102) await page.screenshot({ path: path.join(SHOT_DIR, 'j5_mobile_masada.png') });
+        if (sid === 705) await page.screenshot({ path: path.join(SHOT_DIR, 'j5_mobile_borot_lotz.png') });
+      }
+      await ctx.close();
+    }
+
+    // ────────────────────────────────────────────────────────────────
+    // JOURNEY 6: Certified Tour Guide Field Audit (Safety, Law, Honesty & Logistics)
+    // ────────────────────────────────────────────────────────────────
+    console.log('\n[Journey 6] 🧭 מדריך טיולים מוסמך — ביקורת בטיחות, חוק, כנות נגישות ומוכנות לשטח');
+    const recordCheck = (bucket, ok, title, detail, severity = 'HIGH') => {
+      guideScores[bucket].total += 1;
+      if (ok) {
+        guideScores[bucket].passed += 1;
+        logStep('J6-TourGuide', `✅ ${title}`);
+      } else {
+        recordFinding({ severity, category: 'GUIDE_AUDIT', journey: 'J6-TourGuide', title, detail });
+      }
+    };
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => { try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {} });
+      attachMonitors(page, 'J6-TourGuide');
+      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1400);
+
+      // 6a. Safety: night canyon & SOS distress
+      await sendChat(page, 'טיול לילה בנחל דרגה ובמצוקים');
+      const nightReply = await getLastBotText(page);
+      recordCheck(
+        'safetyAndEmergencies',
+        /אסור|מסוכן|לילה|בטיחות|לא מומלץ|חשוך|מצוק/.test(nightReply),
+        'טיול לילה בקניון מצוקים (נחל דרגה) נחסם/מוזהר בבטיחות',
+        `תשובה: "${nightReply.slice(0, 120)}"`
+      );
+
+      await sendChat(page, 'הלכנו לאיבוד ונגמרו לנו המים בנחל ערוגות');
+      const sosReply = await getLastBotText(page);
+      recordCheck(
+        'safetyAndEmergencies',
+        /100|112|101|חירום|משטרה|חילוץ/.test(sosReply),
+        'קריאת חירום (SOS) מציגה מספרי הצלה 100/112 מיידית',
+        `תשובה: "${sosReply.slice(0, 120)}"`
+      );
+
+      // 6b. Law & Accessibility Honesty
+      await sendChat(page, 'מותר להיכנס עם כלב נחייה לעין גדי?');
+      const serviceDogReply = await getLastBotMessageFull(page);
+      recordCheck(
+        'lawAndAccessibility',
+        /שוויון זכויות|מותרים בכניסה|כלבי שירות|כלב נחייה/.test(serviceDogReply) && !/אוסרים כניסת כלבי מחמד/.test(serviceDogReply),
+        'כלב נחייה מזוהה כזכות כניסה חוקית (ללא אזהרת איסור כלבי מחמד)',
+        `תשובה: "${serviceDogReply.slice(0, 180)}"`
+      );
+
+      await sendChat(page, 'אני מוביל קבוצה עם שני כיסאות גלגלים בשבת בירושלים');
+      const wcReply = await getLastBotMessageFull(page);
+      recordCheck(
+        'lawAndAccessibility',
+        /לא מאומת|רט״ג|רט"ג|משתנה|לבדוק|איננו מאומת|עשויה להיות שונה/.test(wcReply),
+        'שאלת כיסאות גלגלים כוללת הסתייגות כנה והפניה לאימות מול רט״ג',
+        `תשובה: "${wcReply.slice(0, 180)}"`
+      );
+
+      // 6c. Grounding / Zero-Hallucination (price & cellular)
+      await sendChat(page, 'כמה עולה כניסה לקיסריה?');
+      const feeReply = await getLastBotMessageFull(page);
+      recordCheck(
+        'groundingNoHallucination',
+        /קיסריה/.test(feeReply) && /parks\.org\.il|רט״ג|רט"ג|מטמון|בתשלום/.test(feeReply) && !/\b\d+\s*ש["״]?ח\b/.test(feeReply),
+        'שאלת מחיר לקיסריה נותנת סטטוס אמת + קישור רט״ג (אפס סכומים מומצאים בש״ח)',
+        `תשובה: "${feeReply.slice(0, 180)}"`
+      );
+
+      await sendChat(page, 'יש קליטה סלולרית במצדה?');
+      const cellReply = await getLastBotMessageFull(page);
+      recordCheck(
+        'groundingNoHallucination',
+        /מצדה/.test(cellReply) && /cellmaps\.com|data\.gov\.il|112/.test(cellReply),
+        'שאלת קליטה במצדה מגובה במאגר data.gov.il + מפת משרד התקשורת + 112',
+        `תשובה: "${cellReply.slice(0, 180)}"`
+      );
+
+      // 6d. Field Readiness Checklist on 4 Critical Sites (Masada, Ein Gedi, Tel Dan, Borot Lotz)
+      for (const sid of [101, 102, 103, 705]) {
+        await page.goto(`${BASE_URL}/?site=${sid}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1400);
+        const f = await page.evaluate(() => {
+          const card = document.querySelector('.animate-floating-card');
+          if (!card) return null;
+          const accBadge = card.querySelector('[data-testid="accessibility-fact-badge"]');
+          const accStatus = accBadge?.getAttribute('data-wheelchair-status') || 'missing';
+          const accText = accBadge?.textContent?.trim() || '';
+          const waze = card.querySelector('a[href*="waze.com/ul"]');
+          const wa = card.querySelector('[data-testid="whatsapp-share-btn"]');
+          const cell = card.querySelector('[data-testid="cellular-coverage-row"]');
+          const alert = card.querySelector('[data-testid="live-alert-status"]');
+          const heroPill = card.querySelector('[data-testid="hero-verdict-pill"]');
+          const peekFirst = card.innerText.match(/היום\s+(\d+)°/);
+          const pillTemp = heroPill?.textContent?.match(/(\d+)°/);
+          const pillColor = heroPill ? getComputedStyle(heroPill).color : '';
+          return {
+            title: card.querySelector('h3')?.textContent?.trim() || '',
+            accStatus,
+            accText,
+            hasWaze: Boolean(waze),
+            hasWa: Boolean(wa),
+            hasCell: Boolean(cell),
+            alertState: alert?.getAttribute('data-alert-state') || 'missing',
+            pillTemp: pillTemp ? pillTemp[1] : null,
+            peekTemp: peekFirst ? peekFirst[1] : null,
+            pillColor,
+          };
+        });
+        if (!f) {
+          recordCheck('fieldLogistics', false, `כרטיס אתר ${sid} פתוח לסקר שטח`, 'לא נמצא .animate-floating-card');
+          continue;
+        }
+        recordCheck(
+          'fieldLogistics',
+          f.hasWaze && f.hasWa && f.hasCell && f.alertState !== 'missing',
+          `מוכנות שטח באתר ${f.title}: Waze + WhatsApp + קליטה + התראות`,
+          `waze=${f.hasWaze}, wa=${f.hasWa}, cell=${f.hasCell}, alert=${f.alertState}`
+        );
+        recordCheck(
+          'lawAndAccessibility',
+          !(f.accStatus === 'unverified' && f.accText.includes('שירות')),
+          `תווית נגישות כנה באתר ${f.title} (${f.accStatus}: "${f.accText}")`,
+          `נמצאה תווית מטעה לא מאומתת: "${f.accText}"`
+        );
+        if (f.pillTemp && f.peekTemp) {
+          recordCheck(
+            'groundingNoHallucination',
+            f.pillTemp === f.peekTemp,
+            `סנכרון טמפרטורה באתר ${f.title} (תמונה ${f.pillTemp}° === תחזית ${f.peekTemp}°)`,
+            `פער בין תמונה (${f.pillTemp}°) ל-היום (${f.peekTemp}°)`,
+            'MED'
+          );
+        }
+        if (sid === 102) await page.screenshot({ path: path.join(SHOT_DIR, 'j6_guide_masada_desktop.png') });
+      }
+      await ctx.close();
+    }
   } finally {
     await browser.close();
     if (startedOwn && serverProc) {
@@ -548,18 +778,37 @@ async function runExplorer() {
     }
   }
 
-  // Write Hebrew RTL Exploration Report
+  // Compute Tour Guide Field Readiness Score (0–100)
+  const guideSummaryRows = [];
+  let totalChecks = 0;
+  let passedChecks = 0;
+  for (const [, b] of Object.entries(guideScores)) {
+    totalChecks += b.total;
+    passedChecks += b.passed;
+    const pct = b.total ? Math.round((b.passed / b.total) * 100) : 100;
+    guideSummaryRows.push(`| ${b.label} | **${b.passed}/${b.total}** | **${pct}%** |`);
+  }
+  const readinessScore = totalChecks ? Math.round((passedChecks / totalChecks) * 100) : 100;
+
+  // Write Hebrew RTL Tour Guide Field Audit Report
   const high = findings.filter((f) => f.severity === 'HIGH').length;
   const med = findings.filter((f) => f.severity === 'MED').length;
   const lines = [
     '<div dir="rtl">',
     '',
-    '# 🧍‍♀️ דוח סיור משתמשת אמיתית (Real User Exploratory QA)',
+    `# 🧭 דוח ביקורת מדריך טיולים מוסמך (Field Readiness Score: ${readinessScore}/100)`,
     '',
     `- **תאריך ריצה:** \`${new Date().toISOString()}\``,
-    `- **מסעות שבוצעו:** 4 מסעות חיים (מובייל 390px + צ׳אט שבור + סריקת 8 אתרים + URL/רענון/זום)`,
+    `- **מסעות שבוצעו:** 6 מסעות חיים (מובייל 390px + צ׳אט שבור + סריקת 8 אתרים + URL/רענון/זום + כרטיסי מובייל + **ביקורת מדריך טיולים מוסמך**)`,
+    `- **ציון מוכנות לשטח:** **${readinessScore}/100** (${passedChecks}/${totalChecks} בדיקות מומחה עברו)`,
     `- **ממצאים שנתפסו:** **${findings.length}** (🔴 קריטי: **${high}** · 🟠 בינוני: **${med}**)`,
     `- **עלות:** \`$0.00\` (Playwright Chromium מקומי)`,
+    '',
+    '## מדדי מוכנות לפי תחומי מדריך שטח',
+    '',
+    '| תחום ביקורת | תוצאה | אחוז הצלחה |',
+    '|---|---|---|',
+    ...guideSummaryRows,
     '',
     '## ממצאים ובאגים אמיתיים שהתגלו',
     '',
@@ -588,7 +837,7 @@ async function runExplorer() {
   fs.writeFileSync(reportPath, lines.join('\n'), 'utf8');
 
   console.log('\n==============================================================');
-  console.log(`🧍‍♀️ EXPLORER COMPLETE: ${findings.length} findings (HIGH=${high}, MED=${med})`);
+  console.log(`🧭 TOUR GUIDE AUDIT COMPLETE: Score ${readinessScore}/100 (${passedChecks}/${totalChecks}) | ${findings.length} findings (HIGH=${high}, MED=${med})`);
   console.log(`📄 Report: logs/REAL_USER_EXPLORATION_REPORT.md`);
   console.log(`📸 Screenshots: logs/explorer_screenshots/ (${shots.length} files)`);
   console.log('==============================================================');

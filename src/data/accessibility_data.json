@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-23T12:45:27Z",
+  "fetched_at": "2026-12-23T12:56:40Z",
   "proximity_radius_m": 600,
   "sources": {
     "osm": {
@@ -21,80 +21,123 @@
   },
   "stats": {
     "total_sites": 129,
-    "wheelchair_yes": 0,
-    "wheelchair_limited": 0,
-    "wheelchair_no": 0,
-    "wheelchair_unverified": 129,
-    "disabled_parking_true": 0,
-    "accessible_toilets_true": 0,
-    "sites_with_surface_tags": 0,
-    "sites_with_dog_hazard_tags": 0,
-    "sites_with_any_osm_tag": 0,
-    "batches_succeeded": 0,
+    "wheelchair_yes": 2,
+    "wheelchair_limited": 3,
+    "wheelchair_no": 5,
+    "wheelchair_unverified": 119,
+    "disabled_parking_true": 4,
+    "accessible_toilets_true": 7,
+    "sites_with_surface_tags": 71,
+    "sites_with_dog_hazard_tags": 62,
+    "sites_with_any_osm_tag": 86,
+    "batches_succeeded": 13,
     "batches_failed": 0
   },
   "sites": {
     "101": {
-      "wheelchair": "unverified",
+      "wheelchair": "limited",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "cobblestone",
+        "concrete",
+        "ground",
+        "paved",
+        "unpaved",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=footway @ 116m"
     },
     "102": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "concrete",
+        "gravel",
+        "ground",
+        "paved",
+        "sand",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "103": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "concrete",
+        "ground",
+        "wood"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "104": {
       "wheelchair": "unverified",
       "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "accessible_toilets": true,
+      "surface": [
+        "asphalt",
+        "concrete",
+        "gravel",
+        "paved",
+        "paving_stones",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "105": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "concrete"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "106": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "concrete",
+        "ground",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "107": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "asphalt"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "201": {
@@ -110,54 +153,71 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "paved",
+        "paving_stones"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "203": {
       "wheelchair": "unverified",
-      "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
+      "disabled_parking": true,
+      "accessible_toilets": false,
+      "surface": [
+        "dirt"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "204": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "unpaved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "205": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "earth"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "206": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "compacted",
+        "dirt",
+        "gravel"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "207": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "asphalt"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "208": {
@@ -173,63 +233,100 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "dirt",
+        "ground",
+        "paving_stones",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "210": {
-      "wheelchair": "unverified",
+      "wheelchair": "yes",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "asphalt",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM tourism=viewpoint (המצפה התת-ימי) @ 370m"
     },
     "211": {
-      "wheelchair": "unverified",
+      "wheelchair": "no",
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=path @ 60m"
     },
     "212": {
-      "wheelchair": "unverified",
+      "wheelchair": "yes",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "asphalt",
+        "concrete",
+        "paved",
+        "paving_stones",
+        "sett"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM tourism=museum (מוזיאון ארצות המקרא) @ 560m"
     },
     "213": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "gravel",
+        "ground",
+        "sand"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "301": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "concrete",
+        "ground",
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "302": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "303": {
@@ -237,8 +334,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "304": {
@@ -254,9 +353,14 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "rock"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "306": {
@@ -264,17 +368,23 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "501": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "sand"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "502": {
@@ -290,18 +400,27 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "compacted",
+        "fine_gravel",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "504": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "paved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "505": {
@@ -317,36 +436,53 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "asphalt"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "507": {
       "wheelchair": "unverified",
       "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
+      "accessible_toilets": true,
+      "surface": [
+        "dirt",
+        "fine_gravel",
+        "ground",
+        "paved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "601": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "dirt"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "602": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "603": {
@@ -371,18 +507,26 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "612": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "asphalt",
+        "paving_stones"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "613": {
@@ -390,17 +534,24 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "614": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground",
+        "pebblestone"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "621": {
@@ -413,13 +564,21 @@
       "wheelchair_evidence": null
     },
     "622": {
-      "wheelchair": "unverified",
+      "wheelchair": "limited",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "asphalt",
+        "dirt",
+        "gravel",
+        "sand"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=footway @ 90m"
     },
     "623": {
       "wheelchair": "unverified",
@@ -434,18 +593,28 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "gravel",
+        "ground",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "625": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "626": {
@@ -453,80 +622,135 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "627": {
-      "wheelchair": "unverified",
+      "wheelchair": "no",
       "disabled_parking": null,
-      "accessible_toilets": null,
+      "accessible_toilets": true,
       "surface": [],
       "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "source": "osm",
+      "wheelchair_evidence": "OSM historic=tomb (מערת קבורה) @ 333m"
     },
     "631": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "compacted",
+        "concrete",
+        "dirt",
+        "gravel",
+        "paved",
+        "paving_stones",
+        "sett",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "632": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "633": {
       "wheelchair": "unverified",
-      "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "disabled_parking": true,
+      "accessible_toilets": true,
+      "surface": [
+        "asphalt",
+        "concrete",
+        "dirt",
+        "paved",
+        "paving_stones",
+        "unpaved",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "634": {
       "wheelchair": "unverified",
-      "disabled_parking": null,
+      "disabled_parking": true,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "asphalt",
+        "ground",
+        "paved",
+        "paving_stones"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "701": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "earth",
+        "ground",
+        "sand",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "702": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "gravel"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "703": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "dirt",
+        "fine_gravel",
+        "paving_stones",
+        "sand"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "705": {
@@ -561,8 +785,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "709": {
@@ -641,18 +867,24 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "dirt",
+        "unpaved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "903": {
       "wheelchair": "unverified",
-      "disabled_parking": null,
+      "disabled_parking": true,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "concrete",
+        "ground"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "904": {
@@ -686,45 +918,71 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "908": {
-      "wheelchair": "unverified",
+      "wheelchair": "no",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "asphalt",
+        "compacted",
+        "dirt",
+        "paved",
+        "paving_stones",
+        "sett"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=steps @ 557m"
     },
     "909": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "910": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "compacted",
+        "paved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "911": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "912": {
@@ -767,18 +1025,24 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "compacted"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "917": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "dirt"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "918": {
@@ -786,8 +1050,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "919": {
@@ -795,8 +1061,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "920": {
@@ -827,21 +1095,36 @@
       "wheelchair_evidence": null
     },
     "108": {
-      "wheelchair": "unverified",
+      "wheelchair": "limited",
       "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "accessible_toilets": true,
+      "surface": [
+        "dirt"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM historic=ruins (תל אפק) @ 540m"
     },
     "109": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "fine_gravel",
+        "gravel",
+        "ground",
+        "paving_stones",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "110": {
@@ -858,17 +1141,24 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "112": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "earth",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "113": {
@@ -876,17 +1166,25 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "ladder"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "114": {
       "wheelchair": "unverified",
-      "disabled_parking": null,
+      "disabled_parking": false,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "850": {
@@ -902,81 +1200,129 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground",
+        "paved",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "852": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "853": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "dirt",
+        "paving_stones"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "854": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "dirt",
+        "ground",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "855": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "dirt",
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "856": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "gravel",
+        "unpaved"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "857": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "earth"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "858": {
       "wheelchair": "unverified",
       "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "accessible_toilets": true,
+      "surface": [
+        "asphalt",
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "859": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "860": {
@@ -984,18 +1330,27 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "861": {
-      "wheelchair": "unverified",
+      "wheelchair": "no",
       "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "accessible_toilets": true,
+      "surface": [
+        "ground",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=path (מעלה בוקק) @ 574m"
     },
     "862": {
       "wheelchair": "unverified",
@@ -1010,18 +1365,25 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "864": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "paving_stones"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "866": {
@@ -1047,8 +1409,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "cliff"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "869": {
@@ -1073,27 +1437,43 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "ground",
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "872": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "ground",
+        "unpaved",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "873": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "874": {
@@ -1109,9 +1489,14 @@
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "surface": [
+        "asphalt",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "876": {
@@ -1119,8 +1504,10 @@
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "877": {
@@ -1133,30 +1520,38 @@
       "wheelchair_evidence": null
     },
     "878": {
-      "wheelchair": "unverified",
+      "wheelchair": "no",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
+      "surface": [
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=path @ 390m"
     },
     "879": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
       "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "880": {
       "wheelchair": "unverified",
       "disabled_parking": null,
       "accessible_toilets": null,
-      "surface": [],
+      "surface": [
+        "ground"
+      ],
       "physical_hazards_for_dogs": [],
-      "source": "none",
+      "source": "osm",
       "wheelchair_evidence": null
     },
     "881": {

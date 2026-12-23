@@ -339,3 +339,12 @@
   background: var(--bg-surface) !important;
   color: var(--accent) !important;
 }
+
+/* BUG-18: Keep Leaflet zoom controls clear of mobile bottom floating bar & ConsentPill */
+@media (max-width: 767px) {
+  .leaflet-bottom.leaflet-left {
+    top: 58px !important;
+    bottom: auto !important;
+    left: 10px !important;
+  }
+}
