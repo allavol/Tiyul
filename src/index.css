@@ -46,15 +46,15 @@
     --text-muted: #76827B;
   }
 
-  /* Light mode utility overrides — NEVER override explicit solid cypress/danger buttons */
-  .light .text-white:not(.text-pure-white):not(.bg-cypress):not(.bg-emerald-600):not(.bg-accent):not(.bg-red-600):not(.bg-emerald-700),
+  /* Light mode utility overrides — NEVER override explicit solid cypress/danger/dark cards */
+  .light .text-white:not(.text-pure-white):not(.bg-cypress):not(.bg-emerald-600):not(.bg-accent):not(.bg-red-600):not(.bg-emerald-700):not(.bg-teal-600),
   .light .text-zinc-100:not(.text-pure-white):not(.bg-cypress):not(.bg-accent),
   .light .text-zinc-200:not(.text-pure-white):not(.bg-cypress):not(.bg-accent),
   .light .text-zinc-300:not(.text-pure-white):not(.bg-cypress):not(.bg-accent) {
     color: var(--text-primary) !important;
   }
 
-  /* Guaranteed WCAG AAA crisp white text on solid Cypress / primary buttons */
+  /* Guaranteed WCAG AAA crisp white text on solid Cypress / primary / danger buttons */
   .text-pure-white,
   .bg-cypress,
   .bg-cypress *,
@@ -63,8 +63,34 @@
   .light .bg-accent,
   .light .bg-accent *,
   .light .bg-emerald-600,
-  .light .bg-emerald-600 * {
+  .light .bg-emerald-600 *,
+  .light .bg-emerald-700,
+  .light .bg-emerald-700 *,
+  .light [class*="bg-emerald-700/"],
+  .light [class*="bg-emerald-700/"] *,
+  .light .bg-teal-600,
+  .light .bg-teal-600 *,
+  .light .bg-red-600,
+  .light .bg-red-600 * {
     color: #ffffff !important;
+  }
+
+  /* Keep explicitly dark panels readable even when app is in .light mode */
+  .light [class*="bg-zinc-900"] .text-white,
+  .light [class*="bg-zinc-950"] .text-white {
+    color: #ffffff !important;
+  }
+  .light [class*="bg-zinc-900"] .text-zinc-100,
+  .light [class*="bg-zinc-950"] .text-zinc-100 {
+    color: #f4f4f5 !important;
+  }
+  .light [class*="bg-zinc-900"] .text-zinc-200,
+  .light [class*="bg-zinc-950"] .text-zinc-200 {
+    color: #e4e4e7 !important;
+  }
+  .light [class*="bg-zinc-900"] .text-zinc-300,
+  .light [class*="bg-zinc-950"] .text-zinc-300 {
+    color: #d4d4d8 !important;
   }
 
   .light .text-zinc-400, .light .text-zinc-500, .light .text-zinc-600 {

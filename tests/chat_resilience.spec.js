@@ -75,20 +75,16 @@ test.describe('Agent Chatbot Resilience & Loop Prevention Tests', () => {
     const sendBtn = page.locator('button:has(svg.lucide-send)').last();
     await sendBtn.click();
 
-    // Click "פרטים נוספים" to expand details
-    const expandBtn = page.locator('button:has-text("פרטים נוספים")').first();
-    await expect(expandBtn).toBeVisible({ timeout: 15000 });
-    await expandBtn.click();
+    // Click the clean chat proposal row -> opens FloatingMapCard on the map (single source of truth, zero duplicate card!)
+    const row = page.locator('aside [data-testid="chat-proposal-row"]').first();
+    await expect(row).toBeVisible({ timeout: 15000 });
+    await row.click();
 
-    // Verify Waze navigation link appears on the proposal card
-    const wazeLink = page.locator('a[href*="waze.com"]').first();
-    await expect(wazeLink).toBeVisible({ timeout: 10000 });
-
-    // Verify Copy recommendation button appears
-    const copyBtn = page.locator('button:has-text("העתק פרטים")').first();
-    await expect(copyBtn).toBeVisible();
-    await copyBtn.click();
-    await expect(page.locator('text=הועתק ללוח!')).toBeVisible();
+    // Verify Waze navigation link & WhatsApp icon appear on the FloatingMapCard on the map (NOT duplicated in chat!)
+    const mapCard = page.locator('.animate-floating-card');
+    await expect(mapCard).toBeVisible({ timeout: 10000 });
+    await expect(mapCard.locator('a[href*="waze.com"]').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('aside [data-testid="proposal-whatsapp-share"]')).toHaveCount(0);
   });
 
   test('Chatbot verifies Seasonal Snow and Desert Shaded Forest Contradictions in Browser E2E', async ({ page }) => {

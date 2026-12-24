@@ -7,6 +7,7 @@ import { t, getAssetDisplayName } from '../i18n/translations';
 
 export default function TacticalMap({
   assets = [],
+  allAssets = [],
   activeRoute = null,
   selectedAssetId = null,
   onSelectAsset,
@@ -32,6 +33,8 @@ export default function TacticalMap({
   const polylineRef = useRef(null);
   const prevSelectedIdRef = useRef(null);
   const prevRecommendedIdsRef = useRef(null);
+  const onSelectAssetRef = useRef(onSelectAsset);
+  onSelectAssetRef.current = onSelectAsset;
 
   // Filters State ('all', 'proposals', 'water', 'stroller', 'safe')
   const [activeFilter, setActiveFilter] = useState(
@@ -280,12 +283,12 @@ export default function TacticalMap({
       }).addTo(map);
 
       marker.on('click', () => {
-        onSelectAsset?.(asset.id);
+        onSelectAssetRef.current?.(asset.id);
       });
 
       markersRef.current[asset.id] = marker;
     });
-  }, [filteredAssets, selectedAssetId, onSelectAsset, mapReady, isLightMode, recommendedAssetIds, lang]);
+  }, [filteredAssets, selectedAssetId, mapReady, isLightMode, recommendedAssetIds, lang]);
 
   // Smoothly frame newly recommended proposals when they are first generated
   useEffect(() => {
@@ -310,6 +313,8 @@ export default function TacticalMap({
     }
   }, [recommendedAssetIds, assets, mapReady]);
 
+  const lookupPool = allAssets.length > 0 ? allAssets : assets;
+
   // Handle flyTo + zoom-in when a single asset is selected
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -319,7 +324,7 @@ export default function TacticalMap({
       prevSelectedIdRef.current = selectedAssetId;
       // When What-If reroute vector is active, keep fitBounds framing BOTH endangered source & Safe Haven
       if (activeRoute && activeRoute.to === selectedAssetId) return;
-      const targetAsset = assets.find((a) => a.id === selectedAssetId);
+      const targetAsset = lookupPool.find((a) => String(a.id) === String(selectedAssetId));
       if (targetAsset && typeof targetAsset.lat === 'number' && typeof targetAsset.lng === 'number') {
         map.flyTo([targetAsset.lat, targetAsset.lng], 14, {
           duration: 0.9,
@@ -328,7 +333,7 @@ export default function TacticalMap({
     } else if (!selectedAssetId) {
       prevSelectedIdRef.current = null;
     }
-  }, [selectedAssetId, assets, mapReady]);
+  }, [selectedAssetId, lookupPool, mapReady]);
 
   // Teal Routing Line matching Surfline accent
   useEffect(() => {
@@ -368,7 +373,7 @@ export default function TacticalMap({
     }
   }, [activeRoute, assets]);
 
-  const selectedAsset = assets.find((a) => a.id === selectedAssetId);
+  const selectedAsset = lookupPool.find((a) => String(a.id) === String(selectedAssetId));
 
   return (
     <div className="w-full h-full relative">

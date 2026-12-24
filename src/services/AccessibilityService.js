@@ -106,7 +106,7 @@ export function evaluateSiteAccessibility(asset, feed = accessibilityData, { lan
       verified: true,
       badgeIcon: '♿',
       badgeLabel: isEn ? 'Wheelchair OK' : 'נגיש לנכים',
-      badgeClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
+      badgeClass: 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
       tooltip: isEn
         ? `Explicitly tagged wheelchair=yes (${sourceLabel})${extraSuffix}. Confirm current trail conditions at ${officialUrl}.`
         : `מסומן כנגיש לכיסא גלגלים (${sourceLabel})${extraSuffix}. מומלץ לאמת תנאים עדכניים באתר רט״ג.`,
@@ -126,7 +126,7 @@ export function evaluateSiteAccessibility(asset, feed = accessibilityData, { lan
       verified: true,
       badgeIcon: '♿',
       badgeLabel: isEn ? 'Partial access' : 'נגישות חלקית',
-      badgeClass: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/35',
+      badgeClass: 'bg-amber-500/[0.12] text-amber-800 dark:text-amber-300 border-amber-500/35',
       tooltip: isEn
         ? `Tagged wheelchair=limited (${sourceLabel}) — only part of the site is accessible${extraSuffix}. Verify before departure.`
         : `מסומן כנגישות חלקית לכיסא גלגלים (${sourceLabel}) — לא כל המקטעים נגישים${extraSuffix}. יש לאמת לפני היציאה.`,

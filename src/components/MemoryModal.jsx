@@ -166,7 +166,7 @@ export default function MemoryModal({
     ? 'bg-[#E8F2EE] text-[#1F5E4B] border-[#1F5E4B]/20'
     : 'bg-[#182D26] text-[#3FB58E] border-[#3FB58E]/30';
   const accentBtnClass = isLightMode
-    ? 'bg-[#1F5E4B] hover:bg-[#174839] text-white'
+    ? 'bg-[#1F5E4B] hover:bg-[#174839] text-pure-white'
     : 'bg-[#3FB58E] hover:bg-[#35a17d] text-[#111513]';
   const inputClass = isLightMode
     ? 'bg-white border-[#D8DFD9] text-[#181D1A] placeholder-[#535E58]/60 focus:border-[#1F5E4B] focus:ring-[#1F5E4B]/30'
@@ -468,7 +468,7 @@ export default function MemoryModal({
                     type="button"
                     data-testid="memory-reset-confirm-yes"
                     onClick={handleConfirmReset}
-                    className="flex-1 py-2 rounded-xl bg-[#C2302B] hover:bg-[#a62622] text-white text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-[#C2302B]/50"
+                    className="flex-1 py-2 rounded-xl bg-[#C2302B] hover:bg-[#a62622] text-pure-white text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-[#C2302B]/50"
                   >
                     {isEn ? 'Yes, clear all' : 'כן, נקה הכל'}
                   </button>

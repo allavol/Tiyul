@@ -27,7 +27,8 @@ describe('Live Validation Fixes: Auto-Weather Alternatives, Map Zoom, Paid Links
   it('zooms in to trail level (zoom 14), avoids Carto API-key watermark tiles, and resolves selectedAsset from full assets list', () => {
     const mapSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TacticalMap.jsx'), 'utf8');
     expect(mapSrc).toContain('map.flyTo([targetAsset.lat, targetAsset.lng], 14');
-    expect(mapSrc).toContain('const selectedAsset = assets.find((a) => a.id === selectedAssetId);');
+    expect(mapSrc).toContain('const lookupPool = allAssets.length > 0 ? allAssets : assets;');
+    expect(mapSrc).toContain('const selectedAsset = lookupPool.find((a) => String(a.id) === String(selectedAssetId));');
     expect(mapSrc).not.toContain('cartocdn.com');
   });
 
