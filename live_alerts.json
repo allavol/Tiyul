@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "last_verified_at": "2026-12-24T03:50:57Z",
+  "sources": [
+    {
+      "id": "moh_water",
+      "name_he": "משרד הבריאות",
+      "name_en": "Ministry of Health",
+      "url": "https://www.gov.il/he/departments/topics/swimming_water",
+      "status": "ok",
+      "http_status": 200
+    },
+    {
+      "id": "inpa",
+      "name_he": "רט״ג",
+      "name_en": "INPA",
+      "url": "https://www.parks.org.il/",
+      "status": "ok",
+      "http_status": 200
+    },
+    {
+      "id": "kkl",
+      "name_he": "קק״ל",
+      "name_en": "KKL-JNF",
+      "url": "https://www.kkl.org.il/",
+      "status": "ok",
+      "http_status": 200
+    },
+    {
+      "id": "open_meteo",
+      "name_he": "Open-Meteo",
+      "name_en": "Open-Meteo",
+      "url": "https://open-meteo.com/",
+      "status": "ok",
+      "http_status": 200
+    }
+  ],
+  "alerts": [
+    {
+      "site_id": 506,
+      "severity": "warning",
+      "category": "water",
+      "title_he": "אזהרת רחצה זמנית (משרד הבריאות) — בדקו עדכון אחרון",
+      "title_en": "Temporary swimming advisory (Ministry of Health) — verify latest",
+      "source_id": "moh_water",
+      "source_url": "https://www.gov.il/he/departments/topics/swimming_water",
+      "verified_at": "2026-12-24T03:50:57Z"
+    }
+  ]
+}
