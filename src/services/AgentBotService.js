@@ -12,6 +12,7 @@
 import assetsData from '../../assets_db.json' with { type: 'json' };
 import cellularCoverageData from '../data/cellular_coverage.json' with { type: 'json' };
 import { evaluateSiteCellularCoverage, OFFICIAL_CELLULAR_MAP_URL } from './CellularCoverageService.js';
+import { resolveSiteOfficialSource } from './OfficialSourceService.js';
 import accessibilityData from '../data/accessibility_data.json' with { type: 'json' };
 import {
   evaluateSiteAccessibility,
@@ -1044,7 +1045,8 @@ export class AgentBotService {
         if (isFee) {
           const rawFee = (matchedSite.entry_fee || '').trim();
           const isPaid = Boolean(rawFee && !rawFee.includes('חינם') && !rawFee.toLowerCase().includes('free'));
-          const officialUrl = matchedSite.payment_url || matchedSite.booking_url || matchedSite.website || `https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}`;
+          const resolvedOfficial = resolveSiteOfficialSource(matchedSite, { lang: 'he' });
+          const officialUrl = matchedSite.payment_url || matchedSite.booking_url || matchedSite.website || (resolvedOfficial.isOfficial ? resolvedOfficial.url : `https://www.parks.org.il/?s=${encodeURIComponent(matchedSite.name || '')}`);
           proposal.payment_url = isPaid ? officialUrl : proposal.payment_url;
           if (isPaid) {
             const matmonNote = matmonIncluded ? '\n• כלול במנוי מטמון שלכם ✓' : '';

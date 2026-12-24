@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Compass, Sun, Moon, ShieldAlert, CloudRain, Flame, RotateCcw, AlertTriangle } from 'lucide-react';
 import initialAssetsData from '../assets_db.json';
 import TacticalMap from './components/TacticalMap';
@@ -7,6 +7,7 @@ import AgentOperationsModal from './components/AgentOperationsModal';
 import AgentChatBot from './components/AgentChatBot';
 import LuxeTopBar from './components/LuxeTopBar';
 import OnboardingModal from './components/OnboardingModal';
+import MemoryModal from './components/MemoryModal';
 import ConsentPill from './components/ConsentPill';
 import { AgentService } from './services/AgentService';
 import { AgentBotService } from './services/AgentBotService';
@@ -54,6 +55,7 @@ export default function App() {
   const [selectedDayIndex, setSelectedDayIndex] = useState(getDefaultDayIndex); // 0 (today) or 1 (tomorrow if >= 16:00)
   const [showNationalRadar, setShowNationalRadar] = useState(false);
   const [isAgentModalOpen, setIsAgentModalOpen] = useState(false);
+  const [isMemoryModalOpen, setIsMemoryModalOpen] = useState(false);
   const [isChatBotOpen, setIsChatBotOpen] = useState(false);
   const [recommendedAssetIds, setRecommendedAssetIds] = useState(null); // null when showing all, or array of IDs
   const [chatBotQueryTrigger, setChatBotQueryTrigger] = useState(null);
@@ -61,10 +63,33 @@ export default function App() {
   // ── UI Language (Hebrew RTL default <-> English LTR for LinkedIn evaluators) ──
   const [lang, setLang] = useState(() => getInitialLang());
 
+  const assetsRef = useRef(assets);
+  assetsRef.current = assets;
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  const handleSelectAsset = useCallback((id) => {
+    setSelectedAssetId(id);
+    setShowNationalRadar(false);
+    const chosen = assetsRef.current.find((a) => a.id === id);
+    if (chosen) {
+      AnalyticsService.track('site_card_open', {
+        site_id: chosen.id,
+        region_group: chosen.region_group || 'unknown',
+        lang: langRef.current,
+      });
+    }
+  }, []);
+
   useEffect(() => {
     applyDocumentLang(lang);
     setStoredLang(lang);
   }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', isLightMode);
+    document.documentElement.classList.toggle('dark', !isLightMode);
+  }, [isLightMode]);
 
   useEffect(() => {
     AnalyticsService.initIfConsented({
@@ -422,8 +447,24 @@ export default function App() {
   };
 
 
+  const handleSelectSiteFromBot = useCallback((site, opts = {}) => {
+    if (!site || site.id == null) return;
+    const isVisibleInFilters = filteredAssets.some((a) => String(a.id) === String(site.id));
+    if (!isVisibleInFilters) {
+      setSelectedRegion('all');
+      setSelectedCategory('all');
+      setSelectedAgeFilter('all');
+      setSearchQuery('');
+    }
+    setShowNationalRadar(false);
+    setSelectedAssetId(site.id);
+    if (!opts?.auto && typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsChatBotOpen(false);
+    }
+  }, [filteredAssets]);
+
   return (
-    <div className={`fixed inset-0 flex flex-col bg-brand-deep text-[var(--text-primary)] overflow-hidden font-body select-none ${isLightMode ? 'light' : ''}`}>
+    <div className={`fixed inset-0 flex flex-col bg-brand-deep text-[var(--text-primary)] overflow-hidden font-body select-none ${isLightMode ? 'light' : 'dark'}`}>
 
       {/* ── Top Bar (UX 1 Single-Row Command Strip) ── */}
       <LuxeTopBar
@@ -454,6 +495,7 @@ export default function App() {
           });
         }}
         onOpenSafetyModal={() => setIsAgentModalOpen(true)}
+        onOpenMemory={() => setIsMemoryModalOpen(true)}
         agentStatus={agentStatus}
       />
 
@@ -486,9 +528,8 @@ export default function App() {
               }
             }}
             onWhatIfResult={handleWhatIfResult}
-            onSelectSite={(site) => {
-              setSelectedAssetId(site.id);
-            }}
+            onSelectSite={handleSelectSiteFromBot}
+            selectedAssetId={selectedAssetId}
             assets={assets}
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
@@ -539,13 +580,13 @@ export default function App() {
           {/* ── Safe Verification Banner (site is safe from scenario threat) ── */}
           {agentStatus === 'SAFE_VERIFIED' && agentLastDecision && (
             <div className="absolute top-0 left-0 right-0 z-[1100] flex items-center gap-3 px-4 py-2.5 bg-emerald-700/95 backdrop-blur-sm shadow-lg animate-fade-in pointer-events-auto" dir="rtl">
-              <span className="text-white text-sm font-bold flex-shrink-0">🛡️</span>
-              <p className="text-white text-xs font-bold leading-snug flex-1 truncate">
+              <span className="text-pure-white text-sm font-bold flex-shrink-0">🛡️</span>
+              <p className="text-pure-white text-xs font-bold leading-snug flex-1 truncate">
                 {agentLastDecision}
               </p>
               <button
                 onClick={handleClear}
-                className="flex-shrink-0 text-white/80 hover:text-white text-[10px] font-bold underline underline-offset-2 transition"
+                className="flex-shrink-0 text-pure-white hover:opacity-80 text-[10px] font-bold underline underline-offset-2 transition"
               >
                 סגור
               </button>
@@ -555,20 +596,10 @@ export default function App() {
           <MapErrorBoundary>
             <TacticalMap
               assets={filteredAssets}
+              allAssets={assets}
               activeRoute={activeRoute}
               selectedAssetId={selectedAssetId}
-              onSelectAsset={(id) => {
-                setSelectedAssetId(id);
-                setShowNationalRadar(false);
-                const chosen = assets.find((a) => a.id === id);
-                if (chosen) {
-                  AnalyticsService.track('site_card_open', {
-                    site_id: chosen.id,
-                    region_group: chosen.region_group || 'unknown',
-                    lang,
-                  });
-                }
-              }}
+              onSelectAsset={handleSelectAsset}
               onCloseCard={() => setSelectedAssetId(null)}
               activeScenario={activeScenario}
               selectedDayIndex={selectedDayIndex}
@@ -665,6 +696,15 @@ export default function App() {
         lang={lang}
       />
 
+      {/* Top-level Family Memory Modal (F17) */}
+      <MemoryModal
+        isOpen={isMemoryModalOpen}
+        onClose={() => setIsMemoryModalOpen(false)}
+        assets={assets}
+        isLightMode={isLightMode}
+        lang={lang}
+      />
+
       {/* Mobile-only: Conversational AI Hiking Bot Drawer */}
       <div className="md:hidden">
         <AgentChatBot
@@ -685,9 +725,8 @@ export default function App() {
             }
           }}
           onWhatIfResult={handleWhatIfResult}
-          onSelectSite={(site) => {
-            setSelectedAssetId(site.id);
-          }}
+          onSelectSite={handleSelectSiteFromBot}
+          selectedAssetId={selectedAssetId}
           assets={assets}
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}

@@ -26,7 +26,7 @@ export default class MapErrorBoundary extends Component {
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 text-amber-400">
             <AlertTriangle className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-bold text-white mb-2">התרחשה שגיאה ברכיב המפה</h3>
+          <h3 className="text-lg font-bold text-pure-white mb-2">התרחשה שגיאה ברכיב המפה</h3>
           <p className="text-xs text-zinc-400 max-w-md mb-6 leading-relaxed">
             שאר חלקי המערכת (סוכן השיחה, סרגל האתרים וחמ״ל הנתונים) ממשיכים לפעול כרגיל ללא הפרעה.
           </p>

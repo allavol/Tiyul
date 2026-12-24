@@ -81,7 +81,7 @@ export const getAgeBadge = (minAge, isLightMode = false) => {
       shortLabel: '0+ עגלות',
       icon: '👶',
       color: isLightMode
-        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs'
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-sm'
         : 'bg-emerald-950/70 text-emerald-300 border-emerald-700/60',
     };
   }
@@ -91,7 +91,7 @@ export const getAgeBadge = (minAge, isLightMode = false) => {
       shortLabel: 'גיל 4+',
       icon: '🧒',
       color: isLightMode
-        ? 'bg-sky-50 text-sky-800 border-sky-300 shadow-xs'
+        ? 'bg-sky-50 text-sky-800 border-sky-300 shadow-sm'
         : 'bg-sky-950/70 text-sky-200 border-sky-700/60',
     };
   }
@@ -101,7 +101,7 @@ export const getAgeBadge = (minAge, isLightMode = false) => {
       shortLabel: 'גיל 7+',
       icon: '🥾',
       color: isLightMode
-        ? 'bg-amber-50 text-amber-900 border-amber-300 shadow-xs'
+        ? 'bg-amber-50 text-amber-900 border-amber-300 shadow-sm'
         : 'bg-amber-950/70 text-amber-200 border-amber-700/60',
     };
   }
@@ -110,7 +110,7 @@ export const getAgeBadge = (minAge, isLightMode = false) => {
     shortLabel: 'גיל 10+',
     icon: '🧗',
     color: isLightMode
-      ? 'bg-purple-50 text-purple-900 border-purple-300 shadow-xs'
+      ? 'bg-purple-50 text-purple-900 border-purple-300 shadow-sm'
       : 'bg-purple-950/70 text-purple-200 border-purple-700/60',
   };
 };

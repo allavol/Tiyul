@@ -68,7 +68,7 @@ export default function OnboardingModal({ isLightMode = true, lang = 'he', onDis
               <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                 step.sender === 'user'
                   ? isLightMode
-                    ? 'bg-teal-600 text-white font-semibold'
+                    ? 'bg-teal-600 text-pure-white font-semibold'
                     : 'bg-accent text-brand-deep font-semibold'
                   : isLightMode
                     ? 'bg-white text-slate-800 border border-slate-200 shadow-sm'
@@ -117,7 +117,7 @@ export default function OnboardingModal({ isLightMode = true, lang = 'he', onDis
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition border ${
                   originCity === city
                     ? isLightMode
-                      ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                      ? 'bg-teal-600 text-pure-white border-teal-600 shadow-sm'
                       : 'bg-accent text-brand-deep border-accent shadow-sm'
                     : isLightMode
                       ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -136,7 +136,7 @@ export default function OnboardingModal({ isLightMode = true, lang = 'he', onDis
             onClick={onCTA}
             className={`w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg ${
               isLightMode
-                ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/25'
+                ? 'bg-teal-600 hover:bg-teal-700 text-pure-white shadow-teal-600/25'
                 : 'bg-accent hover:bg-accent-light text-brand-deep shadow-accent/25'
             }`}
           >

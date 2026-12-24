@@ -33,10 +33,24 @@ export default defineConfig({
         globIgnores: ['**/webllmWorker*.js', '**/*.wasm'],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/[a-c]\.basemaps\.cartocdn\.com\/.*/i,
+            urlPattern: /^https:\/\/mt[0-3]\.google\.com\/.*/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'cartodb-tiles-cache',
+              cacheName: 'google-map-tiles-cache',
+              expiration: {
+                maxEntries: 500,
+                maxAgeSeconds: 60 * 60 * 24 * 14
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            urlPattern: /^https:\/\/server\.arcgisonline\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'esri-tiles-cache',
               expiration: {
                 maxEntries: 400,
                 maxAgeSeconds: 60 * 60 * 24 * 14

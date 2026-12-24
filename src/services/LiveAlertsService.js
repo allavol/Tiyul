@@ -9,6 +9,8 @@
  * - Never crashes offline; cleanly returns `unverified` with the direct official INPA link.
  */
 
+import { resolveSiteOfficialSource } from './OfficialSourceService.js';
+
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cachedFeed = null;
 let cachedAtMs = 0;
@@ -42,7 +44,9 @@ export function formatFreshnessLabel(isoTimestamp, lang = 'he', nowMs = Date.now
  * Resolve alert summary for a specific asset against a parsed live_alerts.json payload.
  */
 export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now() } = {}) {
-  const officialUrl = asset?.website || asset?.payment_url || DEFAULT_INPA_URL;
+  const source = resolveSiteOfficialSource(asset, { lang });
+  const officialUrl = source.url;
+  const officialLabel = source.label;
   if (!feed || typeof feed !== 'object' || !Array.isArray(feed.alerts)) {
     return {
       status: 'unverified',
@@ -50,6 +54,8 @@ export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now(
       lastVerifiedAt: null,
       freshnessLabel: lang === 'en' ? 'Verify directly' : 'אימות ידני באתר הרשמי',
       officialUrl,
+      officialLabel,
+      officialSourceType: source.sourceType,
       reachableSources: 0,
       totalSources: 0,
     };
@@ -63,7 +69,9 @@ export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now(
   if (siteAlerts.some((a) => a.severity === 'danger')) status = 'danger';
   else if (siteAlerts.some((a) => a.severity === 'warning')) status = 'warning';
 
-  const primaryUrl = siteAlerts[0]?.source_url || officialUrl;
+  const alertUrl = siteAlerts[0]?.source_url;
+  const primaryUrl = alertUrl || officialUrl;
+  const primaryLabel = alertUrl ? (lang === 'en' ? 'Official Alert ↗' : 'מקור רשמי ↗') : officialLabel;
 
   return {
     status,
@@ -71,6 +79,8 @@ export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now(
     lastVerifiedAt: feed.last_verified_at || null,
     freshnessLabel: formatFreshnessLabel(feed.last_verified_at, lang, nowMs),
     officialUrl: primaryUrl,
+    officialLabel: primaryLabel,
+    officialSourceType: alertUrl ? 'official' : source.sourceType,
     reachableSources,
     totalSources: sources.length,
   };

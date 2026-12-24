@@ -154,25 +154,21 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     // Click reset so we start with the 5 region options
     await page.locator('button[title*="איפוס"], button[aria-label*="איפוס"], button:has(svg.lucide-rotate-ccw)').nth(1).click();
 
-    // 1. Choose Shephelah (Judean Lowlands)
-    const shephelahBtn = page.locator('button:has-text("Judean Lowlands")').first();
-    await expect(shephelahBtn).toBeVisible({ timeout: 8000 });
-    await shephelahBtn.click();
+    // 1. Choose Shephelah (Judean Lowlands) — wait for each turn's prompt, then expand "+ More options" if capped at 4 chips
+    const pickOption = async (expectedPrompt, label) => {
+      await expect(page.locator('aside')).toContainText(expectedPrompt, { timeout: 8000 });
+      const target = page.locator(`aside button:has-text("${label}")`).last();
+      if (!(await target.isVisible().catch(() => false))) {
+        await page.locator('aside [data-testid="more-options-btn"]:has-text("More options")').last().click();
+      }
+      await expect(target).toBeVisible({ timeout: 8000 });
+      await target.click();
+    };
 
-    // 2. Choose In 2 Days (was Hebrew "מחרתיים")
-    const inTwoDaysBtn = page.locator('button:has-text("In 2 Days")').first();
-    await expect(inTwoDaysBtn).toBeVisible({ timeout: 8000 });
-    await inTwoDaysBtn.click();
-
-    // 3. Choose 4+ (Young Kids)
-    const age4Btn = page.locator('button:has-text("4+ (Young Kids)")').first();
-    await expect(age4Btn).toBeVisible({ timeout: 8000 });
-    await age4Btn.click();
-
-    // 4. Choose Any Trail Style
-    const anyStyleBtn = page.locator('button:has-text("Any Trail Style")').first();
-    await expect(anyStyleBtn).toBeVisible({ timeout: 8000 });
-    await anyStyleBtn.click();
+    await pickOption('Which region', 'Judean Lowlands');
+    await pickOption('When are you planning', 'In 2 Days');
+    await pickOption('age of the youngest', '4+ (Young Kids)');
+    await pickOption('What trail style', 'Any Trail Style');
 
     await expect(page.locator('button:has-text("Show on Map")').first()).toBeVisible({ timeout: 12000 });
 
@@ -220,9 +216,9 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await expect(page.locator('[data-testid="paid-entry-link"]').first()).toBeVisible({ timeout: 12000 });
     await expect(page.locator('[data-testid="proposal-paid-badge"]').first()).toBeVisible({ timeout: 8000 });
 
-    // Expand proposal details and verify clickable paid link chip inside chat card
-    await page.locator('button:has-text("פרטים נוספים")').first().click();
-    await expect(page.locator('[data-testid="proposal-paid-link"]').first()).toBeVisible({ timeout: 5000 });
+    // Verify clickable paid link badge sits cleanly directly on the compact proposal row (zero duplicate expanded card!)
+    await expect(page.locator('aside [data-testid="proposal-paid-link"]').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('aside [data-testid="chat-proposal-row"][data-selected-on-map="true"]').first()).toBeVisible({ timeout: 5000 });
 
     // 2. Run a brand-new multi-site search in the Golan — old Masada FloatingMapCard MUST auto-close!
     await input.fill('טיול מים בצפון למחר עם ילד בן 6');
@@ -346,18 +342,40 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     test.setTimeout(30000);
     await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
 
-    // F17: Explicit "הייתי כאן" toggle (never auto-marked on open)
+    // P0 F1 Honesty: Masada lacks trail_length_km/difficulty -> must NEVER fabricate "מסלול קל · מעגלי"
+    const trailBadge = page.locator('[data-testid="trail-fact-badge"]');
+    await expect(trailBadge).toBeVisible({ timeout: 10000 });
+    await expect(trailBadge).toHaveAttribute('data-trail-verified', 'false');
+    await expect(trailBadge).toContainText('לא מאומת');
+    await expect(trailBadge).not.toContainText('מסלול קל');
+
+    // F17: Explicit "הייתי" pill toggle (visible text label, never auto-marked on open)
     const visitedBtn = page.locator('[data-testid="visited-toggle-btn"]');
     await expect(visitedBtn).toBeVisible({ timeout: 10000 });
+    await expect(visitedBtn).toContainText('הייתי');
     await expect(visitedBtn).toHaveAttribute('aria-pressed', 'false');
     await visitedBtn.click();
     await expect(visitedBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // Open Memory Modal -> Masada appears, close cleanly
-    await page.locator('[data-testid="memory-modal-btn"]').click();
+    // Icon-only Waze & WhatsApp buttons keep accessible aria-labels with zero visible text
+    const wazeBtn = page.locator('[data-testid="waze-navigate-btn"]');
+    const waBtn = page.locator('[data-testid="whatsapp-share-btn"]');
+    await expect(wazeBtn).toBeVisible({ timeout: 5000 });
+    await expect(waBtn).toBeVisible({ timeout: 5000 });
+    expect((await wazeBtn.innerText()).trim()).toBe('');
+    expect((await waBtn.innerText()).trim()).toBe('');
+
+    // Open Memory Modal from TOP-LEVEL header button -> Masada appears, close cleanly
+    await page.locator('[data-testid="header-memory-btn"]').click();
     const memDialog = page.locator('[role="dialog"]');
     await expect(memDialog).toBeVisible({ timeout: 5000 });
     await expect(memDialog).toContainText('מצדה');
+    await page.keyboard.press('Escape');
+    await expect(memDialog).toBeHidden({ timeout: 5000 });
+
+    // Also open Memory Modal from card footer shortcut -> closes cleanly
+    await page.locator('[data-testid="memory-modal-btn"]').click();
+    await expect(memDialog).toBeVisible({ timeout: 5000 });
     await page.keyboard.press('Escape');
     await expect(memDialog).toBeHidden({ timeout: 5000 });
 
@@ -369,6 +387,52 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await repDialog.locator('[data-testid="field-status-open"]').click();
     await repDialog.locator('[data-testid="field-submit-btn"]').click();
     await expect(page.locator('[data-testid="field-reports-btn"]')).toContainText('(1)', { timeout: 5000 });
+  });
+
+  test('BUG-21: Clicking a bot proposal ALWAYS opens its FloatingMapCard (even with conflicting top-bar filter & on mobile tap) and official link points to exact page', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // 1. Desktop with conflicting top-bar filter ("צפון וגליל"): searching Masada & clicking the proposal card title MUST still open Masada's card!
+    await page.locator('[data-testid="region-filter-select"]').selectOption('north');
+    const input = page.locator('aside input[type="text"]').first();
+    await input.fill('ספר לי על מצדה');
+    await page.locator('aside button:has(svg.lucide-send)').first().click();
+    const proposalTitle = page.locator('aside h4:has-text("מצדה")').first();
+    await expect(proposalTitle).toBeVisible({ timeout: 12000 });
+    await proposalTitle.click();
+
+    const card = page.locator('.animate-floating-card');
+    await expect(card).toBeVisible({ timeout: 8000 });
+    await expect(card).toContainText('מצדה');
+
+    // Verify "מקור רשמי ↗" points to the EXACT Masada page (NOT bare https://www.parks.org.il/)
+    const officialLink = card.locator('[data-testid="official-source-link"]');
+    await expect(officialLink).toBeVisible({ timeout: 8000 });
+    const officialHref = await officialLink.getAttribute('href');
+    expect(officialHref).not.toBe('https://www.parks.org.il/');
+    expect(officialHref).toContain('parks.org.il/reserve-park/');
+    expect(decodeURIComponent(officialHref || '')).toContain('מצדה');
+
+    // 2. Mobile (390x844): fresh session, tapping the proposal card inside the mobile chat drawer MUST close the drawer and show FloatingMapCard!
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      localStorage.removeItem('tiyul_agent_chat_messages_v2');
+      localStorage.removeItem('tiyul_agent_session_state_v2');
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('button[aria-label*="סוכן הטיולים"]').first().click();
+    const mobileDialog = page.locator('[role="dialog"]');
+    await expect(mobileDialog).toBeVisible({ timeout: 8000 });
+    const mobileInput = mobileDialog.locator('input[type="text"]').first();
+    await mobileInput.fill('ספר לי על מצדה');
+    await mobileDialog.locator('button:has(svg.lucide-send)').first().click();
+    const mobileRow = mobileDialog.locator('[data-testid="chat-proposal-row"]').last();
+    await expect(mobileRow).toBeVisible({ timeout: 12000 });
+    await mobileRow.click();
+
+    await expect(mobileDialog).toBeHidden({ timeout: 5000 });
+    await expect(page.locator('.animate-floating-card')).toContainText('מצדה', { timeout: 8000 });
   });
 
   test('BUG-20 (#44): Mobile 390px What-If stays on map showing BOTH sites (never opens chat modal) and eliminates window clutter', async ({ page }) => {

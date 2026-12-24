@@ -25,6 +25,7 @@ import { buildWhatsAppShareUrl } from '../services/FavoritesService';
 import { t, getAssetDisplayName } from '../i18n/translations';
 import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
+import { resolveSiteOfficialSource } from '../services/OfficialSourceService';
 import { getSiteCellularCoverage } from '../services/CellularCoverageService';
 import { evaluateSiteAccessibility } from '../services/AccessibilityService';
 import { isVisited as isSiteVisited, toggleVisited as toggleSiteVisited } from '../services/FamilyMemoryService';
@@ -264,9 +265,10 @@ export default function FloatingMapCard({
     }
   }, [isSafe, asset, extremeWeatherScenario, activeDay]);
 
+  const officialSource = useMemo(() => resolveSiteOfficialSource(asset, { lang }), [asset, lang]);
   const isFree = !asset.entry_fee || asset.entry_fee.includes('חינם') || asset.entry_fee.toLowerCase().includes('free');
   const paymentUrl = !isFree
-    ? (asset.payment_url || asset.booking_url || asset.website || `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`)
+    ? (asset.payment_url || asset.booking_url || asset.website || (officialSource.isOfficial ? officialSource.url : `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`))
     : null;
 
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
@@ -284,9 +286,13 @@ export default function FloatingMapCard({
     return { icon: categoryIcon, label: fallbackType };
   })();
 
+  const isTrailUnverified = !asset.trail_length_km && !asset.difficulty;
   const trailFactLabel = asset.trail_length_km
     ? (isEn ? `${asset.trail_length_km} km (${asset.difficulty || 'Easy'})` : `${asset.trail_length_km} ק״מ (${asset.difficulty || 'קל'})`)
-    : (isEn ? (asset.difficulty || 'Easy Loop Trail') : `${asset.difficulty || 'מסלול קל'} · מעגלי`);
+    : asset.difficulty
+      ? asset.difficulty
+      : (isEn ? 'Trail details unverified' : 'פרטי שביל לא מאומתים');
+  const trailOfficialUrl = officialSource.isOfficial ? officialSource.url : (asset.website || officialSource.url);
 
   const accessInfo = evaluateSiteAccessibility(asset, undefined, { lang });
 
@@ -316,8 +322,8 @@ export default function FloatingMapCard({
       ? 'bg-[#F6F7F5] border-[#D8DFD9]'
       : 'bg-[#111513] border-[#2B352F]',
     tabActive: isLightMode
-      ? 'bg-white text-[#1F5E4B] shadow-xs'
-      : 'bg-[#1F2A24] text-[#3FB58E] shadow-xs',
+      ? 'bg-white text-[#1F5E4B] shadow-sm'
+      : 'bg-[#1F2A24] text-[#3FB58E] shadow-sm',
   };
 
   return (
@@ -398,7 +404,7 @@ export default function FloatingMapCard({
             aria-pressed={Boolean(visited)}
             aria-label={visited ? (isEn ? 'Visited (click to remove)' : 'הייתי כאן (לחצו להסרה)') : (isEn ? 'Mark as visited' : 'הייתי כאן')}
             title={visited ? (isEn ? 'Visited — saved locally in Family Memory' : 'כבר הייתם כאן — נשמר בזיכרון המקומי') : (isEn ? 'Mark "Been here ✓" (local memory, $0)' : 'סמן ״הייתי כאן ✓״ (זיכרון מקומי)')}
-            className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+            className={`h-8 px-2.5 rounded-full border transition inline-flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap active:scale-95 cursor-pointer ${
               visited
                 ? 'bg-[#1F5E4B] bg-cypress text-pure-white border-[#174839]'
                 : isLightMode
@@ -406,7 +412,8 @@ export default function FloatingMapCard({
                   : 'bg-[#1E2521] hover:bg-[#182D26] text-[#95A19A] hover:text-[#3FB58E] border-[#2B352F]'
             }`}
           >
-            <Check size={14} strokeWidth={visited ? 3 : 2} />
+            <Check size={13} strokeWidth={visited ? 3 : 2.2} />
+            <span>{isEn ? 'Been here' : 'הייתי'}</span>
           </button>
           {onToggleFavorite && (
             <button
@@ -478,12 +485,15 @@ export default function FloatingMapCard({
             </span>
             {status !== 'loading' && (
               <a
-                href={res?.officialUrl || 'https://www.parks.org.il/'}
+                href={res?.officialUrl || officialSource.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-testid="official-source-link"
+                data-source-type={res?.officialSourceType || officialSource.sourceType}
+                title={officialSource.title}
                 className="shrink-0 underline underline-offset-2 hover:opacity-80"
               >
-                {isEn ? 'Official ↗' : 'מקור רשמי ↗'}
+                {res?.officialLabel || officialSource.label}
               </a>
             )}
           </div>
@@ -595,7 +605,7 @@ export default function FloatingMapCard({
         return (
           <div
             data-testid="region-hero-fallback"
-            className="mx-3.5 mb-2.5 h-[96px] rounded-xl overflow-hidden relative flex items-end p-2.5 text-white shadow-inner"
+            className="mx-3.5 mb-2.5 h-[96px] rounded-xl overflow-hidden relative flex items-end p-2.5 shadow-inner"
             style={{ background: hero.gradient }}
           >
             <svg
@@ -610,7 +620,7 @@ export default function FloatingMapCard({
             <div className="relative z-10 flex items-center justify-between w-full gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-base leading-none">{hero.icon}</span>
-                <span className="text-[11px] font-bold truncate drop-shadow-sm">
+                <span className="text-[11px] font-bold truncate drop-shadow-sm text-pure-white">
                   {isEn ? hero.labelEn : hero.labelHe}
                 </span>
               </div>
@@ -673,10 +683,29 @@ export default function FloatingMapCard({
                 <span className="shrink-0" aria-hidden="true">{accessInfo.badgeIcon}</span>
                 <span className="truncate">{accessInfo.badgeLabel}</span>
               </div>
-              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
-                <span className="shrink-0">🚶</span>
-                <span className="truncate">{trailFactLabel}</span>
-              </div>
+              {isTrailUnverified ? (
+                <a
+                  href={trailOfficialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="trail-fact-badge"
+                  data-trail-verified="false"
+                  title={isEn ? 'Length & difficulty are not verified locally — check INPA official page' : 'אורך ורמת קושי לא מאומתים במאגר — לחצו לבדיקה באתר רט״ג'}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold truncate hover:underline ${theme.boxBg} ${theme.subTextColor}`}
+                >
+                  <span className="shrink-0" aria-hidden="true">ℹ️</span>
+                  <span className="truncate">{trailFactLabel}</span>
+                </a>
+              ) : (
+                <div
+                  data-testid="trail-fact-badge"
+                  data-trail-verified="true"
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}
+                >
+                  <span className="shrink-0" aria-hidden="true">🚶</span>
+                  <span className="truncate">{trailFactLabel}</span>
+                </div>
+              )}
               <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
                 <span className="shrink-0">{highlightFact.icon}</span>
                 <span className="truncate">{highlightFact.label}</span>
@@ -829,10 +858,10 @@ export default function FloatingMapCard({
             {/* Combined Safety + Traffic Verdict */}
             <div className={`py-1.5 px-2.5 rounded-lg text-center text-[10.5px] font-bold border flex items-center justify-center gap-1.5 ${
               isSafe && !isWarning
-                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                ? 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                 : isWarning
-                  ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                  : 'bg-red-500/12 text-red-700 dark:text-red-300 border-red-500/30'
+                  ? 'bg-amber-500/[0.12] text-amber-800 dark:text-amber-300 border-amber-500/30'
+                  : 'bg-red-500/[0.12] text-red-700 dark:text-red-300 border-red-500/30'
             }`}>
               {isSafe && !isWarning ? (
                 <ShieldCheck size={13} className="shrink-0" />
@@ -891,18 +920,19 @@ export default function FloatingMapCard({
           </div>
         )}
 
-        {/* ── 5. Unified 1-Row Action Dock: Waze + What-If + WhatsApp ── */}
+        {/* ── 5. Unified 1-Row Action Dock: Waze Icon + What-If + WhatsApp Icon ── */}
         <div className="flex items-center gap-1.5 mt-2.5">
           <a
             href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
             target="_blank"
             rel="noopener noreferrer"
+            data-testid="waze-navigate-btn"
             onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
             title={t(lang, 'wazeCta')}
             aria-label={t(lang, 'wazeCta')}
-            className="flex-[1.5] h-[38px] px-2.5 rounded-xl font-black text-[12px] bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] border border-[#1cb8e8]/40"
+            className="shrink-0 w-[52px] h-[38px] rounded-xl bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-sm flex items-center justify-center transition active:scale-[0.98] border border-[#1cb8e8]/40"
           >
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <svg className="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
               <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
               <path
@@ -921,7 +951,6 @@ export default function FloatingMapCard({
                 strokeLinecap="round"
               />
             </svg>
-            <span className="truncate">{t(lang, 'wazeCta')}</span>
           </a>
 
           {onAskAgentAboutSite && (() => {
@@ -938,14 +967,14 @@ export default function FloatingMapCard({
                   });
                   onAskAgentAboutSite(asset, scenario.prompt);
                 }}
-                className={`flex-1 h-[38px] px-2 rounded-xl font-bold text-[11.5px] border flex items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer ${
+                className={`flex-1 h-[38px] px-2 rounded-xl font-bold text-[12px] border flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer ${
                   isLightMode
                     ? 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border-[#F5D08A]'
                     : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35'
                 }`}
                 title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
               >
-                <ShieldAlert size={13} className="text-amber-500 shrink-0" />
+                <ShieldAlert size={14} className="text-amber-500 shrink-0" />
                 <span className="truncate">What-If</span>
               </button>
             );
@@ -959,13 +988,13 @@ export default function FloatingMapCard({
             aria-label={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
             title={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
             onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: asset.id, source: 'floating_card', lang })}
-            className={`shrink-0 h-[38px] px-2.5 rounded-xl font-extrabold text-[11.5px] border flex items-center justify-center gap-1 transition active:scale-[0.98] ${
+            className={`shrink-0 w-[52px] h-[38px] rounded-xl border flex items-center justify-center transition active:scale-[0.98] ${
               isLightMode
                 ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C4DAD0]'
                 : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
             }`}
           >
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <svg className="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path
                 d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.46 1.65 6.33L3 29l6.87-1.6A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3Z"
                 fill="#25D366"
@@ -975,7 +1004,6 @@ export default function FloatingMapCard({
                 fill="#FFFFFF"
               />
             </svg>
-            <span>{isEn ? 'Share' : 'שתפו'}</span>
           </a>
         </div>
 

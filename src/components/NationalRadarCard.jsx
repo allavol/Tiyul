@@ -18,7 +18,7 @@ export default function NationalRadarCard({
             🛰️
           </div>
           <div className="min-w-0">
-            <span className="font-extrabold text-white text-xs block truncate leading-tight">
+            <span className="font-extrabold text-pure-white text-xs block truncate leading-tight">
               מכ"ם אקלימי וסטטוס שטח ארצי
             </span>
             <span className="text-[10.5px] text-emerald-400 font-medium block truncate">
@@ -39,7 +39,7 @@ export default function NationalRadarCard({
       <div className="bg-gradient-to-r from-emerald-950/50 via-zinc-900 to-zinc-950 p-2.5 rounded-xl border border-emerald-800/60 flex items-center justify-between">
         <div>
           <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">מדד טיולים ובטיחות ארצי</div>
-          <div className="text-white font-extrabold text-sm mt-0.5">
+          <div className="text-pure-white font-extrabold text-sm mt-0.5">
             {activeScenario === 'FLOOD' ? '68/100 • זהירות מוגברת בנחלים' : activeScenario === 'HEATWAVE' ? '62/100 • עומס חום כבד במדבר' : '94/100 • תנאים מצוינים למטיילים'}
           </div>
           <div className="text-[10px] text-zinc-400 mt-0.5">
