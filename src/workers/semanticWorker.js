@@ -1,16 +1,13 @@
 /**
  * semanticWorker.js - Browser Web Worker for Zero-Cost Semantic Embeddings
  *
- * Uses @huggingface/transformers (Xenova/multilingual-e5-small, q8)
- * to embed taxonomy concepts and hiking assets directly in the browser ($0 cost).
+ * Lazy-loads @huggingface/transformers (Xenova/multilingual-e5-small, q8) from
+ * jsDelivr CDN ($0 cost, CORS enabled) so minified model-registry class names
+ * (e.g. Mistral3ForConditionalGeneration) are not bundled into GitHub Pages artifacts
+ * and initial PWA precache drops by ~560 KB.
  */
 
-import { pipeline, env } from '@huggingface/transformers';
-
-// Configure for browser Cache API, no local FS models
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-
+const TRANSFORMERS_CDN_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 const MODEL_ID = 'Xenova/multilingual-e5-small';
 
 let extractor = null;
@@ -39,6 +36,10 @@ self.addEventListener('message', async (event) => {
   if (type === 'INIT') {
     try {
       self.postMessage({ type: 'STATUS', status: 'loading' });
+      const { pipeline, env } = await import(/* @vite-ignore */ TRANSFORMERS_CDN_URL);
+      // Configure for browser Cache API, no local FS models
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
       extractor = await pipeline('feature-extraction', MODEL_ID, { dtype: 'q8' });
 
       // Pre-compute concept anchor embeddings
