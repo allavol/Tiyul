@@ -13,6 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "test:resilience": "node tests/test_agent_bot_resilience.js",
     "test:bodki": "node scripts/bodki_qa_runner.mjs",
+    "test:bodki:rotate": "node scripts/bodki_rotating_runner.mjs",
+    "verify:sites": "python scripts/verify_real_sites.py",
     "explore:user": "node scripts/real_user_explorer.mjs",
     "explore:guide": "node scripts/real_user_explorer.mjs",
     "eval:scorecard": "node scripts/generate_eval_scorecard.mjs",

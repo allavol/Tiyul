@@ -26,3 +26,17 @@ description: >-
 1. **Intake → Clarify → Load Only Needed Skills → Execute:** Progressive disclosure saves context tokens every turn.
 2. **Branch → Test → Merge (`D-021`):** Merge `--no-ff` into `main` only after all **6 quality gates** in `AGENTS.md` pass.
 3. **Zero-Regression Rule (`D-022`):** Every live bug becomes a GitHub Issue on `allavol/Tiyul` plus a permanent Unit + E2E regression test.
+
+## 3. Continuous Autonomous Loop (Rotating QA + Site Discovery + Authenticity)
+BAAL does **not** rely solely on one static test script — he continuously rotates test profiles and coordinates **`sayari`** for fresh verified Israeli sites (automated via [`.github/workflows/baal-continuous-qa.yml`](../../.github/workflows/baal-continuous-qa.yml) & [`site-discovery.yml`](../../.github/workflows/site-discovery.yml), `$0` cost):
+
+1. **Rotating Fresh-Profile QA (`npm run test:bodki:rotate`):**
+   - Runs `scripts/bodki_rotating_runner.mjs` with a fresh daily/custom seed (`--seed=...`).
+   - Mixes **4 rotating user archetypes** × **random Israeli regions, dates & mid-chat pivots** × **2 random Guardrail/SOS/Toxicity probes** × **5 random live-site checks** (`OfficialSourceService`, `CellularCoverageService`, `AccessibilityService`).
+   - Outputs `logs/BAAL_CONTINUOUS_QA_REPORT.md`.
+2. **Real-Site Authenticity & Geo-Fence Audit (`npm run verify:sites`):**
+   - Runs `scripts/verify_real_sites.py` to verify all sites in `assets_db.json` pass the sovereign Israel geo-fence (zero Gaza, zero West Bank A/B/C, zero firing zones, zero cross-border), have no `<150m` duplicates, and resolve to real INPA/KKL/SPNI/IAA/Wikipedia/OSM records.
+   - Outputs `logs/SITE_AUTHENTICITY_REPORT.md`.
+3. **Ongoing Site Collection (`sayari` — `npm run discover:sites`):**
+   - Dispatches Agent Sayari weekly (Sun `06:00 UTC` via `site-discovery.yml`, plus optional dispatch from `baal-continuous-qa.yml`) to collect up to 15 new verified sites/week (cap: 300) into the rolling Staging PR (`chore/site-discovery-weekly`).
+   - Never commits unverified sites directly to `main`.

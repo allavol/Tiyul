@@ -1,0 +1,89 @@
+name: BAAL Continuous Rotating QA & Site Audit
+
+on:
+  schedule:
+    # Runs twice weekly (Sunday & Wednesday at 07:30 UTC) at $0 cost
+    - cron: '30 7 * * 0,3'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Optional deterministic seed (blank = today ISO date)'
+        required: false
+        default: ''
+      trigger_sayari:
+        description: 'Also dispatch Agent Sayari weekly site discovery?'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+jobs:
+  rotating-qa-and-audit:
+    name: Rotating Personas, Guardrails & Real-Site Authenticity Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run BAAL Rotating Fresh-Profile QA
+        id: rotate_qa
+        continue-on-error: true
+        run: |
+          if [ -n "${{ github.event.inputs.seed }}" ]; then
+            node scripts/bodki_rotating_runner.mjs --seed="${{ github.event.inputs.seed }}"
+          else
+            node scripts/bodki_rotating_runner.mjs
+          fi
+
+      - name: Run Bodki Real-Site Authenticity & Geo-Fence Audit
+        id: site_audit
+        continue-on-error: true
+        run: python scripts/verify_real_sites.py --quick
+
+      - name: Optionally Trigger Agent Sayari Site Collection
+        if: github.event.inputs.trigger_sayari == 'true' || github.event.schedule == '30 7 * * 0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site-discovery.yml --repo "${{ github.repository }}" || true
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          if [ -f logs/BAAL_CONTINUOUS_QA_REPORT.md ]; then
+            cat logs/BAAL_CONTINUOUS_QA_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f logs/SITE_AUTHENTICITY_REPORT.md ]; then
+            cat logs/SITE_AUTHENTICITY_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open GitHub Bug Issue on Failure (D-022)
+        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="[BAAL Auto-QA] נמצאו כשלים בריצה מתחלפת או באימות אתרים ($(date +%Y-%m-%d))"
+          BODY="⏱️ **הערכה:** ~15 דק׳ לבירור ותיקון`n`n### מקור: BAAL Continuous Rotating QA`n- **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n- **Rotating QA:** ${{ steps.rotate_qa.outcome }}`n- **Site Authenticity Audit:** ${{ steps.site_audit.outcome }}"
+          gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY" || true
+
+      - name: Fail Job if Any Check Failed
+        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure'
+        run: exit 1
