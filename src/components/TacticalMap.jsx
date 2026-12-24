@@ -360,7 +360,10 @@ export default function TacticalMap({
         }).addTo(map);
 
         polylineRef.current = polyline;
-        map.fitBounds(latlngs, { padding: [80, 80], maxZoom: 10 });
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+        map.fitBounds(latlngs, isMobile
+          ? { paddingTopLeft: [76, 155], paddingBottomRight: [76, 110], maxZoom: 10 }
+          : { padding: [80, 80], maxZoom: 10 });
       }
     }
   }, [activeRoute, assets]);

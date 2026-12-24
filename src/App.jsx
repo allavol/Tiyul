@@ -9,6 +9,7 @@ import LuxeTopBar from './components/LuxeTopBar';
 import OnboardingModal from './components/OnboardingModal';
 import ConsentPill from './components/ConsentPill';
 import { AgentService } from './services/AgentService';
+import { AgentBotService } from './services/AgentBotService';
 import { AnalyticsService } from './services/AnalyticsService';
 import { loadFavoriteIds, toggleFavoriteId, getInitialSiteIdFromUrl } from './services/FavoritesService';
 import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
@@ -112,10 +113,8 @@ export default function App() {
   }, [visitDate]);
   const isOutOfHorizon = daysAhead > 5;
 
-  // ── Onboarding ──
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    try { return !localStorage.getItem('tiyuli_onboarded'); } catch { return true; }
-  });
+  // ── Onboarding (disabled auto-popup so first-time devices land directly on the clean initial map state) ──
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const handleDismissOnboarding = () => {
     try { localStorage.setItem('tiyuli_onboarded', '1'); } catch {}
     AnalyticsService.track('onboarding_action', { action: 'dismiss', lang });
@@ -147,10 +146,23 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAgentModalOpen, isChatBotOpen, selectedAssetId, showNationalRadar]);
 
-  // Trigger conversational agent briefing for a specific site
-  const handleAskAgentAboutSite = (asset, customPrompt) => {
+  // Trigger What-If directly on the map on mobile (BUG-20: never hijack the screen with full-screen chat!)
+  const handleAskAgentAboutSite = async (asset, customPrompt) => {
+    const promptText = customPrompt || `ספר לי על ${asset.name}`;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (isMobile) {
+      setIsChatBotOpen(false);
+      setIsAgentModalOpen(false);
+      try {
+        const res = await AgentBotService.processUserMessage(promptText, AgentBotService.getInitialState());
+        if (res?.whatIfMeta) {
+          handleWhatIfResult(res.whatIfMeta);
+          return;
+        }
+      } catch {}
+    }
     setIsChatBotOpen(true);
-    setChatBotQueryTrigger(customPrompt || `ספר לי על ${asset.name}`);
+    setChatBotQueryTrigger(promptText);
   };
 
   // Filtered & Sorted Assets Pipeline
@@ -349,7 +361,9 @@ export default function App() {
       );
       setActiveRoute({ from: meta.fromSiteId, to: meta.toSiteId });
       setRecommendedAssetIds([meta.fromSiteId, meta.toSiteId]);
-      setSelectedAssetId(meta.toSiteId);
+      // On mobile (<768px), keep the map unobstructed so BOTH pins & the dashed route line are clearly visible (BUG-20)
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+      setSelectedAssetId(isMobile ? null : meta.toSiteId);
       setWhatIfAlert(meta);
       setAgentStatus('ALERT_REROUTED');
       setAgentLastDecision(
@@ -490,27 +504,35 @@ export default function App() {
           {agentStatus === 'ALERT_REROUTED' && agentLastDecision && (
             <div
               data-testid="what-if-map-banner"
-              className="absolute top-0 left-0 right-0 z-[1100] flex items-center gap-3 px-4 py-2.5 bg-red-600/95 backdrop-blur-sm shadow-lg animate-fade-in pointer-events-auto"
+              className="absolute top-0 left-0 right-0 z-[1100] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-3.5 py-2.5 bg-[#DC2626] shadow-lg animate-fade-in pointer-events-auto"
               dir={lang === 'en' ? 'ltr' : 'rtl'}
             >
-              <AlertTriangle size={16} className="text-white flex-shrink-0 animate-pulse" />
-              <p className="text-white text-xs font-bold leading-snug flex-1">
-                {agentLastDecision}
-              </p>
-              {whatIfAlert?.fromSiteId && (
+              <div className="flex items-start gap-2 flex-1 min-w-0">
+                <AlertTriangle size={15} className="text-pure-white flex-shrink-0 mt-0.5" style={{ color: '#FFFFFF' }} />
+                <p className="text-pure-white text-[11.5px] sm:text-xs font-bold leading-snug flex-1 m-0" style={{ color: '#FFFFFF' }}>
+                  {agentLastDecision}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {whatIfAlert?.fromSiteId && (
+                  <button
+                    type="button"
+                    onClick={() => handleReturnFromWhatIf(whatIfAlert.fromSiteId)}
+                    className="flex-shrink-0 bg-black/25 hover:bg-black/35 text-pure-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer"
+                    style={{ color: '#FFFFFF' }}
+                  >
+                    {lang === 'en' ? 'Return to site' : 'חזור לאתר המקורי'}
+                  </button>
+                )}
                 <button
-                  onClick={() => handleReturnFromWhatIf(whatIfAlert.fromSiteId)}
-                  className="flex-shrink-0 bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer"
+                  type="button"
+                  onClick={handleClear}
+                  className="flex-shrink-0 text-pure-white hover:opacity-80 text-[10.5px] font-bold underline underline-offset-2 transition cursor-pointer bg-transparent"
+                  style={{ color: '#FFFFFF' }}
                 >
-                  {lang === 'en' ? 'Return to site' : 'חזור לאתר המקורי'}
+                  {lang === 'en' ? 'Reset' : 'איפוס'}
                 </button>
-              )}
-              <button
-                onClick={handleClear}
-                className="flex-shrink-0 text-white/80 hover:text-white text-[10px] font-bold underline underline-offset-2 transition cursor-pointer"
-              >
-                {lang === 'en' ? 'Reset' : 'איפוס'}
-              </button>
+              </div>
             </div>
           )}
 
@@ -564,8 +586,8 @@ export default function App() {
             />
           </MapErrorBoundary>
 
-          {/* ── Mobile-only floating controls (bottom on map — Chanel Rule: zero idle ping/pulse) ── */}
-          <div className="absolute bottom-4 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 z-[1000] flex items-center justify-between sm:justify-end gap-2.5 pointer-events-auto md:hidden">
+          {/* ── Mobile-only floating controls (hidden when a site card or chat modal is open to avoid window clutter — BUG-20) ── */}
+          <div className={`absolute bottom-4 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 z-[1000] items-center justify-between sm:justify-end gap-2.5 pointer-events-auto md:hidden ${(selectedAssetId || isChatBotOpen) ? 'hidden' : 'flex'}`}>
             {/* Mobile chat trigger */}
             <button
               onClick={() => setIsChatBotOpen(true)}
@@ -673,8 +695,8 @@ export default function App() {
           onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
         />
       </div>
-      {/* Lightweight Opt-In GA4 Consent Pill (MOD-05 / D-018) */}
-      <ConsentPill lang={lang} isLightMode={isLightMode} hideOnMobile={isChatBotOpen} />
+      {/* Lightweight Opt-In GA4 Consent Pill (hidden on mobile while any modal, card, chat, or What-If alert is active — BUG-20) */}
+      <ConsentPill lang={lang} isLightMode={isLightMode} hideOnMobile={showOnboarding || isChatBotOpen || Boolean(selectedAssetId) || Boolean(whatIfAlert)} />
     </div>
   );
 }
