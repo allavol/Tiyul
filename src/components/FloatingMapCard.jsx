@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   Radio,
   Heart,
+  Check,
 } from 'lucide-react';
 import {
   getSiteWeather,
@@ -26,6 +27,10 @@ import { getRegionHeroTheme, getSitePhotoUrl } from '../utils/regionHero';
 import { checkSiteLiveAlerts } from '../services/LiveAlertsService';
 import { getSiteCellularCoverage } from '../services/CellularCoverageService';
 import { evaluateSiteAccessibility } from '../services/AccessibilityService';
+import { isVisited as isSiteVisited, toggleVisited as toggleSiteVisited } from '../services/FamilyMemoryService';
+import { getSiteReports } from '../services/FieldReportsService';
+import MemoryModal from './MemoryModal';
+import FieldReportsSheet from './FieldReportsSheet';
 import assetsData from '../../assets_db.json';
 
 /**
@@ -63,6 +68,19 @@ export default function FloatingMapCard({
   const [imgFailed, setImgFailed] = useState(false);
   const [alertCheck, setAlertCheck] = useState({ loading: true, result: null });
   const [cellular, setCellular] = useState(null);
+  const [visited, setVisited] = useState(() => isSiteVisited(asset?.id));
+  const [reportCount, setReportCount] = useState(() => getSiteReports(asset?.id).length);
+  const [showMemoryModal, setShowMemoryModal] = useState(false);
+  const [showReportsSheet, setShowReportsSheet] = useState(false);
+
+  // Sync explicit visited state & active field report count on site change or memory event
+  useEffect(() => {
+    setVisited(isSiteVisited(asset?.id));
+    setReportCount(getSiteReports(asset?.id).length);
+    const onMemoryEvt = () => setVisited(isSiteVisited(asset?.id));
+    window.addEventListener('tiyuli:family-memory-changed', onMemoryEvt);
+    return () => window.removeEventListener('tiyuli:family-memory-changed', onMemoryEvt);
+  }, [asset?.id]);
 
   // Reset transient states when switching sites & run non-blocking live alerts + cellular check (F18 + F20)
   useEffect(() => {
@@ -303,6 +321,7 @@ export default function FloatingMapCard({
   };
 
   return (
+    <>
     <div
       className={`fixed top-[108px] left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-124px)] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
       style={{ direction: isEn ? 'ltr' : 'rtl' }}
@@ -367,6 +386,28 @@ export default function FloatingMapCard({
         </div>
 
         <div className="shrink-0 flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="visited-toggle-btn"
+            onClick={() => {
+              toggleSiteVisited(asset.id);
+              const nowVisited = isSiteVisited(asset.id);
+              setVisited(nowVisited);
+              AnalyticsService.track('site_visited_toggle', { site_id: asset.id, visited: nowVisited, lang });
+            }}
+            aria-pressed={Boolean(visited)}
+            aria-label={visited ? (isEn ? 'Visited (click to remove)' : 'הייתי כאן (לחצו להסרה)') : (isEn ? 'Mark as visited' : 'הייתי כאן')}
+            title={visited ? (isEn ? 'Visited — saved locally in Family Memory' : 'כבר הייתם כאן — נשמר בזיכרון המקומי') : (isEn ? 'Mark "Been here ✓" (local memory, $0)' : 'סמן ״הייתי כאן ✓״ (זיכרון מקומי)')}
+            className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+              visited
+                ? 'bg-[#1F5E4B] bg-cypress text-pure-white border-[#174839]'
+                : isLightMode
+                  ? 'bg-[#F6F7F5] hover:bg-[#E8F2EE] text-[#535E58] hover:text-[#1F5E4B] border-[#D8DFD9]'
+                  : 'bg-[#1E2521] hover:bg-[#182D26] text-[#95A19A] hover:text-[#3FB58E] border-[#2B352F]'
+            }`}
+          >
+            <Check size={14} strokeWidth={visited ? 3 : 2} />
+          </button>
           {onToggleFavorite && (
             <button
               type="button"
@@ -938,21 +979,57 @@ export default function FloatingMapCard({
           </a>
         </div>
 
-        {/* ── 6. Single-Line Micro-Footer ── */}
+        {/* ── 6. Single-Line Micro-Footer (Live source + Field Reports F19 + Memory F17) ── */}
         <div
-          className={`flex items-center justify-between gap-2 text-[9.5px] py-2 mt-2 border-t opacity-80 ${theme.subTextColor}`}
+          className={`flex items-center justify-between gap-2 text-[9.5px] py-2 mt-2 border-t ${theme.subTextColor}`}
           style={{ borderColor: theme.borderColor }}
           title={t(lang, 'cardDisclaimer')}
         >
-          <span className={`flex items-center gap-1 truncate ${effectiveWeather.isLive ? theme.accentText + ' font-bold' : ''}`}>
+          <span className={`flex items-center gap-1 truncate opacity-85 ${effectiveWeather.isLive ? theme.accentText + ' font-bold' : ''}`}>
             <Radio size={9} className={effectiveWeather.isLive ? 'animate-pulse shrink-0' : 'shrink-0'} />
             <span className="truncate">{effectiveWeather.sourceLabel}</span>
           </span>
-          <span className="truncate shrink-0">
-            {asset.org || (isEn ? 'INPA · Verify before departure' : 'רט״ג · יש לאמת פתיחה')}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="field-reports-btn"
+              onClick={() => setShowReportsSheet(true)}
+              className={`font-bold hover:underline cursor-pointer ${theme.accentText}`}
+            >
+              {isEn
+                ? `📣 Reports${reportCount > 0 ? ` (${reportCount})` : ''}`
+                : `📣 דיווח שטח${reportCount > 0 ? ` (${reportCount})` : ''}`}
+            </button>
+            <span className="opacity-30">|</span>
+            <button
+              type="button"
+              data-testid="memory-modal-btn"
+              onClick={() => setShowMemoryModal(true)}
+              className="font-bold hover:underline cursor-pointer"
+            >
+              {isEn ? '🧠 Memory' : '🧠 זיכרון'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
+
+    <FieldReportsSheet
+      isOpen={showReportsSheet}
+      onClose={() => setShowReportsSheet(false)}
+      site={asset}
+      isLightMode={isLightMode}
+      lang={lang}
+      onReportSubmitted={() => setReportCount(getSiteReports(asset?.id).length)}
+    />
+    <MemoryModal
+      isOpen={showMemoryModal}
+      onClose={() => setShowMemoryModal(false)}
+      onMemoryChange={() => setVisited(isSiteVisited(asset?.id))}
+      assets={assetsData}
+      isLightMode={isLightMode}
+      lang={lang}
+    />
+    </>
   );
 }
