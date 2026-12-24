@@ -370,4 +370,47 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await repDialog.locator('[data-testid="field-submit-btn"]').click();
     await expect(page.locator('[data-testid="field-reports-btn"]')).toContainText('(1)', { timeout: 5000 });
   });
+
+  test('BUG-20 (#44): Mobile 390px What-If stays on map showing BOTH sites (never opens chat modal) and eliminates window clutter', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+
+    const card = page.locator('.animate-floating-card');
+    await expect(card).toBeVisible({ timeout: 10000 });
+    // ConsentPill must stay hidden on mobile while site card is open
+    await expect(page.locator('[data-testid="analytics-consent-pill"]')).toBeHidden();
+
+    // Tap What-If -> map stays visible with red banner + dashed reroute polyline + NO chat dialog!
+    await card.locator('button:has-text("What-If")').first().click();
+    await expect(page.locator('[data-testid="what-if-map-banner"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    // Card closes cleanly on mobile so BOTH map markers are unobstructed
+    await expect(page.locator('.animate-floating-card')).toHaveCount(0, { timeout: 5000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'logs/explorer_screenshots/bug20_mobile_whatif_map.png' });
+
+    // Tapping "חזור לאתר המקורי" restores Masada cleanly
+    await page.locator('[data-testid="what-if-map-banner"]').getByRole('button', { name: 'חזור לאתר המקורי' }).click();
+    await expect(page.locator('.animate-floating-card')).toBeVisible({ timeout: 5000 });
+  });
+});
+
+test.describe('First-Time Device Clean Initial State (Empty localStorage)', () => {
+  test('Fresh mobile device (390x844, zero localStorage) lands directly on clean initial map with no blocking popup', async ({ browser }) => {
+    test.setTimeout(25000);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Clean initial map visible immediately — NO onboarding popup, NO chat modal, NO open site card
+    await expect(page.locator('.leaflet-container')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    await expect(page.locator('.animate-floating-card')).toHaveCount(0);
+    await expect(page.locator('button[aria-label*="סוכן הטיולים"]').first()).toBeVisible({ timeout: 5000 });
+
+    await page.screenshot({ path: 'logs/explorer_screenshots/fresh_mobile_initial_state.png' });
+    await ctx.close();
+  });
 });
