@@ -341,4 +341,33 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     expect(compactCheck.afterCount).toBe(beforeCount);
     expect(compactCheck.iconOpacity).toBe('1');
   });
+
+  test('F17 (#32) & F19 (#34): Explicit "Been here" toggle, Memory Modal, and 3-tap Field Reports Sheet (zero free text, zero GPS)', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+
+    // F17: Explicit "הייתי כאן" toggle (never auto-marked on open)
+    const visitedBtn = page.locator('[data-testid="visited-toggle-btn"]');
+    await expect(visitedBtn).toBeVisible({ timeout: 10000 });
+    await expect(visitedBtn).toHaveAttribute('aria-pressed', 'false');
+    await visitedBtn.click();
+    await expect(visitedBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Open Memory Modal -> Masada appears, close cleanly
+    await page.locator('[data-testid="memory-modal-btn"]').click();
+    const memDialog = page.locator('[role="dialog"]');
+    await expect(memDialog).toBeVisible({ timeout: 5000 });
+    await expect(memDialog).toContainText('מצדה');
+    await page.keyboard.press('Escape');
+    await expect(memDialog).toBeHidden({ timeout: 5000 });
+
+    // F19: Open Field Reports Sheet -> submit 3-tap parking report (zero free text input)
+    await page.locator('[data-testid="field-reports-btn"]').click();
+    const repDialog = page.locator('[role="dialog"]');
+    await expect(repDialog).toBeVisible({ timeout: 5000 });
+    await expect(repDialog.locator('textarea, input[type="text"]')).toHaveCount(0);
+    await repDialog.locator('[data-testid="field-status-open"]').click();
+    await repDialog.locator('[data-testid="field-submit-btn"]').click();
+    await expect(page.locator('[data-testid="field-reports-btn"]')).toContainText('(1)', { timeout: 5000 });
+  });
 });
