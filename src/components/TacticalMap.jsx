@@ -25,6 +25,7 @@ export default function TacticalMap({
   onToggleFavorite = null,
   onAskAgentAboutSite = null,
   onClearRecommendations = null,
+  onBackToProposals = null,
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -72,6 +73,7 @@ export default function TacticalMap({
   const [isFallbackTiles, setIsFallbackTiles] = useState(false);
   const fallbackTriggeredRef = useRef(false);
   const [mapReady, setMapReady] = useState(0);
+  const [currentZoom, setCurrentZoom] = useState(8);
 
   // Initialize Map
   useEffect(() => {
@@ -123,7 +125,9 @@ export default function TacticalMap({
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const syncZoomClass = () => {
       const el = map.getContainer();
-      if (el) el.classList.toggle('tiyuli-zoom-compact', map.getZoom() < 10);
+      const z = map.getZoom();
+      setCurrentZoom(z);
+      if (el) el.classList.toggle('tiyuli-zoom-compact', z < 10);
     };
     syncZoomClass();
     map.on('zoomend', syncZoomClass);
@@ -204,6 +208,62 @@ export default function TacticalMap({
     const pinBg = isLightMode ? '#FFFFFF' : '#171C19';
     const pinText = isLightMode ? '#181D1A' : '#ECEFEA';
     const labelDirClass = lang === 'en' ? 'dir-ltr' : 'dir-rtl';
+
+    // UX-09: Lightweight zero-dependency regional clusters at country zoom (< 10)
+    const shouldCluster =
+      currentZoom < 10 &&
+      activeFilter !== 'proposals' &&
+      activeFilter !== 'favorites' &&
+      !selectedAssetId &&
+      !activeRoute &&
+      filteredAssets.length > 25;
+
+    if (shouldCluster) {
+      const clusterLabels = {
+        north: lang === 'en' ? 'Galilee & Golan' : 'גליל וגולן',
+        haifa_carmel: lang === 'en' ? 'Haifa & Carmel' : 'חיפה וכרמל',
+        center: lang === 'en' ? 'Center & Sharon' : 'מרכז ושרון',
+        jerusalem: lang === 'en' ? 'Jerusalem Hills' : 'ירושלים וההר',
+        shephelah: lang === 'en' ? 'Shephelah' : 'השפלה',
+        south: lang === 'en' ? 'South & Negev' : 'דרום ונגב',
+      };
+      const groups = new Map();
+      filteredAssets.forEach((asset) => {
+        if (typeof asset.lat !== 'number' || typeof asset.lng !== 'number') return;
+        const key = asset.region_group || 'center';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(asset);
+      });
+
+      groups.forEach((items, key) => {
+        let avgLat = items.reduce((s, a) => s + a.lat, 0) / items.length;
+        let avgLng = items.reduce((s, a) => s + a.lng, 0) / items.length;
+        // UX-09: Visually separate Shephelah from Jerusalem Hills at country zoom (<10)
+        if (key === 'shephelah') {
+          avgLat -= 0.08;
+          avgLng -= 0.34;
+        } else if (key === 'jerusalem') {
+          avgLat += 0.04;
+          avgLng += 0.14;
+        }
+        const label = clusterLabels[key] || (lang === 'en' ? 'Israel' : 'ישראל');
+        const darkClass = isLightMode ? '' : 'dark';
+        const clusterIcon = L.divIcon({
+          className: 'tiyuli-cluster-icon',
+          html: `<button type="button" class="tiyuli-cluster-pill ${darkClass}" data-cluster-pill="true" data-cluster-region="${key}" aria-label="${label} (${items.length})"><span>${label}</span><span class="tiyuli-cluster-count">${items.length}</span></button>`,
+          iconSize: [120, 32],
+          iconAnchor: [60, 16],
+        });
+        const marker = L.marker([avgLat, avgLng], { icon: clusterIcon, zIndexOffset: 200 }).addTo(map);
+        marker.on('click', () => {
+          const bounds = L.latLngBounds(items.map((a) => [a.lat, a.lng]));
+          const targetZoom = Math.min(12, Math.max(10, map.getBoundsZoom(bounds, false, [55, 55])));
+          map.flyTo(bounds.getCenter(), targetZoom, { duration: 0.45 });
+        });
+        markersRef.current[`cluster-${key}`] = marker;
+      });
+      return;
+    }
 
     // Dead-center fixed iconSize/iconAnchor [28,28] / [14,14] for EVERY pin
     // so markers NEVER drift or jump during zoom-in/zoom-out in RTL or LTR.
@@ -288,7 +348,7 @@ export default function TacticalMap({
 
       markersRef.current[asset.id] = marker;
     });
-  }, [filteredAssets, selectedAssetId, mapReady, isLightMode, recommendedAssetIds, lang]);
+  }, [filteredAssets, selectedAssetId, mapReady, isLightMode, recommendedAssetIds, lang, currentZoom, activeFilter, activeRoute]);
 
   // Smoothly frame newly recommended proposals when they are first generated
   useEffect(() => {
@@ -346,8 +406,8 @@ export default function TacticalMap({
     }
 
     if (activeRoute && activeRoute.from && activeRoute.to) {
-      const fromAsset = assets.find((a) => a.id === activeRoute.from);
-      const toAsset = assets.find((a) => a.id === activeRoute.to);
+      const fromAsset = lookupPool.find((a) => String(a.id) === String(activeRoute.from));
+      const toAsset = lookupPool.find((a) => String(a.id) === String(activeRoute.to));
 
       if (fromAsset && toAsset) {
         const latlngs = [
@@ -371,7 +431,7 @@ export default function TacticalMap({
           : { padding: [80, 80], maxZoom: 10 });
       }
     }
-  }, [activeRoute, assets]);
+  }, [activeRoute, lookupPool]);
 
   const selectedAsset = lookupPool.find((a) => String(a.id) === String(selectedAssetId));
 
@@ -432,7 +492,7 @@ export default function TacticalMap({
             <button
               key={filterKey}
               onClick={() => setActiveFilter(filterKey)}
-              className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+              className={`shrink-0 whitespace-nowrap min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-full text-xs font-semibold transition-colors ${
                 isActive
                   ? isLightMode ? 'bg-[#1F5E4B] bg-cypress text-pure-white' : 'bg-[#3FB58E] text-[#0B1612]'
                   : isLightMode ? 'text-[#535E58] hover:bg-[#F1F3F0] hover:text-[#181D1A]' : 'text-[#95A19A] hover:bg-[#1E2521] hover:text-[#ECEFEA]'
@@ -460,6 +520,8 @@ export default function TacticalMap({
           onToggleFavorite={onToggleFavorite}
           isLightMode={isLightMode}
           lang={lang}
+          proposalsCount={recommendedAssetIds?.length || 0}
+          onBackToProposals={onBackToProposals}
         />
       )}
 

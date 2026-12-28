@@ -16,6 +16,7 @@ import {
   getCategoryIconChar,
   getSafeAlternatives,
   isWaterAsset,
+  getHazardAdvice,
 } from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
 import { getDriveTimeFromOrigin, setOriginCity, getOriginCity, KNOWN_CITIES } from '../services/osrmService';
@@ -53,12 +54,15 @@ export default function FloatingMapCard({
   isLightMode = false,
   lang = 'he',
   onAskAgentAboutSite,
+  proposalsCount = 0,
+  onBackToProposals = null,
 }) {
   if (!asset) return null;
 
   const isEn = lang === 'en';
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'weather'
-  const [activeDay, setActiveDay] = useState(selectedDayIndex);
+  const [activeDay, setActiveDay] = useState(Math.max(0, Math.min(3, selectedDayIndex || 0)));
+  const [isPeekMode, setIsPeekMode] = useState(false);
   const [selectedHour, setSelectedHour] = useState(14); // 06 to 20
   const [liveWeather, setLiveWeather] = useState(null);
   const [liveDays, setLiveDays] = useState(null);
@@ -89,6 +93,7 @@ export default function FloatingMapCard({
     setLiveDays(null);
     setActiveTab('overview');
     setShowCityPicker(false);
+    setIsPeekMode(false);
     let active = true;
     setAlertCheck({ loading: true, result: null });
     checkSiteLiveAlerts(asset, { lang })
@@ -107,6 +112,11 @@ export default function FloatingMapCard({
       });
     return () => { active = false; };
   }, [asset?.id, lang]);
+
+  // UX-02: Sync requested forecast day (from chat or top bar) whenever site or day changes
+  useEffect(() => {
+    setActiveDay(Math.max(0, Math.min(3, selectedDayIndex || 0)));
+  }, [selectedDayIndex, asset?.id]);
 
   // Fetch travel time incorporating origin city and target hour traffic
   useEffect(() => {
@@ -249,6 +259,16 @@ export default function FloatingMapCard({
   const isPeriodTempSafe = displayTemp < 37;
   const isSafe = isPeriodTempSafe && effectiveWeather.isRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
   const isWarning = waterAdvisory && waterAdvisory.level === 'warning';
+  const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
+  const activeDayLabel = fourDaysForecast[activeDay]?.label || (isEn ? 'Today' : 'היום');
+  const hazardAdvice = getHazardAdvice({
+    isTempSafe: isPeriodTempSafe,
+    isRainSafe: effectiveWeather.isRainSafe,
+    waterAdvisory,
+    displayTemp,
+    hourString,
+    isEn,
+  });
 
   // Nearest weather-safe alternatives automatically when extreme weather is forecasted
   const extremeWeatherScenario = !effectiveWeather.isRainSafe
@@ -270,9 +290,6 @@ export default function FloatingMapCard({
   const paymentUrl = !isFree
     ? (asset.payment_url || asset.booking_url || asset.website || (officialSource.isOfficial ? officialSource.url : `https://www.parks.org.il/?s=${encodeURIComponent(asset.name || '')}`))
     : null;
-
-  const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
-  const activeDayLabel = fourDaysForecast[activeDay]?.label || (isEn ? 'Today' : 'היום');
 
   // Primary highlight for the 4th fact cell (avoids duplicating difficulty)
   const highlightFact = (() => {
@@ -329,11 +346,50 @@ export default function FloatingMapCard({
   return (
     <>
     <div
-      className={`fixed top-[108px] left-3 right-3 sm:absolute sm:top-16 sm:left-4 sm:right-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-124px)] overflow-y-auto no-scrollbar transition-colors duration-200 tabular-nums ${theme.cardBg}`}
+      data-testid="floating-map-card"
+      data-peek-mode={isPeekMode ? 'true' : 'false'}
+      className={`fixed left-3 right-3 sm:absolute sm:top-14 sm:left-4 sm:right-auto sm:bottom-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-118px)] sm:max-h-[calc(100vh-76px)] overflow-y-auto no-scrollbar transition-all duration-200 tabular-nums ${
+        isPeekMode ? 'bottom-3 top-auto' : 'top-[106px] sm:top-14'
+      } ${theme.cardBg}`}
       style={{ direction: isEn ? 'ltr' : 'rtl' }}
     >
+      {/* UX-07: Mobile Peek Handle + Quick Back to Proposals */}
+      <div className="sm:hidden flex items-center justify-between gap-2 px-3 pt-2 pb-0.5">
+        {proposalsCount > 1 && onBackToProposals ? (
+          <button
+            type="button"
+            data-testid="back-to-proposals-btn"
+            onClick={onBackToProposals}
+            className={`min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border inline-flex items-center gap-1 cursor-pointer ${
+              isLightMode
+                ? 'bg-[#E8F2EE] text-[#1F5E4B] border-[#C4DAD0]'
+                : 'bg-[#182D26] text-[#3FB58E] border-[#2A4F42]'
+            }`}
+          >
+            <span>{isEn ? `← ${proposalsCount} results` : `← ל-${proposalsCount} הצעות`}</span>
+          </button>
+        ) : (
+          <span className="w-2" />
+        )}
+        <button
+          type="button"
+          data-testid="card-peek-toggle"
+          onClick={() => setIsPeekMode((prev) => !prev)}
+          aria-expanded={!isPeekMode}
+          aria-label={isPeekMode ? (isEn ? 'Expand site details' : 'הרחב פרטי אתר') : (isEn ? 'Collapse to map peek' : 'כווץ להצצה במפה')}
+          className={`min-h-[36px] px-3 rounded-full text-[11px] font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
+            isLightMode
+              ? 'bg-[#F6F7F5] text-[#535E58] border-[#D8DFD9]'
+              : 'bg-[#1E2521] text-[#95A19A] border-[#2B352F]'
+          }`}
+        >
+          <span className="w-6 h-1 rounded-full bg-current opacity-40" aria-hidden="true" />
+          <span>{isPeekMode ? (isEn ? 'Details' : 'הרחב') : (isEn ? 'Peek map' : 'הצצה במפה')}</span>
+        </button>
+      </div>
+
       {/* ── 1. Compact Header: Title, Region, Single Drive Time Pill, Heart & Close ── */}
-      <div className="flex items-start justify-between gap-2 px-3.5 pt-3 pb-2">
+      <div className="flex items-start justify-between gap-2 px-3.5 pt-2 sm:pt-2.5 pb-1.5">
         <div className="min-w-0 flex-1">
           <h3 className={`text-[15.5px] font-extrabold truncate leading-snug font-display tracking-tight flex items-center gap-1.5 ${theme.titleColor}`}>
             <span className="text-[15px] shrink-0" aria-hidden="true">{categoryIcon}</span>
@@ -404,7 +460,7 @@ export default function FloatingMapCard({
             aria-pressed={Boolean(visited)}
             aria-label={visited ? (isEn ? 'Visited (click to remove)' : 'הייתי כאן (לחצו להסרה)') : (isEn ? 'Mark as visited' : 'הייתי כאן')}
             title={visited ? (isEn ? 'Visited — saved locally in Family Memory' : 'כבר הייתם כאן — נשמר בזיכרון המקומי') : (isEn ? 'Mark "Been here ✓" (local memory, $0)' : 'סמן ״הייתי כאן ✓״ (זיכרון מקומי)')}
-            className={`h-8 px-2.5 rounded-full border transition inline-flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap active:scale-95 cursor-pointer ${
+            className={`min-h-[36px] sm:min-h-0 h-9 sm:h-7 px-2.5 rounded-full border transition inline-flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap active:scale-95 cursor-pointer ${
               visited
                 ? 'bg-[#1F5E4B] bg-cypress text-pure-white border-[#174839]'
                 : isLightMode
@@ -423,7 +479,7 @@ export default function FloatingMapCard({
               aria-pressed={isFavorite}
               aria-label={isFavorite ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
               title={isFavorite ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
-              className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+              className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 w-9 h-9 sm:w-7 sm:h-7 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
                 isFavorite
                   ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-500/20 dark:border-rose-500/40 dark:text-rose-300'
                   : isLightMode
@@ -437,7 +493,7 @@ export default function FloatingMapCard({
           <button
             type="button"
             onClick={onClose}
-            className={`w-8 h-8 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
+            className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 w-9 h-9 sm:w-7 sm:h-7 rounded-full border transition flex items-center justify-center active:scale-95 cursor-pointer ${
               isLightMode
                 ? 'bg-[#F6F7F5] hover:bg-[#E8ECE9] text-[#535E58] border-[#D8DFD9]'
                 : 'bg-[#1E2521] hover:bg-[#2B352F] text-[#ECEFEA] border-[#2B352F]'
@@ -450,40 +506,71 @@ export default function FloatingMapCard({
         </div>
       </div>
 
-      {/* ── 1.1 Non-Blocking Live Official Alerts Status Strip (F18 #33) ── */}
+      {/* ── 1.1 UX-01: Single Unified Safety & Weather Verdict Strip (neutral gray if >24h stale) ── */}
       {(() => {
         const res = alertCheck.result;
-        const status = alertCheck.loading ? 'loading' : (res?.status || 'unverified');
-        const tone =
-          status === 'loading'
-            ? (isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9] text-[#535E58]' : 'bg-[#111513] border-[#2B352F] text-[#95A19A]')
-            : status === 'clear'
-              ? (isLightMode ? 'bg-[#E8F2EE] border-[#C4DAD0] text-[#145A3E]' : 'bg-[#182D26] border-[#2A4F42] text-[#6EE7B7]')
-              : status === 'warning' || status === 'danger'
-                ? (isLightMode ? 'bg-[#FEF3C7] border-[#F5D08A] text-[#854D0E]' : 'bg-amber-950/50 border-amber-500/40 text-amber-200')
-                : (isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9] text-[#535E58]' : 'bg-[#111513] border-[#2B352F] text-[#95A19A]');
+        const alertStatus = alertCheck.loading ? 'loading' : (res?.status || 'unverified');
+        const isStaleAlert = !alertCheck.loading && Boolean(res?.isStale);
         const firstAlert = res?.alerts?.[0];
+
+        // Single honest verdict combining live alerts + selected-day weather (zero green/red contradiction!)
+        let displayState = alertStatus;
+        let displayMessage = '';
+        if (alertStatus === 'loading') {
+          displayMessage = isEn ? 'Checking live alerts…' : 'בודק התראות ומצב עדכני…';
+        } else if (alertStatus === 'danger' || alertStatus === 'warning') {
+          displayState = alertStatus;
+          displayMessage = isEn ? `⚠ ${firstAlert?.title_en || 'Active advisory'}` : `⚠ ${firstAlert?.title_he || 'התראה פעילה'}`;
+        } else if (!isSafe) {
+          displayState = 'hazard';
+          const staleNote = isStaleAlert
+            ? (isEn ? ' · Alerts outdated' : ' · בדיקת התראות ישנה')
+            : '';
+          displayMessage = `${hazardAdvice.headline}${staleNote}`;
+        } else if (isWarning) {
+          displayState = 'warning';
+          displayMessage = hazardAdvice.headline;
+        } else if (isStaleAlert) {
+          displayState = 'stale';
+          displayMessage = isEn
+            ? `✓ ${activeDayLabel} ${displayTemp}° · ${res?.staleLabel || 'Verify on official site'}`
+            : `✓ ${activeDayLabel} ${displayTemp}° · ${res?.staleLabel || 'מומלץ לאמת באתר הרשמי'}`;
+        } else if (alertStatus === 'clear') {
+          displayState = 'clear';
+          displayMessage = isEn
+            ? `✓ Safe ${activeDayLabel} ${displayTemp}° · No alerts (${res.freshnessLabel})`
+            : `✓ בטוח ${activeDayLabel} ${displayTemp}° · אין התראות (${res.freshnessLabel})`;
+        } else {
+          displayState = 'unverified';
+          displayMessage = isEn
+            ? `${activeDayLabel} ${displayTemp}° · Verify before departure`
+            : `${activeDayLabel} ${displayTemp}° · אימות התראות לא זמין — בדקו לפני היציאה`;
+        }
+
+        const tone =
+          displayState === 'hazard' || displayState === 'danger'
+            ? (isLightMode ? 'bg-[#FDECEC] border-[#F2B5B2] text-[#B42318]' : 'bg-red-950/50 border-red-500/40 text-red-200')
+            : displayState === 'warning'
+              ? (isLightMode ? 'bg-[#FEF3C7] border-[#F5D08A] text-[#854D0E]' : 'bg-amber-950/50 border-amber-500/40 text-amber-200')
+              : displayState === 'clear'
+                ? (isLightMode ? 'bg-[#E8F2EE] border-[#C4DAD0] text-[#145A3E]' : 'bg-[#182D26] border-[#2A4F42] text-[#6EE7B7]')
+                : (isLightMode ? 'bg-[#F2F4F1] border-[#D8DFD9] text-[#535E58]' : 'bg-[#1E2521] border-[#2B352F] text-[#95A19A]');
+
         return (
           <div
             data-testid="live-alert-status"
-            data-alert-state={status}
-            className={`mx-3.5 mb-2 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold flex items-center justify-between gap-2 ${tone}`}
+            data-alert-state={alertStatus}
+            data-verdict-state={displayState}
+            data-alert-stale={isStaleAlert ? 'true' : 'false'}
+            className={`mx-3.5 mb-1.5 px-2.5 py-1 sm:py-1 rounded-lg border text-[10.5px] font-bold flex items-center justify-between gap-2 ${tone}`}
           >
             <span className="flex items-center gap-1.5 min-w-0 truncate">
-              {status === 'loading' && (
+              {alertStatus === 'loading' && (
                 <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0" aria-hidden="true" />
               )}
-              <span className="truncate">
-                {status === 'loading'
-                  ? (isEn ? 'Checking live alerts…' : 'בודק התראות ומצב עדכני…')
-                  : status === 'clear'
-                    ? (isEn ? `✓ No active alerts · ${res.freshnessLabel}` : `✓ לא נמצאו התראות פעילות · ${res.freshnessLabel}`)
-                    : status === 'warning' || status === 'danger'
-                      ? (isEn ? `⚠ ${firstAlert?.title_en || 'Active advisory'}` : `⚠ ${firstAlert?.title_he || 'התראה פעילה'}`)
-                      : (isEn ? 'Auto-check unavailable — verify before departure' : 'אימות אוטומטי לא זמין — בדקו לפני היציאה')}
-              </span>
+              <span className="truncate" title={displayMessage}>{displayMessage}</span>
             </span>
-            {status !== 'loading' && (
+            {alertStatus !== 'loading' && (
               <a
                 href={res?.officialUrl || officialSource.url}
                 target="_blank"
@@ -491,7 +578,7 @@ export default function FloatingMapCard({
                 data-testid="official-source-link"
                 data-source-type={res?.officialSourceType || officialSource.sourceType}
                 title={officialSource.title}
-                className="shrink-0 underline underline-offset-2 hover:opacity-80"
+                className="shrink-0 underline underline-offset-2 hover:opacity-80 inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
               >
                 {res?.officialLabel || officialSource.label}
               </a>
@@ -542,14 +629,14 @@ export default function FloatingMapCard({
         </div>
       )}
 
-      {/* ── 2. Compact Hero Photo + Unclipped Paid Badge + Live Verdict Pill ── */}
+      {/* ── 2. Compact Hero Photo + Unclipped Paid Badge + Synced Weather Pill (UX-01/UX-03) ── */}
       {(() => {
         const photoUrl = getSitePhotoUrl(asset);
         const hero = getRegionHeroTheme(asset);
         const verdictPill = (
           <span
             data-testid="hero-verdict-pill"
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-md text-pure-white ${
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow-md text-pure-white ${
               isSafe && !isWarning
                 ? 'bg-[#145A3E]'
                 : isWarning
@@ -558,10 +645,8 @@ export default function FloatingMapCard({
             }`}
           >
             {isSafe && !isWarning
-              ? (isEn ? `✓ Safe ${activeDayLabel} · ${displayTemp}°` : `✓ בטוח ${activeDayLabel} · ${displayTemp}°`)
-              : isWarning
-                ? (isEn ? `⚠ Advisory · ${displayTemp}°` : `⚠ זהירות · ${displayTemp}°`)
-                : (isEn ? `⛔ Hazard · ${displayTemp}°` : `⛔ עומס / אזהרה · ${displayTemp}°`)}
+              ? (isEn ? `✓ ${activeDayLabel} · ${displayTemp}°` : `✓ ${activeDayLabel} · ${displayTemp}°`)
+              : hazardAdvice.shortLabel}
           </span>
         );
 
@@ -584,9 +669,36 @@ export default function FloatingMapCard({
           </a>
         );
 
+        if (isPeekMode) {
+          return (
+            <div className="px-3.5 pb-3 pt-1 flex items-center gap-2.5">
+              {photoUrl && !imgFailed && (
+                <img
+                  src={photoUrl}
+                  alt={getAssetDisplayName(asset, lang)}
+                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                />
+              )}
+              <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                {verdictPill}
+                <a
+                  href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-9 px-3 rounded-xl bg-[#33ccff] text-slate-900 font-extrabold text-xs inline-flex items-center gap-1 shrink-0"
+                >
+                  <span>{isEn ? 'Waze' : 'נווט ב-Waze'}</span>
+                </a>
+              </div>
+            </div>
+          );
+        }
+
         if (photoUrl && !imgFailed) {
           return (
-            <div className="mx-3.5 mb-2.5 h-[126px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
+            <div className="mx-3.5 mb-2 h-[108px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
               <img
                 src={photoUrl}
                 alt={getAssetDisplayName(asset, lang)}
@@ -605,7 +717,7 @@ export default function FloatingMapCard({
         return (
           <div
             data-testid="region-hero-fallback"
-            className="mx-3.5 mb-2.5 h-[96px] rounded-xl overflow-hidden relative flex items-end p-2.5 shadow-inner"
+            className="mx-3.5 mb-2 h-[88px] rounded-xl overflow-hidden relative flex items-end p-2.5 shadow-inner"
             style={{ background: hero.gradient }}
           >
             <svg
@@ -630,11 +742,13 @@ export default function FloatingMapCard({
         );
       })()}
 
+      {!isPeekMode && (
+      <>
       {/* ── 3. Segmented Tab Switcher (Overview | Forecast & Hours) ── */}
       <div
         data-testid="card-tabs"
         role="tablist"
-        className={`mx-3.5 mb-2.5 grid grid-cols-2 gap-1 p-1 rounded-xl border ${theme.tabTrack}`}
+        className={`mx-3.5 mb-2 grid grid-cols-2 gap-1 p-1 rounded-xl border ${theme.tabTrack}`}
       >
         <button
           type="button"
@@ -755,7 +869,7 @@ export default function FloatingMapCard({
                   href={cellular.officialMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 underline underline-offset-2 hover:opacity-80"
+                  className="shrink-0 underline underline-offset-2 hover:opacity-80 inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
                 >
                   {isEn ? 'MoC Map ↗' : 'מפת קליטה ↗'}
                 </a>
@@ -780,7 +894,7 @@ export default function FloatingMapCard({
               <button
                 type="button"
                 onClick={() => setActiveTab('weather')}
-                className={`font-bold shrink-0 hover:underline cursor-pointer ${theme.accentText}`}
+                className={`font-bold shrink-0 hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-1 ${theme.accentText}`}
               >
                 {isEn ? 'By hour →' : 'בדיקת שעה ←'}
               </button>
@@ -874,10 +988,8 @@ export default function FloatingMapCard({
                 {isSafe && !isWarning
                   ? (driveInfo
                     ? (isEn ? `Safe · ~${driveInfo.durationMins} min from ${originCity}` : `בטוח ומומלץ · ${driveInfo.trafficStatus} מ${originCity} (~${driveInfo.durationMins} דק׳)`)
-                    : (isEn ? `Safe & recommended at ${hourString}` : `בטוח ומומלץ לטיול ב-${hourString}`))
-                  : isWarning
-                    ? (isEn ? `Advisory at ${hourString} (${displayTemp}°C)` : `זהירות ב-${hourString} (${displayTemp}°C) — בדקו אזהרת מים`)
-                    : (isEn ? `High risk at ${hourString} (${displayTemp}°C) — pick morning` : `עומס/סיכון ב-${hourString} (${displayTemp}°C) — מומלץ להקדים`)}
+                    : hazardAdvice.headline)
+                  : hazardAdvice.headline}
               </span>
             </div>
           </div>
@@ -920,8 +1032,8 @@ export default function FloatingMapCard({
           </div>
         )}
 
-        {/* ── 5. Unified 1-Row Action Dock: Waze Icon + What-If + WhatsApp Icon ── */}
-        <div className="flex items-center gap-1.5 mt-2.5">
+        {/* ── 5. UX-04: Primary Labeled Waze + Secondary "מה אם יש סכנה?" + WhatsApp Icon ── */}
+        <div className="flex items-center gap-1.5 mt-2">
           <a
             href={`https://waze.com/ul?ll=${asset.lat},${asset.lng}&navigate=yes`}
             target="_blank"
@@ -930,9 +1042,9 @@ export default function FloatingMapCard({
             onClick={() => AnalyticsService.track('waze_navigate_click', { site_id: asset.id, region_group: asset.region_group || 'unknown', lang })}
             title={t(lang, 'wazeCta')}
             aria-label={t(lang, 'wazeCta')}
-            className="shrink-0 w-[52px] h-[38px] rounded-xl bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-sm flex items-center justify-center transition active:scale-[0.98] border border-[#1cb8e8]/40"
+            className="flex-1 h-[38px] px-2.5 rounded-xl bg-[#33ccff] hover:bg-[#28b8eb] text-slate-900 shadow-sm flex items-center justify-center gap-1.5 font-extrabold text-[12px] transition active:scale-[0.98] border border-[#1cb8e8]/40 whitespace-nowrap"
           >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <circle cx="10" cy="24" r="2.2" fill="#0f172a" />
               <circle cx="22" cy="24" r="2.2" fill="#0f172a" />
               <path
@@ -951,6 +1063,7 @@ export default function FloatingMapCard({
                 strokeLinecap="round"
               />
             </svg>
+            <span>{t(lang, 'wazeCta')}</span>
           </a>
 
           {onAskAgentAboutSite && (() => {
@@ -958,6 +1071,7 @@ export default function FloatingMapCard({
             return (
               <button
                 type="button"
+                data-testid="what-if-trigger-btn"
                 onClick={() => {
                   AnalyticsService.track('what_if_crisis_triggered', {
                     scenario: scenario.type || 'hazard',
@@ -967,15 +1081,15 @@ export default function FloatingMapCard({
                   });
                   onAskAgentAboutSite(asset, scenario.prompt);
                 }}
-                className={`flex-1 h-[38px] px-2 rounded-xl font-bold text-[12px] border flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer ${
+                className={`shrink-0 h-[38px] px-2.5 rounded-xl font-bold text-[11px] border flex items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                   isLightMode
                     ? 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border-[#F5D08A]'
                     : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35'
                 }`}
                 title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
               >
-                <ShieldAlert size={14} className="text-amber-500 shrink-0" />
-                <span className="truncate">What-If</span>
+                <ShieldAlert size={13} className="text-amber-500 shrink-0" />
+                <span>{isEn ? 'What if hazard?' : 'מה אם יש סכנה?'}</span>
               </button>
             );
           })()}
@@ -988,7 +1102,7 @@ export default function FloatingMapCard({
             aria-label={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
             title={isEn ? 'Share Site on WhatsApp' : 'שתפו אתר בוואטסאפ'}
             onClick={() => AnalyticsService.track('whatsapp_share_click', { site_id: asset.id, source: 'floating_card', lang })}
-            className={`shrink-0 w-[52px] h-[38px] rounded-xl border flex items-center justify-center transition active:scale-[0.98] ${
+            className={`shrink-0 w-[44px] h-[38px] rounded-xl border flex items-center justify-center transition active:scale-[0.98] ${
               isLightMode
                 ? 'bg-[#E8F2EE] hover:bg-[#D8EAE2] text-[#1F5E4B] border-[#C4DAD0]'
                 : 'bg-[#182D26] hover:bg-[#1E3B31] text-[#3FB58E] border-[#26463B]'
@@ -1009,7 +1123,7 @@ export default function FloatingMapCard({
 
         {/* ── 6. Single-Line Micro-Footer (Live source + Field Reports F19 + Memory F17) ── */}
         <div
-          className={`flex items-center justify-between gap-2 text-[9.5px] py-2 mt-2 border-t ${theme.subTextColor}`}
+          className={`flex items-center justify-between gap-2 text-[9.5px] py-1.5 mt-1.5 border-t ${theme.subTextColor}`}
           style={{ borderColor: theme.borderColor }}
           title={t(lang, 'cardDisclaimer')}
         >
@@ -1022,7 +1136,7 @@ export default function FloatingMapCard({
               type="button"
               data-testid="field-reports-btn"
               onClick={() => setShowReportsSheet(true)}
-              className={`font-bold hover:underline cursor-pointer ${theme.accentText}`}
+              className={`font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5 ${theme.accentText}`}
             >
               {isEn
                 ? `📣 Reports${reportCount > 0 ? ` (${reportCount})` : ''}`
@@ -1033,13 +1147,15 @@ export default function FloatingMapCard({
               type="button"
               data-testid="memory-modal-btn"
               onClick={() => setShowMemoryModal(true)}
-              className="font-bold hover:underline cursor-pointer"
+              className="font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
             >
               {isEn ? '🧠 Memory' : '🧠 זיכרון'}
             </button>
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
 
     <FieldReportsSheet

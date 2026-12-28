@@ -34,12 +34,20 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     // Wait for markers and click a marker whose viewport rect is strictly inside the map container
     const markers = page.locator('.leaflet-marker-icon');
     await expect(markers.first()).toBeVisible({ timeout: 10000 });
+    // UX-09: If regional clusters are displayed at country zoom, click a cluster first to expand individual pins
+    const clusterBtn = page.locator('[data-cluster-pill="true"]').first();
+    if (await clusterBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await clusterBtn.click();
+      await expect(page.locator('.tiyuli-pin-wrap').first()).toBeVisible({ timeout: 8000 });
+    }
+
     const clickedMarker = await page.evaluate(() => {
       const mapEl = document.querySelector('.leaflet-container');
       if (!mapEl) return false;
       const mRect = mapEl.getBoundingClientRect();
       const icons = Array.from(document.querySelectorAll('.leaflet-marker-icon'));
       for (const el of icons) {
+        if (el.querySelector('[data-cluster-pill="true"]')) continue;
         const r = el.getBoundingClientRect();
         if (
           r.width > 0 &&
@@ -52,15 +60,16 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
           return true;
         }
       }
-      if (icons[0]) {
-        icons[0].click();
+      const nonCluster = icons.find((el) => !el.querySelector('[data-cluster-pill="true"]'));
+      if (nonCluster) {
+        nonCluster.click();
         return true;
       }
       return false;
     });
     expect(clickedMarker).toBe(true);
 
-    const whatIfBtn = page.locator('button:has-text("What-If")').first();
+    const whatIfBtn = page.locator('[data-testid="what-if-trigger-btn"]').first();
     await expect(whatIfBtn).toBeVisible({ timeout: 8000 });
     await whatIfBtn.click();
 
@@ -265,7 +274,7 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     test.setTimeout(35000);
     await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
 
-    const whatIfBtn = page.locator('.animate-floating-card button:has-text("What-If")').first();
+    const whatIfBtn = page.locator('[data-testid="what-if-trigger-btn"]').first();
     await expect(whatIfBtn).toBeVisible({ timeout: 10000 });
     await whatIfBtn.click();
 
@@ -362,7 +371,8 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     const waBtn = page.locator('[data-testid="whatsapp-share-btn"]');
     await expect(wazeBtn).toBeVisible({ timeout: 5000 });
     await expect(waBtn).toBeVisible({ timeout: 5000 });
-    expect((await wazeBtn.innerText()).trim()).toBe('');
+    // UX-04 (approved Option A): Waze is primary labeled CTA; WhatsApp stays icon-only
+    expect((await wazeBtn.innerText()).trim()).toContain('Waze');
     expect((await waBtn.innerText()).trim()).toBe('');
 
     // Open Memory Modal from TOP-LEVEL header button -> Masada appears, close cleanly
@@ -446,7 +456,7 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     await expect(page.locator('[data-testid="analytics-consent-pill"]')).toBeHidden();
 
     // Tap What-If -> map stays visible with red banner + dashed reroute polyline + NO chat dialog!
-    await card.locator('button:has-text("What-If")').first().click();
+    await card.locator('[data-testid="what-if-trigger-btn"]').first().click();
     await expect(page.locator('[data-testid="what-if-map-banner"]')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible({ timeout: 8000 });
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
@@ -458,6 +468,53 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     // Tapping "חזור לאתר המקורי" restores Masada cleanly
     await page.locator('[data-testid="what-if-map-banner"]').getByRole('button', { name: 'חזור לאתר המקורי' }).click();
     await expect(page.locator('.animate-floating-card')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('UX-01..UX-10 Regression: desktop Israeli date, regional clusters, mobile Filters Bottom-Sheet & peekable card', async ({ page }) => {
+    test.setTimeout(35000);
+    // Desktop: Israeli date DD/MM/YYYY + regional clusters at zoom 8 + compact card <= 620px
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-testid="display-visit-date"]')).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/, { timeout: 8000 });
+    await expect(page.locator('[data-cluster-pill="true"]').first()).toBeVisible({ timeout: 10000 });
+
+    // Mobile: single "מסננים" button opens Bottom-Sheet, peek toggle collapses site card
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-testid="mobile-filters-btn"]')).toBeVisible({ timeout: 8000 });
+    await page.locator('[data-testid="mobile-filters-btn"]').click();
+    await expect(page.locator('[data-testid="mobile-filters-sheet"]')).toBeVisible({ timeout: 5000 });
+    await page.locator('[data-testid="mobile-filters-apply-btn"]').click();
+    await expect(page.locator('[data-testid="mobile-filters-sheet"]')).toHaveCount(0);
+
+    // Site card peek toggle on mobile
+    await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
+    const peekBtn = page.locator('[data-testid="card-peek-toggle"]');
+    await expect(peekBtn).toBeVisible({ timeout: 10000 });
+    await peekBtn.click();
+    await expect(page.locator('[data-testid="floating-map-card"]')).toHaveAttribute('data-peek-mode', 'true');
+  });
+
+  test('Issue #48: multi-turn chat ("אני רוצה ללכת מחר עם ילדי") opens FloatingMapCard for every clicked site on desktop & mobile', async ({ page }) => {
+    test.setTimeout(40000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const input = page.locator('aside input[type="text"]').first();
+    await input.fill('אני רוצה ללכת מחר עם ילדי');
+    await page.locator('aside button[type="submit"]').first().click();
+
+    await page.locator('aside button:has-text("צפון")').first().click();
+    await page.locator('aside button:has-text("4+")').first().click();
+    await page.locator('aside button:has-text("הליכה בתוך המים")').first().click();
+
+    const rows = page.locator('aside [data-testid="chat-proposal-row"]');
+    await expect(rows.first()).toBeVisible({ timeout: 10000 });
+    const count = Math.min(3, await rows.count());
+    for (let i = 0; i < count; i++) {
+      await rows.nth(i).click();
+      await expect(page.locator('[data-testid="floating-map-card"]')).toBeVisible({ timeout: 6000 });
+    }
   });
 });
 

@@ -112,6 +112,7 @@ export default function AgentChatBot({
   selectedAssetId = null,
   favoriteIds = [],
   onToggleFavorite = null,
+  onFiltersSync = null,
   queryTrigger = null,
   onClearQueryTrigger = null,
   onOpenObservability = null,
@@ -190,6 +191,7 @@ export default function AgentChatBot({
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const messagesEndRef = useRef(null);
+  const latestBotMsgRef = useRef(null);
 
   const clearContextPill = (pillKey) => {
     setSessionState((prev) => {
@@ -234,12 +236,13 @@ export default function AgentChatBot({
     return AgentSemanticService.subscribe(setSemanticStatus);
   }, []);
 
-  // Lazy-init semantic Web Worker + silent WebGPU WebLLM ONLY on first actual user message (zero cold-load overhead)
+  // Lazy-init lightweight semantic Web Worker ONLY on first actual user message.
+  // Heavy WebGPU LLM warmup (~350MB+) is intentionally NOT auto-triggered on first chat turn
+  // to prevent browser/IDE tab OOM crashes (e.g. Windows code -36861) on constrained devices.
   const ensureSemanticWorkerStarted = () => {
     if (semanticInitTriggeredRef.current) return;
     semanticInitTriggeredRef.current = true;
     AgentSemanticService.init();
-    AgentWebLLMService.ensureWarmup();
   };
 
   // Sync welcome bubble language & quick demo prompts whenever UI language toggles (F04)
@@ -275,9 +278,15 @@ export default function AgentChatBot({
     } catch (e) {}
   }, [sessionState]);
 
-  // Auto scroll to bottom
+  // UX-10: Auto-scroll to the START of the newest bot response when it includes proposal cards
+  // so the bot explanation is NEVER pushed off the top of the viewport.
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg?.sender === 'bot' && lastMsg?.proposals?.length > 0 && latestBotMsgRef.current) {
+      latestBotMsgRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   useEffect(() => {
@@ -371,6 +380,9 @@ export default function AgentChatBot({
       });
 
       setSessionState(response.state);
+      if (onFiltersSync && response.state) {
+        onFiltersSync(response.state);
+      }
 
       const botMsg = {
         id: `bot-${Date.now()}`,
@@ -431,6 +443,9 @@ export default function AgentChatBot({
       AgentAuditLogger.clearLog();
     } catch (e) {}
     setSessionState(AgentBotService.getInitialState());
+    if (onFiltersSync) {
+      onFiltersSync(AgentBotService.getInitialState());
+    }
     if (onProposalsUpdate) {
       onProposalsUpdate([]);
     }
@@ -634,12 +649,14 @@ export default function AgentChatBot({
 
         {/* Chat Stream */}
         <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm no-scrollbar">
-          {messages.map((msg) => {
+          {messages.map((msg, msgIdx) => {
             const isBot = msg.sender === 'bot';
+            const isLatestBotMsg = isBot && msgIdx === messages.length - 1;
 
             return (
               <div
                 key={msg.id}
+                ref={isLatestBotMsg ? latestBotMsgRef : undefined}
                 className={`flex flex-col gap-2 ${isBot ? 'items-start' : 'items-end'}`}
               >
                 {/* Message Bubble — Mockup Proportions + Existing Limestone & Cypress Colors */}
@@ -655,7 +672,7 @@ export default function AgentChatBot({
                   }`}
                   style={!isBot && isLightMode ? { color: '#FFFFFF' } : undefined}
                 >
-                  <div className="whitespace-pre-line text-[12.5px]">
+                  <div className={`whitespace-pre-line text-[12.5px] ${isBot && msg.proposals?.length > 0 ? 'line-clamp-3' : ''}`}>
                     {renderFormattedText(isBot ? formatBotTextForLang(msg, lang) : formatUserTextForLang(msg, lang))}
                   </div>
 

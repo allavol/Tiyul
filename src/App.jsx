@@ -13,7 +13,7 @@ import { AgentService } from './services/AgentService';
 import { AgentBotService } from './services/AgentBotService';
 import { AnalyticsService } from './services/AnalyticsService';
 import { loadFavoriteIds, toggleFavoriteId, getInitialSiteIdFromUrl } from './services/FavoritesService';
-import { getDefaultDayIndex, isWaterAsset } from './utils/weatherUtils';
+import { getDefaultDayIndex, isWaterAsset, dayIndexFromTiming } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
 import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
 
@@ -138,6 +138,48 @@ export default function App() {
   }, [visitDate]);
   const isOutOfHorizon = daysAhead > 5;
 
+  // UX-02: Keep selectedDayIndex synced when user changes date picker in top bar
+  const handleDateChange = useCallback((isoStr) => {
+    setVisitDate(isoStr);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const target = new Date(isoStr); target.setHours(0, 0, 0, 0);
+    const diff = Math.round((target - today) / 86400000);
+    if (!Number.isNaN(diff)) {
+      setSelectedDayIndex(Math.max(0, Math.min(3, diff)));
+    }
+  }, []);
+
+  // UX-02 + UX-10: Sync chat NLU filters -> top bar controls & forecast dayIndex
+  const handleChatFiltersSync = useCallback((state) => {
+    if (!state) return;
+    const validRegions = ['north', 'haifa_carmel', 'center', 'jerusalem', 'shephelah', 'south'];
+    setSelectedRegion(validRegions.includes(state.region) ? state.region : 'all');
+
+    if (state.feature === 'water' || state.concept === 'water') {
+      setSelectedCategory('water');
+    } else if (!state.feature && !state.concept) {
+      setSelectedCategory('all');
+    }
+
+    if (state.minAge != null) {
+      const a = Number(state.minAge);
+      if (a <= 0) setSelectedAgeFilter('0');
+      else if (a <= 4) setSelectedAgeFilter('4');
+      else if (a <= 7) setSelectedAgeFilter('7');
+      else setSelectedAgeFilter('10');
+    } else {
+      setSelectedAgeFilter('all');
+    }
+
+    const syncedDay = dayIndexFromTiming(state.timingLabel || state.timing);
+    if (syncedDay != null) {
+      setSelectedDayIndex(syncedDay);
+      const d = new Date();
+      d.setDate(d.getDate() + syncedDay);
+      setVisitDate(d.toISOString().split('T')[0]);
+    }
+  }, []);
+
   // ── Onboarding (disabled auto-popup so first-time devices land directly on the clean initial map state) ──
   const [showOnboarding, setShowOnboarding] = useState(false);
   const handleDismissOnboarding = () => {
@@ -229,8 +271,14 @@ export default function App() {
         }
       }
 
-      // 2. Region filter
-      if (selectedRegion !== 'all' && asset.region_group !== selectedRegion) return false;
+      // 2. Region filter ('north' includes 'haifa_carmel' to match AgentGeoEngine)
+      if (selectedRegion !== 'all') {
+        if (selectedRegion === 'north') {
+          if (asset.region_group !== 'north' && asset.region_group !== 'haifa_carmel') return false;
+        } else if (asset.region_group !== selectedRegion) {
+          return false;
+        }
+      }
 
       // 3. Category filter
       if (selectedCategory !== 'all') {
@@ -437,6 +485,7 @@ export default function App() {
     setShowNationalRadar(false);
     setIsAgentModalOpen(false);
     setSelectedDayIndex(getDefaultDayIndex());
+    setVisitDate(new Date().toISOString().split('T')[0]);
     setSearchQuery('');
     setSelectedRegion('all');
     setSelectedCategory('all');
@@ -479,7 +528,7 @@ export default function App() {
         visitDate={visitDate}
         daysAhead={daysAhead}
         isOutOfHorizon={isOutOfHorizon}
-        onDateChange={setVisitDate}
+        onDateChange={handleDateChange}
         onClear={handleClear}
         isProcessing={isProcessing}
         totalAssetsCount={initialAssetsData.length}
@@ -533,6 +582,7 @@ export default function App() {
             assets={assets}
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
+            onFiltersSync={handleChatFiltersSync}
             queryTrigger={chatBotQueryTrigger}
             onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
           />
@@ -614,6 +664,10 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               onAskAgentAboutSite={handleAskAgentAboutSite}
               onClearRecommendations={() => setRecommendedAssetIds(null)}
+              onBackToProposals={() => {
+                setSelectedAssetId(null);
+                setIsChatBotOpen(true);
+              }}
             />
           </MapErrorBoundary>
 
@@ -730,6 +784,7 @@ export default function App() {
           assets={assets}
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
+          onFiltersSync={handleChatFiltersSync}
           queryTrigger={chatBotQueryTrigger}
           onClearQueryTrigger={() => setChatBotQueryTrigger(null)}
         />
