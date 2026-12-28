@@ -715,7 +715,7 @@ export function detectSeniorAge(text) {
 /** Strip clauses where a baby/toddler is explicitly staying home or not joining */
 function scrubNegatedBabyClause(text) {
   return (text || '').replace(
-    /(?:ה?תינוק(?:ת|ות)?|ה?פעוט(?:ה|ות)?|ה?קטן|ה?קטנה)\s+(?:נשאר|נשארת|נשארים|לא\s+בא|לא\s+באה|לא\s+מגיע|לא\s+מגיעה|בבית|אצל\s+(?:סבא|סבתא))/g,
+    /(?:ה?תינוק(?:ת|ות)?|ה?פעוט(?:ה|ות)?|ה?קטן|ה?קטנה|ה?סבא|ה?סבתא|ה?קשיש(?:ים|ה)?)(?:\s+ו(?:ה?תינוק(?:ת|ות)?|ה?פעוט(?:ה|ות)?|ה?קטן|ה?קטנה|ה?סבא|ה?סבתא|ה?קשיש(?:ים|ה)?))*\s+(?:נשאר(?:ים|ת)?(?:\s+בבית)?|לא\s+באים|לא\s+בא(?:ה)?|לא\s+מגיע(?:ים|ה)?|לא\s+מצטרפ(?:ים|ת)?|ביטל(?:ו)?|בבית|אצל\s+(?:סבא|סבתא))/g,
     ' '
   );
 }
@@ -1183,7 +1183,10 @@ export function extractParameters(message, currentState) {
     const mapped = excludeRegionMap[m[1]];
     if (mapped) excludedRegions.add(mapped);
   }
-  regionSearchText = regionSearchText.replace(regionNegationRegex, ' ').trim();
+  regionSearchText = regionSearchText
+    .replace(regionNegationRegex, ' ')
+    .replace(/(?:ירדנו\s+מ|ויתרנו\s+על\s+|עזוב\s+(?:את\s+)?|עזבי\s+(?:את\s+)?|שכח\s+מ|תשכח\s+מ)[\u0590-\u05FF"'׳״-]+/g, ' ')
+    .trim();
   if (excludedRegions.size > 0) {
     updated.excludeRegions = Array.from(excludedRegions);
   }
@@ -1596,20 +1599,26 @@ export function extractParameters(message, currentState) {
   // A traveler aged 65-120 is a senior (accessible route needed), even if phrased as "ילד בן 90"
   const seniorAge = detectSeniorAge(text);
 
+  const scrubbedDemographicText = scrubNegatedBabyClause(text);
+  const demographicCanceled = scrubbedDemographicText !== text;
+
   const isGrandparentBabysitting = (
     /(?:אצל\s+(?:סבא|סבתא|הסבים|הסבתות)|נשארים\s+עם\s+(?:סבא|סבתא)|נשארת\s+עם\s+(?:סבא|סבתא))/.test(text)
   );
 
   const isSeniorIntent = (
     seniorAge !== null ||
-    (!isGrandparentBabysitting && (text.includes('סבא') || text.includes('סבתא') || text.includes('סבים') || text.includes('סבתות'))) ||
-    text.includes('הורים מבוגרים') ||
-    text.includes('קשיש') || text.includes('קשישה') || text.includes('קשישים') ||
-    text.includes('גיל הזהב') || text.includes('הגיל השלישי') ||
-    text.includes('פנסיונר') || text.includes('פנסיונרים') || text.includes('פנסיונרית') ||
-    text.includes('קשה ללכת') || text.includes('בלי מדרגות') || text.includes('שביל נוח למבוגרים') ||
-    text.includes('ישיבה קרובה לרכב') || text.includes('בלי אבנים')
+    (!isGrandparentBabysitting && (scrubbedDemographicText.includes('סבא') || scrubbedDemographicText.includes('סבתא') || scrubbedDemographicText.includes('סבים') || scrubbedDemographicText.includes('סבתות'))) ||
+    scrubbedDemographicText.includes('הורים מבוגרים') ||
+    scrubbedDemographicText.includes('קשיש') || scrubbedDemographicText.includes('קשישה') || scrubbedDemographicText.includes('קשישים') ||
+    scrubbedDemographicText.includes('גיל הזהב') || scrubbedDemographicText.includes('הגיל השלישי') ||
+    scrubbedDemographicText.includes('פנסיונר') || scrubbedDemographicText.includes('פנסיונרים') || scrubbedDemographicText.includes('פנסיונרית') ||
+    scrubbedDemographicText.includes('קשה ללכת') || scrubbedDemographicText.includes('בלי מדרגות') || scrubbedDemographicText.includes('שביל נוח למבוגרים') ||
+    scrubbedDemographicText.includes('ישיבה קרובה לרכב') || scrubbedDemographicText.includes('בלי אבנים')
   );
+  if (demographicCanceled && !isSeniorIntent) {
+    updated.isSenior = false;
+  }
 
   const isWildlifeIntent = (
     text.includes('חיות בר') || text.includes('לראות חיות') || text.includes('ציפורים') ||
@@ -2003,19 +2012,25 @@ export function checkClimateContradictions(message) {
   }
 
   // 1.2 Forest / Shaded Woodland in Desert / Negev Contradiction Check
+  // Strip explicitly negated desert phrases ("אל תביא לי מדבר בדרום", "לא בדרום", "בלי מדבר")
+  const scrubbedClimate = lower.replace(
+    /(?:אל\s+תביא(?:י)?\s+(?:לי\s+)?|לא\s+(?:רוצה\s+|רוצים\s+|בא\s+לי\s+)?|בלי\s+|ללא\s+)(?:ב|ל)?(?:מדבר|נגב|דרום|ערבה|אילת)(?:\s+(?:ב|ל)?(?:מדבר|נגב|דרום|ערבה|אילת))*/g,
+    ' '
+  );
+  const mentionsNonDesertTarget = /(?:במרכז|למרכז|בצפון|לצפון|בגליל|בכרמל|בירושלים|בשפלה|בשרון)/.test(scrubbedClimate);
   const mentionsForestOrShade = (
-    lower.includes('יער') || lower.includes('חורש') || lower.includes('מוצל') || lower.includes('מוצר') ||
-    lower.includes('עצי אורן') || lower.includes('אלונים')
+    scrubbedClimate.includes('יער') || scrubbedClimate.includes('חורש') || scrubbedClimate.includes('מוצל') || scrubbedClimate.includes('מוצר') ||
+    scrubbedClimate.includes('עצי אורן') || scrubbedClimate.includes('אלונים')
   );
   const mentionsDesertSouth = (
-    lower.includes('בנגב') || lower.includes('נגב') || lower.includes('בנג') ||
-    lower.includes('במדבר') || lower.includes('מדבר') ||
-    lower.includes('בערבה') || lower.includes('ערבה') ||
-    lower.includes('בדרום') || lower.includes('דרום') ||
-    lower.includes('באילת') || lower.includes('אילת')
+    scrubbedClimate.includes('בנגב') || scrubbedClimate.includes('נגב') || scrubbedClimate.includes('בנג') ||
+    scrubbedClimate.includes('במדבר') || scrubbedClimate.includes('מדבר') ||
+    scrubbedClimate.includes('בערבה') || scrubbedClimate.includes('ערבה') ||
+    scrubbedClimate.includes('בדרום') || scrubbedClimate.includes('דרום') ||
+    scrubbedClimate.includes('באילת') || scrubbedClimate.includes('אילת')
   );
 
-  if (mentionsForestOrShade && mentionsDesertSouth && !lower.includes('יתיר') && !lower.includes('להב')) {
+  if (mentionsForestOrShade && mentionsDesertSouth && !mentionsNonDesertTarget && !lower.includes('יתיר') && !lower.includes('להב')) {
     const place = lower.includes('אילת') ? 'באילת' : lower.includes('ערבה') ? 'בערבה' : 'בנגב ובדרום המדברי';
     return {
       contradiction: true,

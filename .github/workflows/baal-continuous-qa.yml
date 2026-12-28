@@ -62,7 +62,7 @@ jobs:
       - name: Run 2,000-Turn Concurrency & Loop Fuzzer ($0)
         id: stress_fuzz
         continue-on-error: true
-        run: npm run test:stress
+        run: npm run test:stress && npm run test:adversarial15
 
       - name: Optionally Trigger Agent Sayari Site Collection
         if: github.event.inputs.trigger_sayari == 'true' || github.event.schedule == '30 7 * * 0'

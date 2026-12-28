@@ -873,7 +873,8 @@ export class AgentBotService {
       (text.includes('עגל') || text.includes('עגלה') || text.includes('עגלות')) &&
       (text.includes('?') || text.startsWith('האם') || text.includes('כולל') || text.includes('כוללים') || text.includes('נכלל')) &&
       !(text.includes('צריך שביל') || text.includes('רוצים') || text.includes('מחפשים') || text.includes('באה איתנו') || text.includes('בא איתנו')) &&
-      (text.includes('בן') || text.includes('בת') || text.includes('גיל') || text.includes('ילד') || text.includes('11') || text.includes('10') || text.includes('נוער') || text.includes('בוגר'))
+      !/(?:^|\s)ו?(?:ב|ל)?(?:צפון|דרום|מרכז|ירושלים|שפלה|גליל|גולן|כרמל|נגב)/.test(text) &&
+      /(?:^|\s)(?:בן|בת|גיל|ילד|ילדים|11|10|נוער|בוגר)(?:[\s?.,!]|$)/.test(text)
     );
     if (isStrollerInquiry) {
       return {
