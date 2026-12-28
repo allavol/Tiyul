@@ -1,7 +1,15 @@
-import React from 'react';
-import { MapPin, Tag, Calendar, RotateCcw, Footprints, Car, Globe, Sun, Moon, ShieldAlert, BookmarkCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, Tag, Calendar, RotateCcw, Footprints, Car, Globe, Sun, Moon, ShieldAlert, BookmarkCheck, SlidersHorizontal, X } from 'lucide-react';
 import { KNOWN_CITIES } from '../services/osrmService';
 import { t, getCityDisplayName } from '../i18n/translations';
+
+function formatDisplayDate(isoDate, lang) {
+  if (!isoDate || typeof isoDate !== 'string') return '';
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  const [y, m, d] = parts;
+  return lang === 'en' ? `${d}/${m}/${y}` : `${d}/${m}/${y}`;
+}
 
 export default function LuxeTopBar({
   selectedRegion,
@@ -19,6 +27,7 @@ export default function LuxeTopBar({
   onClear,
   isProcessing,
   totalAssetsCount,
+  visibleAssetsCount,
   isLightMode = false,
   lang = 'he',
   onToggleLang,
@@ -27,12 +36,21 @@ export default function LuxeTopBar({
   onOpenMemory,
   agentStatus = 'ONLINE',
 }) {
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const selectText = isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]';
   const optionClass = isLightMode ? 'bg-white text-[#181D1A]' : 'bg-[#171C19] text-[#ECEFEA]';
   const dividerClass = isLightMode ? 'border-[#D8DFD9]' : 'border-[#2B352F]';
   const isCrisis = agentStatus === 'ALERT_REROUTED';
+  const displayDateStr = formatDisplayDate(visitDate, lang);
+  const activeFilterCount =
+    (selectedRegion !== 'all' ? 1 : 0) +
+    (selectedCategory !== 'all' ? 1 : 0) +
+    (selectedDifficulty !== 'all' ? 1 : 0) +
+    (daysAhead > 0 ? 1 : 0);
+  const shownCount = typeof visibleAssetsCount === 'number' ? visibleAssetsCount : totalAssetsCount;
 
   return (
+    <>
     <header
       data-testid="ux1-command-header"
       dir={lang === 'en' ? 'ltr' : 'rtl'}
@@ -59,13 +77,54 @@ export default function LuxeTopBar({
                 ? 'bg-[#F1F3F0] text-[#535E58] border border-[#D8DFD9]'
                 : 'bg-[#1E2521] text-[#95A19A] border border-[#2B352F]'
             }`}>
-              {totalAssetsCount} {t(lang, 'sitesCountSuffix')}
+              {shownCount} {t(lang, 'sitesCountSuffix')}
             </span>
           </div>
         </div>
 
-        {/* 2. Unified Limestone Filter Strip */}
-        <div className={`order-3 xl:order-2 flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full rounded-xl border p-0.5 gap-0 ${
+        {/* 2A. UX-05: Clean Mobile Filter Trigger Button (replaces clipped 766px horizontal strip) */}
+        <div className="order-3 flex md:hidden items-center justify-between gap-2 w-full pt-1">
+          <button
+            type="button"
+            data-testid="mobile-filters-btn"
+            onClick={() => setIsMobileFiltersOpen(true)}
+            className={`flex-1 min-h-[38px] px-3 rounded-xl border text-xs font-bold inline-flex items-center justify-between gap-2 cursor-pointer transition ${
+              activeFilterCount > 0
+                ? isLightMode
+                  ? 'bg-[#E8F2EE] text-[#1F5E4B] border-[#C4DAD0]'
+                  : 'bg-[#182D26] text-[#3FB58E] border-[#2A4F42]'
+                : isLightMode
+                  ? 'bg-[#F6F7F5] text-[#181D1A] border-[#D8DFD9]'
+                  : 'bg-[#111513] text-[#ECEFEA] border-[#2B352F]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <SlidersHorizontal size={14} />
+              <span>{lang === 'en' ? `Filters (${activeFilterCount})` : `מסננים (${activeFilterCount})`}</span>
+            </span>
+            <span className={`text-[11px] font-semibold tabular-nums ${isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'}`}>
+              {selectedRegion !== 'all' ? t(lang, 'region' + selectedRegion.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join('')).replace(/^[^\s]+\s/, '') : (lang === 'en' ? 'All regions' : 'כל הארץ')} · {daysAhead === 0 ? t(lang, 'today') : displayDateStr}
+            </span>
+          </button>
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              aria-label={t(lang, 'reset')}
+              className={`min-h-[38px] px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 ${
+                isLightMode
+                  ? 'bg-white text-[#535E58] border-[#D8DFD9]'
+                  : 'bg-[#1E2521] text-[#95A19A] border-[#2B352F]'
+              }`}
+            >
+              <RotateCcw size={13} />
+              <span>{t(lang, 'reset')}</span>
+            </button>
+          )}
+        </div>
+
+        {/* 2B. Desktop Unified Limestone Filter Strip */}
+        <div className={`order-3 xl:order-2 hidden md:flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full rounded-xl border p-0.5 gap-0 ${
           isLightMode
             ? 'bg-[#F6F7F5] border-[#D8DFD9]'
             : 'bg-[#111513] border-[#2B352F]'
@@ -141,18 +200,26 @@ export default function LuxeTopBar({
             </select>
           </div>
 
-          {/* Visit Date + High-Contrast Deep Cypress Badge (AAA white text) */}
+          {/* UX-10: Israeli DD/MM/YYYY date display layered over native picker */}
           <div className={`flex items-center gap-1 h-8 px-1.5 shrink-0 border-e ${dividerClass}`}>
             <Calendar size={12} className={isOutOfHorizon ? 'text-[#B56812] shrink-0' : 'text-[#535E58] dark:text-[#95A19A] shrink-0'} />
-            <input
-              type="date"
-              value={visitDate}
-              onChange={(e) => onDateChange(e.target.value)}
-              aria-label={lang === 'en' ? 'Trip date' : 'תאריך הטיול'}
-              className={`bg-transparent border-0 text-[11px] font-semibold outline-none cursor-pointer leading-none tabular-nums w-[90px] ${
-                isOutOfHorizon ? 'text-[#B56812]' : selectText
-              }`}
-            />
+            <label className="relative inline-flex items-center cursor-pointer">
+              <span
+                data-testid="display-visit-date"
+                className={`text-[11px] font-semibold leading-none tabular-nums whitespace-nowrap px-0.5 ${
+                  isOutOfHorizon ? 'text-[#B56812]' : selectText
+                }`}
+              >
+                {displayDateStr}
+              </span>
+              <input
+                type="date"
+                value={visitDate}
+                onChange={(e) => onDateChange(e.target.value)}
+                aria-label={lang === 'en' ? 'Trip date' : 'תאריך הטיול'}
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+              />
+            </label>
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap tabular-nums ${
                 isOutOfHorizon
@@ -185,7 +252,7 @@ export default function LuxeTopBar({
           </button>
         </div>
 
-        {/* 3. Right-Edge System Actions — Calm Mineral Stone (Zero clashing mint greens) */}
+        {/* 3. Right-Edge System Actions — Calm Mineral Stone */}
         <div className="order-2 xl:order-3 flex items-center gap-1 shrink-0">
           {onOpenMemory && (
             <button
@@ -194,13 +261,13 @@ export default function LuxeTopBar({
               onClick={onOpenMemory}
               title={lang === 'en' ? 'Family Memory (local, zero login)' : 'זיכרון משפחתי (מקומי, ללא הרשמה)'}
               aria-label={lang === 'en' ? 'Open Family Memory' : 'פתח זיכרון משפחתי'}
-              className={`inline-flex items-center gap-1.5 h-8 px-2 rounded-lg text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 sm:px-2 rounded-lg text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap ${
                 isLightMode
                   ? 'bg-[#F1F3F0] hover:bg-[#E8F2EE] text-[#181D1A] border-[#D8DFD9]'
                   : 'bg-[#1E2521] hover:bg-[#182D26] text-[#ECEFEA] border-[#2B352F]'
               }`}
             >
-              <BookmarkCheck size={13} className={isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'} />
+              <BookmarkCheck size={14} className={isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'} />
               <span className="hidden sm:inline">{lang === 'en' ? 'Memory' : 'זיכרון'}</span>
             </button>
           )}
@@ -251,7 +318,7 @@ export default function LuxeTopBar({
               data-testid="lang-toggle-btn"
               onClick={onToggleLang}
               title={t(lang, 'langToggleTitle')}
-              className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-bold border transition active:scale-95 cursor-pointer ${
+              className={`flex items-center gap-1.5 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 rounded-lg text-xs font-bold border transition active:scale-95 cursor-pointer ${
                 isLightMode
                   ? 'bg-white hover:bg-[#F1F3F0] text-[#181D1A] border-[#D8DFD9]'
                   : 'bg-[#1E2521] hover:bg-[#2B352F] text-[#ECEFEA] border-[#2B352F]'
@@ -265,5 +332,170 @@ export default function LuxeTopBar({
 
       </div>
     </header>
+
+    {/* UX-05: Mobile Filters Bottom-Sheet */}
+    {isMobileFiltersOpen && (
+      <div
+        className="fixed inset-0 z-[1800] md:hidden flex items-end bg-black/45 backdrop-blur-[2px]"
+        onClick={() => setIsMobileFiltersOpen(false)}
+        dir={lang === 'en' ? 'ltr' : 'rtl'}
+      >
+        <div
+          data-testid="mobile-filters-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lang === 'en' ? 'Trail filters' : 'מסנני טיולים'}
+          onClick={(e) => e.stopPropagation()}
+          className={`w-full rounded-t-3xl border-t p-4 pb-6 shadow-2xl space-y-3.5 max-h-[82vh] overflow-y-auto ${
+            isLightMode
+              ? 'bg-white border-[#D8DFD9] text-[#181D1A]'
+              : 'bg-[#171C19] border-[#2B352F] text-[#ECEFEA]'
+          }`}
+        >
+          <div className="w-10 h-1 rounded-full bg-[#D8DFD9] dark:bg-[#2B352F] mx-auto -mt-1" aria-hidden="true" />
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold m-0">
+              {lang === 'en' ? 'Filter Trails' : 'סינון מסלולים'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setIsMobileFiltersOpen(false)}
+              aria-label={t(lang, 'close')}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer ${
+                isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9] text-[#535E58]' : 'bg-[#1E2521] border-[#2B352F] text-[#ECEFEA]'
+              }`}
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="space-y-3 text-sm">
+            {onOriginCityChange && (
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-[#535E58] dark:text-[#95A19A]">
+                  {lang === 'en' ? 'Departure city' : 'עיר מוצא'}
+                </span>
+                <select
+                  value={originCity}
+                  onChange={(e) => onOriginCityChange(e.target.value)}
+                  className={`w-full min-h-[42px] px-3 rounded-xl border font-semibold ${
+                    isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9]' : 'bg-[#111513] border-[#2B352F]'
+                  }`}
+                >
+                  {Object.keys(KNOWN_CITIES).map((city) => (
+                    <option key={city} value={city} className={optionClass}>
+                      {t(lang, 'originPrefix')}{getCityDisplayName(city, lang)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[#535E58] dark:text-[#95A19A]">
+                {lang === 'en' ? 'Region' : 'אזור'}
+              </span>
+              <select
+                value={selectedRegion}
+                onChange={(e) => onRegionChange(e.target.value)}
+                className={`w-full min-h-[42px] px-3 rounded-xl border font-semibold ${
+                  isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9]' : 'bg-[#111513] border-[#2B352F]'
+                }`}
+              >
+                <option value="all" className={optionClass}>{t(lang, 'allRegions')}</option>
+                <option value="north" className={optionClass}>{t(lang, 'regionNorth')}</option>
+                <option value="haifa_carmel" className={optionClass}>{t(lang, 'regionHaifaCarmel')}</option>
+                <option value="center" className={optionClass}>{t(lang, 'regionCenter')}</option>
+                <option value="jerusalem" className={optionClass}>{t(lang, 'regionJerusalem')}</option>
+                <option value="shephelah" className={optionClass}>{t(lang, 'regionShephelah')}</option>
+                <option value="south" className={optionClass}>{t(lang, 'regionSouth')}</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[#535E58] dark:text-[#95A19A]">
+                {lang === 'en' ? 'Trail type' : 'סוג טיול'}
+              </span>
+              <select
+                value={selectedCategory}
+                onChange={(e) => onCategoryChange(e.target.value)}
+                className={`w-full min-h-[42px] px-3 rounded-xl border font-semibold ${
+                  isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9]' : 'bg-[#111513] border-[#2B352F]'
+                }`}
+              >
+                <option value="all" className={optionClass}>{t(lang, 'allCategories')}</option>
+                <option value="water" className={optionClass}>{t(lang, 'catWater')}</option>
+                <option value="spni" className={optionClass}>{t(lang, 'catNature')}</option>
+                <option value="desert" className={optionClass}>{t(lang, 'catDesert')}</option>
+                <option value="coast" className={optionClass}>{t(lang, 'catCoast')}</option>
+                <option value="safe_haven" className={optionClass}>{t(lang, 'catSafeHaven')}</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[#535E58] dark:text-[#95A19A]">
+                {lang === 'en' ? 'Difficulty / Ages' : 'רמה וגילאים'}
+              </span>
+              <select
+                value={selectedDifficulty}
+                onChange={(e) => onDifficultyChange(e.target.value)}
+                className={`w-full min-h-[42px] px-3 rounded-xl border font-semibold ${
+                  isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9]' : 'bg-[#111513] border-[#2B352F]'
+                }`}
+              >
+                <option value="all" className={optionClass}>{t(lang, 'allLevels')}</option>
+                <option value="0" className={optionClass}>{t(lang, 'lvlStroller')}</option>
+                <option value="4" className={optionClass}>{t(lang, 'lvlKids')}</option>
+                <option value="7" className={optionClass}>{t(lang, 'lvlJuniors')}</option>
+                <option value="10" className={optionClass}>{t(lang, 'lvlChallenge')}</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[#535E58] dark:text-[#95A19A]">
+                {lang === 'en' ? 'Trip date' : 'תאריך טיול'}
+              </span>
+              <div className={`relative flex items-center justify-between w-full min-h-[42px] px-3 rounded-xl border font-semibold tabular-nums ${
+                isLightMode ? 'bg-[#F6F7F5] border-[#D8DFD9]' : 'bg-[#111513] border-[#2B352F]'
+              }`}>
+                <span>{displayDateStr}</span>
+                <Calendar size={16} className={isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'} />
+                <input
+                  type="date"
+                  value={visitDate}
+                  onChange={(e) => onDateChange(e.target.value)}
+                  aria-label={lang === 'en' ? 'Trip date' : 'תאריך טיול'}
+                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                />
+              </div>
+            </label>
+          </div>
+
+          <div className="flex items-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => { onClear(); setIsMobileFiltersOpen(false); }}
+              className={`min-h-[42px] px-4 rounded-xl border text-xs font-bold cursor-pointer ${
+                isLightMode ? 'bg-white border-[#D8DFD9] text-[#535E58]' : 'bg-[#1E2521] border-[#2B352F] text-[#95A19A]'
+              }`}
+            >
+              {lang === 'en' ? 'Clear all' : 'נקה הכל'}
+            </button>
+            <button
+              type="button"
+              data-testid="mobile-filters-apply-btn"
+              onClick={() => setIsMobileFiltersOpen(false)}
+              className={`flex-1 min-h-[42px] px-4 rounded-xl text-xs font-extrabold cursor-pointer ${
+                isLightMode ? 'bg-[#1F5E4B] bg-cypress text-pure-white' : 'bg-[#3FB58E] text-[#0B1612]'
+              }`}
+              style={isLightMode ? { color: '#FFFFFF' } : undefined}
+            >
+              {lang === 'en' ? `Show ${shownCount} trails` : `הצג ${shownCount} מסלולים`}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

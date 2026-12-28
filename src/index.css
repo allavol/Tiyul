@@ -247,6 +247,65 @@
   transform: scale(1.0);
 }
 
+/* UX-09: Regional Cluster Pills at Country Zoom (Limestone & Single Deep Cypress) */
+.leaflet-div-icon.tiyuli-cluster-icon {
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.tiyuli-cluster-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #1F5E4B;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 14px rgba(24, 29, 26, 0.24), 0 0 0 3px rgba(31, 94, 75, 0.16);
+  font-family: 'Heebo', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiyuli-cluster-pill:hover {
+  transform: scale(1.07);
+  box-shadow: 0 6px 18px rgba(24, 29, 26, 0.30), 0 0 0 5px rgba(31, 94, 75, 0.22);
+}
+
+.tiyuli-cluster-pill.dark {
+  background: #3FB58E;
+  color: #0B1612;
+  border-color: #171C19;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(63, 181, 142, 0.22);
+}
+
+.tiyuli-cluster-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tiyuli-cluster-pill.dark .tiyuli-cluster-count {
+  background: rgba(11, 22, 18, 0.18);
+}
+
 .tiyuli-pin-label {
   position: absolute;
   top: 50%;

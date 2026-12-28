@@ -1,16 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { t } from '../i18n/translations';
 
 /**
  * ConsentPill — Lightweight, non-intrusive opt-in GA4 consent banner (MOD-05 / D-018)
+ * UX-08: Deferred until after the user's first interaction so landing stays clean on mobile & desktop.
  * Renders ONLY when VITE_GA_MEASUREMENT_ID is configured and consent is still 'unset'.
  */
 export default function ConsentPill({ lang = 'he', isLightMode = true, hideOnMobile = false }) {
-  const [visible, setVisible] = useState(
-    () => AnalyticsService.isConfigured() && AnalyticsService.getConsent() === 'unset'
-  );
+  const shouldPrompt = () => AnalyticsService.isConfigured() && AnalyticsService.getConsent() === 'unset';
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!shouldPrompt()) return;
+    const reveal = () => {
+      if (shouldPrompt()) setVisible(true);
+    };
+    window.addEventListener('pointerdown', reveal, { once: true, passive: true });
+    window.addEventListener('keydown', reveal, { once: true, passive: true });
+    window.addEventListener('scroll', reveal, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', reveal);
+      window.removeEventListener('keydown', reveal);
+      window.removeEventListener('scroll', reveal);
+    };
+  }, []);
 
   if (!visible) return null;
 

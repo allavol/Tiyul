@@ -29,6 +29,84 @@ export const getSafeAlternatives = (currentAsset, assetsDb, scenario = 'NORMAL',
   return withDistance.slice(0, limit);
 };
 
+/**
+ * UX-03: Build exact hazard reason + matching actionable advice for forecast UI.
+ * Never advises "go earlier" on a rainy day or leaves the trigger vague.
+ */
+export const getHazardAdvice = ({
+  isTempSafe = true,
+  isRainSafe = true,
+  waterAdvisory = null,
+  displayTemp = 20,
+  hourString = '14:00',
+  isEn = false,
+} = {}) => {
+  if (waterAdvisory?.level === 'danger') {
+    return {
+      reason: 'water',
+      shortLabel: isEn ? `Swimming ban · ${displayTemp}°` : `אזהרת רחצה · ${displayTemp}°`,
+      headline: isEn
+        ? `Water advisory at ${hourString} — avoid entering the water`
+        : `אזהרת רחצה ב-${hourString} — הימנעו מכניסה למים`,
+    };
+  }
+  if (!isRainSafe) {
+    return {
+      reason: 'rain',
+      shortLabel: isEn ? `Rain risk · ${displayTemp}°` : `סיכוי לגשם · ${displayTemp}°`,
+      headline: isEn
+        ? `Rain at ${hourString} (${displayTemp}°C) — pick dry trail`
+        : `גשם ב-${hourString} (${displayTemp}°C) · עדיף מסלול יבש`,
+    };
+  }
+  if (!isTempSafe) {
+    return {
+      reason: 'heat',
+      shortLabel: isEn ? `Heat load · ${displayTemp}°` : `עומס חום · ${displayTemp}°`,
+      headline: isEn
+        ? `Heat load at ${hourString} (${displayTemp}°C) — start early around 08:00`
+        : `עומס חום ב-${hourString} (${displayTemp}°C) — מומלץ להקדים ל-08:00`,
+    };
+  }
+  if (waterAdvisory?.level === 'warning') {
+    return {
+      reason: 'warning',
+      shortLabel: isEn ? `Water check · ${displayTemp}°` : `בדקו מים · ${displayTemp}°`,
+      headline: isEn
+        ? `Advisory at ${hourString} (${displayTemp}°C) — check water status`
+        : `זהירות ב-${hourString} (${displayTemp}°C) — בדקו אזהרת מים`,
+    };
+  }
+  return {
+    reason: 'safe',
+    shortLabel: isEn ? `Safe · ${displayTemp}°` : `בטוח · ${displayTemp}°`,
+    headline: isEn
+      ? `Safe & recommended at ${hourString}`
+      : `בטוח ומומלץ לטיול ב-${hourString}`,
+  };
+};
+
+/**
+ * UX-02: Map NLU timing labels/values to forecast dayIndex (0..3).
+ */
+export const dayIndexFromTiming = (timing, now = new Date()) => {
+  if (!timing) return null;
+  const s = String(timing).toLowerCase();
+  if (s === 'today' || s.includes('היום')) return 0;
+  if (s === 'tomorrow' || s.includes('מחר')) return 1;
+  if (s === 'weekend' || s === 'saturday' || s.includes('שבת') || s.includes('סוף שבוע') || s.includes('סופ')) {
+    const day = now.getDay(); // 0=Sun..6=Sat
+    const diff = day === 6 ? 0 : (6 - day);
+    return Math.min(3, Math.max(0, diff));
+  }
+  if (s === 'friday' || s.includes('שישי')) {
+    const day = now.getDay();
+    const diff = (5 - day + 7) % 7;
+    return Math.min(3, Math.max(0, diff));
+  }
+  return null;
+};
+
 export const AGE_TIERS_CONFIG = [
   { id: 'all', label: 'הכל' },
   { id: '0', label: '👶 גיל 0+ (עגלות)' },

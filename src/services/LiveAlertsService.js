@@ -65,6 +65,11 @@ export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now(
   const reachableSources = sources.filter((s) => s.status === 'ok').length;
   const siteAlerts = feed.alerts.filter((a) => Number(a.site_id) === Number(asset?.id));
 
+  const verifiedTs = feed.last_verified_at ? Date.parse(feed.last_verified_at) : NaN;
+  const ageHours = Number.isNaN(verifiedTs) ? null : Math.max(0, (nowMs - verifiedTs) / 3600000);
+  const isStale = ageHours === null || ageHours > 24;
+  const staleDays = ageHours !== null ? Math.max(1, Math.round(ageHours / 24)) : null;
+
   let status = reachableSources > 0 ? 'clear' : 'unverified';
   if (siteAlerts.some((a) => a.severity === 'danger')) status = 'danger';
   else if (siteAlerts.some((a) => a.severity === 'warning')) status = 'warning';
@@ -73,11 +78,21 @@ export function evaluateSiteAlerts(asset, feed, { lang = 'he', nowMs = Date.now(
   const primaryUrl = alertUrl || officialUrl;
   const primaryLabel = alertUrl ? (lang === 'en' ? 'Official Alert ↗' : 'מקור רשמי ↗') : officialLabel;
 
+  const freshnessLabel = formatFreshnessLabel(feed.last_verified_at, lang, nowMs);
+  const staleLabel = isStale
+    ? (staleDays
+        ? (lang === 'en' ? `Checked ${staleDays}d ago — verify on official site` : `נבדק לפני ${staleDays} ימים — מומלץ לאמת באתר הרשמי`)
+        : (lang === 'en' ? 'Alert check outdated — verify on official site' : 'בדיקה לא מעודכנת — מומלץ לאמת באתר הרשמי'))
+    : freshnessLabel;
+
   return {
     status,
     alerts: siteAlerts,
     lastVerifiedAt: feed.last_verified_at || null,
-    freshnessLabel: formatFreshnessLabel(feed.last_verified_at, lang, nowMs),
+    ageHours,
+    isStale,
+    freshnessLabel,
+    staleLabel,
     officialUrl: primaryUrl,
     officialLabel: primaryLabel,
     officialSourceType: alertUrl ? 'official' : source.sourceType,

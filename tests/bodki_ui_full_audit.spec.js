@@ -35,7 +35,7 @@ test.describe('Bodki v2 Full UI & Performance Audit — Every Control, Filter, C
     await expect(page.locator('[data-testid="ux1-command-header"]')).toContainText('מחוץ לתחזית');
 
     // 3. Reset button clears filters cleanly
-    await page.locator('[data-testid="ux1-command-header"] button:has-text("איפוס")').click();
+    await page.locator('[data-testid="ux1-command-header"] button:has-text("איפוס"):visible').first().click();
     await expect(headerSelects.nth(1)).toHaveValue('all');
 
     // 4. Toggle Light -> Dark -> Light mode

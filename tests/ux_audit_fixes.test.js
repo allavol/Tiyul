@@ -1,0 +1,78 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { evaluateSiteAlerts } from '../src/services/LiveAlertsService.js';
+import { getHazardAdvice, dayIndexFromTiming } from '../src/utils/weatherUtils.js';
+
+const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
+
+describe('UX Audit Fixes (UX-01 .. UX-10)', () => {
+  it('UX-01: flags alert feeds older than 24h as stale with honest Hebrew label', () => {
+    const fourDaysAgo = new Date(Date.now() - 96 * 3600 * 1000).toISOString();
+    const res = evaluateSiteAlerts(
+      { id: 102, name: 'גן לאומי מצדה' },
+      { last_verified_at: fourDaysAgo, sources: [{ id: 'inpa', status: 'ok' }], alerts: [] },
+      { lang: 'he', nowMs: Date.now() }
+    );
+    expect(res.isStale).toBe(true);
+    expect(res.staleLabel).toContain('מומלץ לאמת');
+
+    const freshRes = evaluateSiteAlerts(
+      { id: 102, name: 'גן לאומי מצדה' },
+      { last_verified_at: new Date().toISOString(), sources: [{ id: 'inpa', status: 'ok' }], alerts: [] },
+      { lang: 'he', nowMs: Date.now() }
+    );
+    expect(freshRes.isStale).toBe(false);
+  });
+
+  it('UX-02: maps NLU timing labels accurately to forecast dayIndex (0..3)', () => {
+    expect(dayIndexFromTiming('היום')).toBe(0);
+    expect(dayIndexFromTiming('מחר')).toBe(1);
+    expect(dayIndexFromTiming('tomorrow')).toBe(1);
+    const mon = new Date('2026-12-28T10:00:00Z'); // Monday -> Saturday is 5 days, clamped to 3
+    expect(dayIndexFromTiming('שבת', mon)).toBe(3);
+  });
+
+  it('UX-03: gives exact hazard reason and never tells users to go earlier in rain', () => {
+    const rain = getHazardAdvice({ isTempSafe: true, isRainSafe: false, displayTemp: 18, hourString: '14:00', isEn: false });
+    expect(rain.reason).toBe('rain');
+    expect(rain.headline).toContain('גשם');
+    expect(rain.headline).not.toContain('להקדים');
+
+    const heat = getHazardAdvice({ isTempSafe: false, isRainSafe: true, displayTemp: 39, hourString: '14:00', isEn: false });
+    expect(heat.reason).toBe('heat');
+    expect(heat.headline).toContain('עומס חום');
+
+    const water = getHazardAdvice({ isTempSafe: true, isRainSafe: true, waterAdvisory: { level: 'danger' }, displayTemp: 24, hourString: '14:00', isEn: false });
+    expect(water.reason).toBe('water');
+    expect(water.headline).toContain('אזהרת רחצה');
+  });
+
+  it('UX-04..UX-10: source contracts for primary Waze, mobile sheet, peek mode, deferred consent, clusters, and Israeli date', () => {
+    const card = read('src/components/FloatingMapCard.jsx');
+    expect(card).toContain('data-testid="what-if-trigger-btn"');
+    expect(card).toContain('מה אם יש סכנה?');
+    expect(card).toContain('data-testid="back-to-proposals-btn"');
+    expect(card).toContain('data-testid="card-peek-toggle"');
+    expect(card).toContain('data-alert-stale=');
+
+    const topBar = read('src/components/LuxeTopBar.jsx');
+    expect(topBar).toContain('data-testid="mobile-filters-btn"');
+    expect(topBar).toContain('data-testid="mobile-filters-sheet"');
+    expect(topBar).toContain('data-testid="display-visit-date"');
+
+    const consent = read('src/components/ConsentPill.jsx');
+    expect(consent).toContain('pointerdown');
+
+    const map = read('src/components/TacticalMap.jsx');
+    expect(map).toContain('data-cluster-pill="true"');
+    expect(map).toContain('tiyuli-cluster-pill');
+  });
+
+  it('OOM regression: does not auto-warmup ~350MB WebGPU LLM on first chat turn and skips ONNX below 4GB deviceMemory', () => {
+    const chat = read('src/components/AgentChatBot.jsx');
+    expect(chat).not.toContain('AgentWebLLMService.ensureWarmup()');
+    const sem = read('src/services/agent/AgentSemanticService.js');
+    expect(sem).toContain('deviceMemory');
+  });
+});

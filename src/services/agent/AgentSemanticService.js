@@ -51,6 +51,14 @@ class AgentSemanticServiceClass {
       return;
     }
 
+    // Memory guard: skip ONNX/WASM model download on low-memory devices (<4GB)
+    // Deterministic rules handle 100% of queries in <20ms with 0 MB extra RAM.
+    const devMem = typeof navigator !== 'undefined' ? navigator.deviceMemory : undefined;
+    if (typeof devMem === 'number' && devMem < 4) {
+      this._setStatus('unavailable');
+      return;
+    }
+
     try {
       this._setStatus('loading');
       this.worker = new Worker(new URL('../../workers/semanticWorker.js', import.meta.url), {
