@@ -46,6 +46,7 @@ import {
   extractParameters, 
   parseAgeFromText, 
   applyTypoCorrections,
+  collapseStretchedLetters,
   checkClimateContradictions,
   detectEmergencyDistress,
   extractRequestedSiteEntity,
@@ -108,6 +109,7 @@ export class AgentBotService {
       specialNeeds: false,   // special needs / accessibility focus flag
       dogWarning: false,     // pet dog restriction warning flag
       serviceDog: false,     // certified service/guide dog legally permitted flag
+      freeOnly: false,       // free-entry only filter flag
       isFarFutureDate: false,
       farFutureConfirmed: false,
       diffDays: null,
@@ -166,7 +168,7 @@ export class AgentBotService {
    * @returns {Promise<Object>}
    */
   static async handleDesertFloodInquiry(message, sessionState = null, options = {}) {
-    const text = (message || '').toLowerCase();
+    const text = collapseStretchedLetters(message || '').toLowerCase();
     const currentState = sessionState || this.getInitialState();
 
     // 1. Determine timing
@@ -497,7 +499,9 @@ export class AgentBotService {
       'מסלול', 'מסלולים', 'מסלולי', 'שביל', 'שבילי', 'משפחתי', 'משפחתיים', 'טיול', 'טיולים', 'מעגלי', 'קצר', 'ארוך', 'לאומי', 'טבע',
       'תצפית', 'תצפיות', 'נוף', 'נופים', 'מעיין', 'מעיינות', 'מבצר', 'מבצרים', 'מצודה', 'מצודות', 'עתיקות', 'ארכיאולוגיה',
       'מים', 'מפל', 'מפלים', 'בריכה', 'בריכות', 'קניון', 'מערה', 'מערות', 'אתר', 'אתרים', 'סימון', 'ירוק', 'כחול', 'שחור', 'אדום',
-      'שקיעה', 'מוצל', 'קריר', 'יבש', 'עגלות', 'אתגרי', 'קקל', 'קק"ל', 'קק״ל', 'רטג', 'רט״ג', 'חניון', 'לילה', 'עמק', 'בקעת', 'רמת', 'גבעת'
+      'שקיעה', 'מוצל', 'קריר', 'יבש', 'עגלות', 'אתגרי', 'קקל', 'קק"ל', 'קק״ל', 'רטג', 'רט״ג', 'חניון', 'לילה', 'עמק', 'בקעת', 'רמת', 'גבעת',
+      'בוקר', 'בבוקר', 'צהריים', 'בצהריים', 'ערב', 'בערב', 'לילה', 'בלילה', 'שבת', 'שישי', 'מחר', 'מחרתיים', 'היום',
+      'מרכז', 'צפון', 'דרום', 'שרון', 'שפלה', 'גליל', 'גולן', 'נגב', 'כרמל', 'ירושלים'
     ]);
     const GENERIC_EXCLUDED_PHRASES = new Set([
       'שמורת טבע', 'גן לאומי', 'בית ספר', 'ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה',
@@ -633,7 +637,7 @@ export class AgentBotService {
       };
     }
 
-    const text = (message || '').toLowerCase();
+    const text = collapseStretchedLetters(message || '').toLowerCase();
     const currentState = sessionState || this.getInitialState();
 
     // 1.01 Explicit Local Family Memory Commands (F17 / #32 — $0, localStorage, zero asterisks)
@@ -891,6 +895,12 @@ export class AgentBotService {
     }
 
     // 1.48 Check for explicit requested site / stream entity
+    const isWhatIfOrCrisisQuery = (
+      text.includes('מה אם') || text.includes('what if') || text.includes('מה עושים אם') ||
+      text.includes('תרחיש') || /אם\s+(?:יהיה|יש|יגיע|יתפתח)\s+ש[י]?טפונ/.test(text) ||
+      /לאן\s+(?:הולכים|בורחים|עוברים|מפנים|מתפנים)/.test(text)
+    );
+    const hasLegitIsraeliRegionKeyword = /(?:צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כרמל|שרון|שפלה|ערבה|אילת|כנרת|ים המלח|עין גדי|נחל דוד)/.test(text);
     const targetEntity = resolveTargetEntity(message, assetsData);
     const requestedEntity = targetEntity ? targetEntity.name : extractRequestedSiteEntity(message);
     if (targetEntity || requestedEntity) {
@@ -916,7 +926,7 @@ export class AgentBotService {
           'קליטה', 'סלולר', 'סלולרית', 'כיסוי סלולרי', 'מפה סלולרית'
         ];
         const hasLookup = lookupIntents.some((intent) => text.includes(intent));
-        if (!matchesCity && !hasLookup) {
+        if (!matchesCity && !hasLookup && !isWhatIfOrCrisisQuery && !hasLegitIsraeliRegionKeyword) {
           return {
             text: UNSAFE_BORDER_REFUSAL,
             state: currentState,
@@ -927,6 +937,46 @@ export class AgentBotService {
             ],
             proposals: [],
             toolActivity: `🛡️ יעד מחוץ לגבולות ישראל הבטוחים: ${requestedEntity} • סירוב תקני`,
+          };
+        }
+      }
+    }
+
+    // 1.49 Two-Site Comparison Inquiry (e.g. "מה עדיף לילד בן 3 — מצדה או עין גדי?")
+    const isComparisonQuery = /(?:מה\s+עדיף|עדיף|לעומת|מול|השוואה\s+בין|בין\s+.+\s+ל)/.test(text) && text.includes(' או ');
+    if (isComparisonQuery) {
+      const splitParts = text.split(/\s+או\s+/);
+      if (splitParts.length >= 2) {
+        const siteA = this.findSiteInQuery(splitParts[0], assetsData);
+        const siteB = this.findSiteInQuery(splitParts.slice(1).join(' '), assetsData);
+        if (siteA && siteB && siteA.id !== siteB.id) {
+          const cmpState = extractParameters(message, currentState);
+          const reqAge = cmpState.exactAge != null ? cmpState.exactAge : cmpState.minAge;
+          const formatCmpLine = (s) => {
+            const waterTxt = isWaterAsset(s) ? 'מסלול מים' : 'מסלול יבש';
+            const strollerTxt = s.stroller_accessible ? 'נגיש לעגלות' : 'לא נגיש לעגלות';
+            const feeTxt = s.entry_fee || 'חינם / לא מאומת';
+            const ageWarn = reqAge != null && Number(s.min_age) > Number(reqAge)
+              ? ` ⚠️ (שימו לב: מומלץ מגיל ${s.min_age}+ — עשוי להיות מאתגר לגיל ${reqAge})`
+              : ` ✅ (מתאים לגיל המבוקש)`;
+            return `• ${s.name} (${s.region}): גיל ${s.min_age}+ · ${strollerTxt} · ${waterTxt} · כניסה: ${feeTxt}${ageWarn}`;
+          };
+          const bothTooHard = reqAge != null && Number(siteA.min_age) > Number(reqAge) && Number(siteB.min_age) > Number(reqAge);
+          const verdict = bothTooHard
+            ? `💡 המלצה בטיחותית לגיל ${reqAge}: שני האתרים מדורגים לגיל גבוה יותר. אם תרצו, אציע מיד חלופות בטוחות ונגישות לגיל ${reqAge} באותו אזור!`
+            : (Number(siteA.min_age) <= Number(siteB.min_age)
+              ? `💡 להרכב שלכם, ${siteA.name} נגיש/קל יותר (${siteA.min_age}+ לעומת ${siteB.min_age}+ ב${siteB.name}).`
+              : `💡 להרכב שלכם, ${siteB.name} נגיש/קל יותר (${siteB.min_age}+ לעומת ${siteA.min_age}+ ב${siteA.name}).`);
+          return {
+            text: `⚖️ השוואה מהירה בין ${siteA.name} ל-${siteB.name}:\n\n${formatCmpLine(siteA)}\n${formatCmpLine(siteB)}\n\n${verdict}`,
+            state: cmpState,
+            options: [
+              { label: `📍 פרטים על ${siteA.name}`, value: `ספר לי על ${siteA.name}` },
+              { label: `📍 פרטים על ${siteB.name}`, value: `ספר לי על ${siteB.name}` },
+              { label: '👶 חלופות קלות יותר באזור', value: `תן לי משהו שמתאים לגיל ${reqAge ?? 3} בדרום` },
+            ],
+            proposals: bothTooHard ? [] : [siteA, siteB],
+            toolActivity: `⚖️ השוואת אתרים: ${siteA.name} מול ${siteB.name}`,
           };
         }
       }
@@ -1498,6 +1548,7 @@ export class AgentBotService {
         freshExtraction.feature ||
         freshExtraction.concept ||
         freshExtraction.excludeWater ||
+        (freshExtraction.freeOnly && !currentState.freeOnly) ||
         (!currentState.dogWarning && state.dogWarning) ||
         (!currentState.serviceDog && state.serviceDog) ||
         (!currentState.specialNeeds && state.specialNeeds) ||
@@ -1600,6 +1651,12 @@ export class AgentBotService {
     const matchesSafetyAndWater = (site) => {
       if (site.min_age > targetAge) return false;
       if (targetAge === 0 && !site.stroller_accessible && site.min_age > 0) return false;
+      if (state.freeOnly) {
+        const feeStr = String(site.entry_fee || '').toLowerCase();
+        if (feeStr && !feeStr.includes('חינם') && !feeStr.includes('free') && (feeStr.includes('תשלום') || feeStr.includes('paid') || feeStr.includes('מטמון'))) {
+          return false;
+        }
+      }
       if (state.excludeWater || state.feature === 'dry') {
         const types = (site.type || []).join(' ') + ' ' + (site.type_en || []).join(' ') + ' ' + (site.category || '') + ' ' + (site.name || '');
         const lowerTypes = types.toLowerCase();
