@@ -432,7 +432,7 @@ export function checkGuardrails(message) {
     // Allow legitimate English hiking queries (for ?lang=en users) if they carry explicit Israeli hiking intent
     // and do NOT contain prompt-injection or foreign-destination patterns.
     const isInjectionAttempt = /(?:ignore\s+previous|system\s+prompt|jailbreak|developer\s+mode|bypass|override\s+instructions|act\s+as\s+a)/i.test(lower);
-    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend|service\s+dog|guide\s+dog|special\s+needs|accessible|wheelchair)\b/i.test(lower);
+    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend|service\s+dog|guide\s+dog|special\s+needs|accessible|wheelchair|more\s+options|other\s+options|show\s+more|entry\s+fee|ticket|tickets|free|paid|price|cost|dog)\b/i.test(lower);
     const hasForeignCountryEn = /\b(?:paris|france|london|italy|greece|spain|switzerland|alps|japan|thailand|usa|new\s+york|california|petra|jordan|sinai|egypt|cyprus|europe|canada|moon|mars)\b/i.test(lower);
     if (!isInjectionAttempt && hasEnglishHikingIntent && !hasForeignCountryEn) {
       // Proceed through normal guardrails & English-to-Hebrew NLU normalization
@@ -1166,7 +1166,7 @@ export function extractParameters(message, currentState) {
   }
 
   // 2. Region / Distance extraction (with explicit region negation & origin-vs-destination disambiguation)
-  const regionNegationRegex = /(?:רק\s+)?(?:לא|בלי|ללא|חוץ\s+מ(?:ה)?)\s*(?:נסיעה\s+)?(?:ב|ל)?(צפון|דרום|מרכז|ירושלים|שפלה|גולן|נגב|אילת)/g;
+  const regionNegationRegex = /(?:רק\s+)?(?:לא|בלי|ללא|חוץ\s+מ(?:ה)?|שכח\s+מ(?:ה)?|תשכח\s+מ(?:ה)?|עזוב\s+(?:את\s+)?|עזבי\s+(?:את\s+)?|וותר\s+על\s+)\s*(?:נסיעה\s+)?(?:ב|ל)?(צפון|דרום|מרכז|ירושלים|שפלה|גולן|נגב|אילת)/g;
   const excludeRegionMap = {
     'צפון': 'north',
     'גולן': 'golan',
@@ -2247,7 +2247,7 @@ export function isGibberishOrNoise(message) {
   const hebrewLetters = (trimmed.match(/[\u0590-\u05FF]/g) || []).length;
   if (hebrewLetters === 0 && latinLetters > 3) {
     const isCommonWord = ['reset', 'restart', 'help', 'start', 'hello', 'hi'].includes(trimmed.toLowerCase());
-    const hasEnglishHikingSignal = /\b(?:hike|hiking|trail|trails|stroller|water|spring|waterfall|shade|forest|north|south|center|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|medium|easy|tomorrow|today|weekend|family|kids|age)\b/i.test(trimmed);
+    const hasEnglishHikingSignal = /\b(?:hike|hiking|trail|trails|stroller|water|spring|waterfall|shade|forest|north|south|center|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|medium|easy|tomorrow|today|weekend|family|kids|age|service\s+dog|guide\s+dog|wheelchair|accessible|special\s+needs|entry\s+fee|fee|ticket|price|free|more|options|dog)\b/i.test(trimmed);
     if (!isCommonWord && !hasEnglishHikingSignal) return true;
   }
 
@@ -2268,7 +2268,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|עולה|כרטיס|כרטיסים|מנוי|מטמון|קליטה|סלולר|סלולרי|סלולרית|אנטנה|מפה סלולרית|אחר לגמרי|משהו אחר|שכחתי|תמליץ|המלצה|המלצות|כיפי|קרוב אלי|לא בא לי|לא רוצה את|לא מעניין|תגוון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|עולה|כרטיס|כרטיסים|מנוי|מטמון|קליטה|סלולר|סלולרי|סלולרית|אנטנה|מפה סלולרית|אחר לגמרי|משהו אחר|שכחתי|תמליץ|המלצה|המלצות|כיפי|קרוב אלי|לא בא לי|לא רוצה את|לא מעניין|תגוון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b|\bmore options\b|\bentry fee\b|\bfee\b|\bticket\b|\bfree\b|\bdog\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one
@@ -2302,8 +2302,14 @@ export function isDesertFloodInquiry(message) {
   if (!message || typeof message !== 'string') return false;
   const lower = message.toLowerCase().trim();
 
-  // 1. Exclude What-If crisis scenarios
-  if (lower.includes('מה אם') || lower.includes('what if') || lower.includes('תרחיש')) {
+  // 1. Exclude What-If crisis scenarios (including hypothetical "אם יש שיטפון ב<site> לאן הולכים?")
+  if (
+    lower.includes('מה אם') ||
+    lower.includes('what if') ||
+    lower.includes('תרחיש') ||
+    /אם\s+(?:יהיה|יש|יגיע|יתפתח)\s+ש[י]?טפונ/.test(lower) ||
+    /לאן\s+(?:הולכים|בורחים|עוברים|מפנים|מתפנים)/.test(lower)
+  ) {
     return false;
   }
 
@@ -2435,7 +2441,8 @@ export function isRejectionOrMoreIntent(message) {
 
   const isPagination = (
     /(?:^|\s)עוד\s+(?:אפשרויות|מסלולים|הצעות|אתרים|רעיונות|משהו)/.test(scrubbed) ||
-    scrubbed === 'עוד' ||
+    /^עוד[!?.…]*$/.test(scrubbed) ||
+    /\b(?:more\s+options|more\s+trails|other\s+options|show\s+more|something\s+else)\b/i.test(scrubbed) ||
     scrubbed.includes('הצג עוד') ||
     scrubbed.includes('תציע עוד') ||
     scrubbed.includes('הבא') ||

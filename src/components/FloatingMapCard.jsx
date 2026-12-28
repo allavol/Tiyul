@@ -698,7 +698,7 @@ export default function FloatingMapCard({
 
         if (photoUrl && !imgFailed) {
           return (
-            <div className="mx-3.5 mb-2 h-[108px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
+            <div className="mx-3.5 mb-1.5 h-[108px] sm:h-[94px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
               <img
                 src={photoUrl}
                 alt={getAssetDisplayName(asset, lang)}

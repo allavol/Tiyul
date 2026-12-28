@@ -440,9 +440,13 @@ export class AgentBotService {
     const aliasMatch = resolveTargetEntity(lower, assets);
     if (aliasMatch) return aliasMatch;
 
-    // 2. Direct requested entity match (when non-generic)
-    const GENERIC_ENTITIES = ['שמורת טבע', 'גן לאומי', 'בית ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה'];
-    if (requestedEntity && !GENERIC_ENTITIES.includes(requestedEntity.trim().toLowerCase())) {
+    // 2. Direct requested entity match (when non-generic — never hijack generic style nouns like תצפית/מעיין/מבצר)
+    const GENERIC_ENTITIES = new Set([
+      'שמורת טבע', 'גן לאומי', 'בית ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה',
+      'תצפית', 'תצפית ונוף', 'נוף', 'מעיין', 'מעיינות', 'מים', 'יער', 'יער מוצל',
+      'מבצר', 'עתיקות', 'מבצר או עתיקות', 'מצודה', 'פארק', 'נחל', 'מפל', 'בריכה', 'חוף', 'מערה', 'קניון', 'שמורה'
+    ]);
+    if (requestedEntity && !GENERIC_ENTITIES.has(requestedEntity.trim().toLowerCase())) {
       const reqLower = requestedEntity.trim().toLowerCase();
       const exactReq = assets.find((s) => s.name.toLowerCase() === reqLower)
         || assets.find((s) => s.name.toLowerCase().includes(reqLower) && reqLower.length >= 4);
@@ -489,8 +493,11 @@ export class AgentBotService {
 
     // 5. Fallback distinctive multi-word phrase or exact distinctive word match (NO loose substring/endsWith!)
     const GENERIC_PREFIXES = new Set([
-      'עין', 'נחל', 'פארק', 'שמורת', 'גן', 'יער', 'הר', 'תל', 'חוף', 'דרך', 'בית', 'ספר', 'שדה', 'מצפור', 'מצפה', 'חורבת',
-      'מסלול', 'מסלולים', 'מסלולי', 'שביל', 'שבילי', 'משפחתי', 'משפחתיים', 'טיול', 'טיולים', 'מעגלי', 'קצר', 'ארוך', 'לאומי', 'טבע'
+      'עין', 'נחל', 'פארק', 'שמורת', 'שמורה', 'גן', 'יער', 'יערות', 'הר', 'תל', 'חוף', 'דרך', 'בית', 'ספר', 'שדה', 'מצפור', 'מצפה', 'חורבת',
+      'מסלול', 'מסלולים', 'מסלולי', 'שביל', 'שבילי', 'משפחתי', 'משפחתיים', 'טיול', 'טיולים', 'מעגלי', 'קצר', 'ארוך', 'לאומי', 'טבע',
+      'תצפית', 'תצפיות', 'נוף', 'נופים', 'מעיין', 'מעיינות', 'מבצר', 'מבצרים', 'מצודה', 'מצודות', 'עתיקות', 'ארכיאולוגיה',
+      'מים', 'מפל', 'מפלים', 'בריכה', 'בריכות', 'קניון', 'מערה', 'מערות', 'אתר', 'אתרים', 'סימון', 'ירוק', 'כחול', 'שחור', 'אדום',
+      'שקיעה', 'מוצל', 'קריר', 'יבש', 'עגלות', 'אתגרי', 'קקל', 'קק"ל', 'קק״ל', 'רטג', 'רט״ג', 'חניון', 'לילה', 'עמק', 'בקעת', 'רמת', 'גבעת'
     ]);
     const GENERIC_EXCLUDED_PHRASES = new Set([
       'שמורת טבע', 'גן לאומי', 'בית ספר', 'ספר שדה', 'חניון לילה', 'מסלול הליכה', 'שביל הליכה',

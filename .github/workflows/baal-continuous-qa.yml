@@ -59,6 +59,11 @@ jobs:
         continue-on-error: true
         run: python scripts/verify_real_sites.py --quick
 
+      - name: Run 2,000-Turn Concurrency & Loop Fuzzer ($0)
+        id: stress_fuzz
+        continue-on-error: true
+        run: npm run test:stress
+
       - name: Optionally Trigger Agent Sayari Site Collection
         if: github.event.inputs.trigger_sayari == 'true' || github.event.schedule == '30 7 * * 0'
         env:
@@ -74,16 +79,19 @@ jobs:
           if [ -f logs/SITE_AUTHENTICITY_REPORT.md ]; then
             cat logs/SITE_AUTHENTICITY_REPORT.md >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ -f logs/STRESS_LOOP_REPORT.md ]; then
+            cat logs/STRESS_LOOP_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Open GitHub Bug Issue on Failure (D-022)
-        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure'
+        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure' || steps.stress_fuzz.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TITLE="[BAAL Auto-QA] נמצאו כשלים בריצה מתחלפת או באימות אתרים ($(date +%Y-%m-%d))"
-          BODY="⏱️ **הערכה:** ~15 דק׳ לבירור ותיקון`n`n### מקור: BAAL Continuous Rotating QA`n- **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n- **Rotating QA:** ${{ steps.rotate_qa.outcome }}`n- **Site Authenticity Audit:** ${{ steps.site_audit.outcome }}"
+          TITLE="[BAAL Auto-QA] נמצאו כשלים בריצה מתחלפת, עומס/לופים או אימות אתרים ($(date +%Y-%m-%d))"
+          BODY="⏱️ **הערכה:** ~15 דק׳ לבירור ותיקון`n`n### מקור: BAAL Continuous Rotating QA`n- **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n- **Rotating QA:** ${{ steps.rotate_qa.outcome }}`n- **Site Authenticity Audit:** ${{ steps.site_audit.outcome }}`n- **Stress & Loop Fuzzer:** ${{ steps.stress_fuzz.outcome }}"
           gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY" || true
 
       - name: Fail Job if Any Check Failed
-        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure'
+        if: steps.rotate_qa.outcome == 'failure' || steps.site_audit.outcome == 'failure' || steps.stress_fuzz.outcome == 'failure'
         run: exit 1
