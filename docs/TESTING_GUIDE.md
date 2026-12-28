@@ -1,0 +1,84 @@
+<div dir="rtl">
+
+# מדריך הבדיקות המלא — לאן נטייל? (Tiyuli QA & Testing Guide)
+
+> **מטרת המסמך:** מפה אחת מסודרת של כל סוגי הבדיקות במאגר, מה בדיוק כל בדיקה תופסת, פקודת ההרצה המדויקת, איפה נשמר הדוח, והנחיות בטיחות זיכרון ל-Windows (מניעת קריסות IDE / OOM).  
+> **עלות הפעלה:** **`$0.00`** — כל הבדיקות רצות מקומית או ב-GitHub Actions ללא קריאות API בתשלום.
+
+---
+
+## טבלת-על: כל סוגי הבדיקות ופקודות ההרצה
+
+| # | סוג הבדיקה | מה היא בודקת? | פקודת הרצה | דוח / פלט |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **בדיקות יחידה ואינטגרציה (Vitest)** | לוגיקת NLU, גילאים, זיכרון משפחתי, דיווחי שטח, קליטה סלולרית, נגישות, קישורים רשמיים, GA4, ורגרסיות UX (`29+` קבצים, `260+` טסטים). | `npm test` *(או במצב חסכוני ב-Windows: `npx vitest run --pool=forks --maxWorkers=1`)* | פלט מסוף |
+| **2** | **עמידות ומניעת לופים (Resilience)** | 65 תרחישי קיצון: תשובות מתחמקות, מחזורי איפוס, סתירות אקלים, SOS, שטחי אש, גזרות חסומות, וריצת 30 תורות רצופים. | `npm run test:resilience` | פלט מסוף |
+| **3** | **בודקי v2 — 18 פרסונות (`Bodki v2`)** | 18 פרסונות אנושיות (`60` תורות), סלנג, Hebrish, Guardrails, Zero-Toxicity, ו-Latency SLA (`P50/P95/Max`). תומך גם בוריאנטים אקראיים. | `npm run test:bodki`<br>`node scripts/bodki_qa_runner.mjs --variant=random` | [logs/BODKI_QA_REPORT.md](../logs/BODKI_QA_REPORT.md) |
+| **4** | **בודקי מתחלף יומי (`BAAL Rotating QA`)** | מייצר בכל ריצה פרסונות ושילובי אזור/גיל/היפוכים חדשים לפי `seed` + בדיקת אתרים אקראיים מהמאגר. | `npm run test:bodki:rotate`<br>`node scripts/bodki_rotating_runner.mjs --seed=my-seed` | [logs/BAAL_CONTINUOUS_QA_REPORT.md](../logs/BAAL_CONTINUOUS_QA_REPORT.md) |
+| **5** | **15 תרחישי יוזר אנושי מרושע (`Adversarial Human 15`)** | 15 דמויות קיצוניות במגוון ניבים (סלנג וואטסאפ, עברית עולה, סרקזם, Hebrish, דתי/מנגל, עגלה+סבתא+מתבגר, הפרעות Off-Topic/SOS באמצע שיחה, חטיפת מילות-מלכודת, הפכפכות כפולה) — בודק **חוסר יציבות, אתרים שגויים ואובדן קונטקסט**. | `npm run test:adversarial15` | [logs/ADVERSARIAL_HUMAN_15_REPORT.md](../logs/ADVERSARIAL_HUMAN_15_REPORT.md) |
+| **6** | **עומס מקבילי וצייד לופים (`Stress & Loop Fuzzer`, 2,000 תורות)** | `200` משתמשים במקביל (`1,000` תורות עומס, בידוד Sessions, זיכרון Heap, קצב תורות/שנייה) + `100` שיחות כאוס × `10` תורות (`1,000` תורות ציד לופים). | `npm run test:stress`<br>`node scripts/stress_loop_fuzzer.mjs --seed=run-2` | [logs/STRESS_LOOP_REPORT.md](../logs/STRESS_LOOP_REPORT.md) |
+| **7** | **סקילים טקטיים ו-GIS (Python)** | אימות גיאופנס (`Gaza` / שטחי `A/B/C` / גבולות), קליטה סלולרית, נגישות, התראות חיות וגילוי אתרים (`41` בדיקות). | `python -m unittest discover -s tests -p "test_*.py"` | פלט מסוף |
+| **8** | **אימות אמיתות אתרים (`Real-Site Authenticity`)** | מאמת שכל 129 האתרים ב-`assets_db.json` אמיתיים (רט״ג / ויקיפדיה / OSM), ללא כפילויות `<150m` וללא קואורדינטות שבורות. | `npm run verify:sites`<br>`python scripts/verify_real_sites.py --quick` | [logs/SITE_AUTHENTICITY_REPORT.md](../logs/SITE_AUTHENTICITY_REPORT.md) |
+| **9** | **בדיקות דפדפן, מובייל, UX ונגישות (Playwright E2E)** | `27` בדיקות Chromium חיות: דסקטופ (`1280×800`), מובייל (`390×844`), `WCAG 2.1 AA (axe-core)`, `UI-01/02/03` (`<=600px`), `What-If`, `UX-01..UX-10`, `#48`, `GA4 Privacy` ו-`Network Chaos`. | `npx playwright test --workers=1 --reporter=list` | `playwright-report/` |
+| **10** | **ביקורת UI ממוקדת של בודקי (Playwright)** | סרגל עליון, כרטיס Option B, תחזית ושעות, Light/Dark, HE/EN ושינויי כיוון בצ׳אט בדפדפן. | `npx playwright test tests/bodki_ui_full_audit.spec.js --workers=1 --reporter=list` | פלט מסוף |
+| **11** | **בניית ייצור (Vite PWA Build)** | מוודא שהאפליקציה, ה-Web Workers וה-Service Worker נבנים ללא שגיאות. | `npm run build` | `dist/` |
+| **12** | **אוטומציה בענן (GitHub Actions `$0`)** | מריץ אוטומטית CI + פריסה בכל דחיפה ל-`main` ([ci.yml](../.github/workflows/ci.yml)), ובדיקות מתחלפות + אימות אתרים + Fuzzer פעמיים בשבוע ([baal-continuous-qa.yml](../.github/workflows/baal-continuous-qa.yml)). | לשונית **Actions** ב-GitHub או `gh workflow run baal-continuous-qa.yml` | GitHub Step Summary + Issues אוטומטיים |
+
+---
+
+## שער האיכות המלא לפני Merge ל-`main` (רצף מומלץ ב-Windows)
+
+> **כלל זהב למניעת קריסות זיכרון ב-Windows (OOM / `code: -36861`):**  
+> **לא להריץ במקביל** את `Vitest`, `Vite Build` ו-`Playwright`! תמיד להריץ אחד אחרי השני, ועם `--maxWorkers=1` / `--workers=1`.
+
+```powershell
+# 1. בדיקות יחידה ואינטגרציה (חסכוני בזיכרון)
+npx vitest run --pool=forks --maxWorkers=1
+
+# 2. עמידות ולופים (65 מקרי קיצון)
+npm run test:resilience
+
+# 3. בודקי v2 (18 פרסונות אנושיות, 60 תורות)
+npm run test:bodki
+
+# 4. 15 תרחישי יוזר אנושי מרושע (ניבים, קונטקסט והכשלת הבוט)
+npm run test:adversarial15
+
+# 5. עומס מקבילי (200 משתמשים) + צייד לופים (2,000 תורות)
+npm run test:stress
+
+# 6. סקילים טקטיים ו-GIS (Python)
+python -m unittest discover -s tests -p "test_*.py"
+
+# 7. בדיקות דפדפן, מובייל 390px ו-WCAG 2.1 AA (Worker יחיד)
+npx playwright test --workers=1 --reporter=list
+
+# 8. בניית ייצור PWA
+npm run build
+```
+
+---
+
+## איך להפעיל בדיקת עומק אינטראקטיבית עם **Gemini Neon** ב-Antigravity
+- הקלידי בצ׳אט: **`/neon-deep-qa`** (משתמש ב-[.agents/skills/neon-deep-qa/SKILL.md](../.agents/skills/neon-deep-qa/SKILL.md)).
+- הסוכן יריץ את ה-Fuzzer (2,000 תורות) + את 15 הדמויות העוינות + תרחישים חדשים לגמרי שלא קיימים בקוד, יבדוק גם את ה-UI במובייל ובדסקטופ, ויציג רשימת באגים ממוינת לפי `P0 / P1 / P2` עם תיקונים ובדיקות רגרסיה.
+
+---
+
+## הרצה ממוקדת של בדיקה בודדת (לדיבאג מהיר)
+
+```powershell
+# הרצת קובץ Vitest יחיד
+npx vitest run tests/stress_loop_fuzzer.test.js
+
+# הרצת פרסונה בודדת בבודקי
+node scripts/bodki_qa_runner.mjs --persona=age_yo_yo_pivot
+
+# הרצת Fuzzer בלי להכשיל תהליך (לסקירת כל הממצאים)
+node scripts/stress_loop_fuzzer.mjs --seed=debug-1 --no-fail
+
+# הרצת טסט Playwright ספציפי לפי שם
+npx playwright test tests/e2e_regression_suite.spec.js -g "Issue #48" --workers=1 --reporter=list
+```
+
+</div>
