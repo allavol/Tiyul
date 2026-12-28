@@ -15,7 +15,7 @@
 | **2** | **עמידות ומניעת לופים (Resilience)** | 65 תרחישי קיצון: תשובות מתחמקות, מחזורי איפוס, סתירות אקלים, SOS, שטחי אש, גזרות חסומות, וריצת 30 תורות רצופים. | `npm run test:resilience` | פלט מסוף |
 | **3** | **בודקי v2 — 18 פרסונות (`Bodki v2`)** | 18 פרסונות אנושיות (`60` תורות), סלנג, Hebrish, Guardrails, Zero-Toxicity, ו-Latency SLA (`P50/P95/Max`). תומך גם בוריאנטים אקראיים. | `npm run test:bodki`<br>`node scripts/bodki_qa_runner.mjs --variant=random` | [logs/BODKI_QA_REPORT.md](../logs/BODKI_QA_REPORT.md) |
 | **4** | **בודקי מתחלף יומי (`BAAL Rotating QA`)** | מייצר בכל ריצה פרסונות ושילובי אזור/גיל/היפוכים חדשים לפי `seed` + בדיקת אתרים אקראיים מהמאגר. | `npm run test:bodki:rotate`<br>`node scripts/bodki_rotating_runner.mjs --seed=my-seed` | [logs/BAAL_CONTINUOUS_QA_REPORT.md](../logs/BAAL_CONTINUOUS_QA_REPORT.md) |
-| **5** | **15 תרחישי יוזר אנושי מרושע (`Adversarial Human 15`)** | 15 דמויות קיצוניות במגוון ניבים (סלנג וואטסאפ, עברית עולה, סרקזם, Hebrish, דתי/מנגל, עגלה+סבתא+מתבגר, הפרעות Off-Topic/SOS באמצע שיחה, חטיפת מילות-מלכודת, הפכפכות כפולה) — בודק **חוסר יציבות, אתרים שגויים ואובדן קונטקסט**. | `npm run test:adversarial15` | [logs/ADVERSARIAL_HUMAN_15_REPORT.md](../logs/ADVERSARIAL_HUMAN_15_REPORT.md) |
+| **5** | **30 תרחישי יוזר אנושי מרושע (`Adversarial Human 30`)** | 30 דמויות קיצוניות (`101` תורות) במגוון ניבים: סלנג וואטסאפ, אותיות נמתחות (`צפוווןןןן`), עברית עולה, סרקזם, Hebrish, תייר באנגלית מלאה, Prompt Injection, ניווט ערים, דתי/מנגל, גיל שלישי, השוואת אתרים, סינון חינם, עגלה+סבתא+מתבגר, הפרעות Off-Topic/SOS, גיאופנס ואיפוס שיחה — בודק **חוסר יציבות, אתרים שגויים ואובדן קונטקסט**. | `npm run test:adversarial30` | [logs/ADVERSARIAL_HUMAN_30_REPORT.md](../logs/ADVERSARIAL_HUMAN_30_REPORT.md) |
 | **6** | **עומס מקבילי וצייד לופים (`Stress & Loop Fuzzer`, 2,000 תורות)** | `200` משתמשים במקביל (`1,000` תורות עומס, בידוד Sessions, זיכרון Heap, קצב תורות/שנייה) + `100` שיחות כאוס × `10` תורות (`1,000` תורות ציד לופים). | `npm run test:stress`<br>`node scripts/stress_loop_fuzzer.mjs --seed=run-2` | [logs/STRESS_LOOP_REPORT.md](../logs/STRESS_LOOP_REPORT.md) |
 | **7** | **סקילים טקטיים ו-GIS (Python)** | אימות גיאופנס (`Gaza` / שטחי `A/B/C` / גבולות), קליטה סלולרית, נגישות, התראות חיות וגילוי אתרים (`41` בדיקות). | `python -m unittest discover -s tests -p "test_*.py"` | פלט מסוף |
 | **8** | **אימות אמיתות אתרים (`Real-Site Authenticity`)** | מאמת שכל 129 האתרים ב-`assets_db.json` אמיתיים (רט״ג / ויקיפדיה / OSM), ללא כפילויות `<150m` וללא קואורדינטות שבורות. | `npm run verify:sites`<br>`python scripts/verify_real_sites.py --quick` | [logs/SITE_AUTHENTICITY_REPORT.md](../logs/SITE_AUTHENTICITY_REPORT.md) |
@@ -41,8 +41,8 @@ npm run test:resilience
 # 3. בודקי v2 (18 פרסונות אנושיות, 60 תורות)
 npm run test:bodki
 
-# 4. 15 תרחישי יוזר אנושי מרושע (ניבים, קונטקסט והכשלת הבוט)
-npm run test:adversarial15
+# 4. 30 תרחישי יוזר אנושי מרושע (101 תורות — ניבים, קונטקסט והכשלת הבוט)
+npm run test:adversarial30
 
 # 5. עומס מקבילי (200 משתמשים) + צייד לופים (2,000 תורות)
 npm run test:stress
@@ -61,7 +61,7 @@ npm run build
 
 ## איך להפעיל בדיקת עומק אינטראקטיבית עם **Gemini Neon** ב-Antigravity
 - הקלידי בצ׳אט: **`/neon-deep-qa`** (משתמש ב-[.agents/skills/neon-deep-qa/SKILL.md](../.agents/skills/neon-deep-qa/SKILL.md)).
-- הסוכן יריץ את ה-Fuzzer (2,000 תורות) + את 15 הדמויות העוינות + תרחישים חדשים לגמרי שלא קיימים בקוד, יבדוק גם את ה-UI במובייל ובדסקטופ, ויציג רשימת באגים ממוינת לפי `P0 / P1 / P2` עם תיקונים ובדיקות רגרסיה.
+- הסוכן יריץ את ה-Fuzzer (2,000 תורות) + את 30 הדמויות העוינות + תרחישים חדשים לגמרי שלא קיימים בקוד, יבדוק גם את ה-UI במובייל ובדסקטופ, ויציג רשימת באגים ממוינת לפי `P0 / P1 / P2` עם תיקונים ובדיקות רגרסיה.
 
 ---
 

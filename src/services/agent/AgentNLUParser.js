@@ -84,10 +84,13 @@ export const UNSAFE_BORDER_KEYWORDS = [
   'עזה', 'בעזה', 'רצועת עזה', 'ברצועת עזה', 'חאן יונס', 'בחאן יונס', 'רפיח', 'ברפיח',
   'דיר אל בלח', 'ג\'באליה', 'גבאליה', 'נוסייראת', 'בית חאנון', 'בית לאהיא',
 
-  // Area A, B & C + Unsafe West Bank cities (synchronized with Sayari geo-fence)
+  // Area A, B & C + Unsafe West Bank cities & regions (synchronized with Sayari geo-fence)
   'שטח a', 'בשטח a', 'שטחי a', 'שטח א', 'בשטח א', 'שטחי א',
-  'שטח b', 'בשטח b', 'שטחי b', 'שטח ב', 'בשטח ב', 'שטחי ב',
+  'שטח b', 'בשטח b', 'שטחי b', 'שטח ב', 'בשטח ב', 'שטחי b', 'שטחי ב',
   'שטח c', 'בשטח c', 'שטחי c', 'שטח ג', 'בשטח ג', 'שטחי ג', 'area c',
+  'יהודה ושומרון', 'ביהודה ושומרון', 'יו"ש', 'יו״ש', 'הגדה המערבית', 'בגדה המערבית',
+  'גוש עציון', 'בגוש עציון', 'שומרון', 'בשומרון', 'בנימין', 'הר גריזים', 'הר עיבל',
+  'ואדי קלט', 'בואדי קלט', 'נחל פרת', 'בנחל פרת', 'עין פרת', 'עין מבוע',
   'בית לחם', 'חברון', 'אבו דיס', 'בית ג\'אלה', 'בית סחור',
   'שכם', 'בשכם', 'ג\'נין', 'בג\'נין', 'גנין', 'בגנין',
   'רמאללה', 'ברמאללה', 'טול כרם', 'בטול כרם', 'קלקיליה', 'בקלקיליה', 'טובאס',
@@ -357,11 +360,23 @@ export const HEBREW_AGE_WORDS = [
 ];
 
 /**
+ * Collapse WhatsApp-style stretched letters (3+ identical consecutive letters -> 1)
+ * e.g. "צפוווןןןן" -> "צפון", "מיםםםם" -> "מים", "עודדדד!!" -> "עוד!"
+ * Preserves legitimate Hebrew double letters (e.g. "כללים", "מסלולים").
+ */
+export function collapseStretchedLetters(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text
+    .replace(/([\u0590-\u05FFa-zA-Z])\1{2,}/g, '$1')
+    .replace(/([!?])\1{2,}/g, '$1');
+}
+
+/**
  * Apply known typo corrections to Hebrew input
  */
 export function applyTypoCorrections(text) {
   if (!text || typeof text !== 'string') return '';
-  let cleaned = text.toLowerCase();
+  let cleaned = collapseStretchedLetters(text).toLowerCase();
   for (const [typo, fix] of Object.entries(TYPO_CORRECTIONS)) {
     if (cleaned.includes(typo)) {
       cleaned = cleaned.replaceAll(typo, fix);
@@ -841,6 +856,9 @@ export function normalizeEnglishHikingTerms(input) {
   out = out.replace(/\b(\d{1,2})\s*(?:years?\s*old|yo|y\.o\.)\b/gi, ' בן $1 ');
 
   const replacements = [
+    [/\b(?:no|without|avoid|not)\s+(?:any\s+)?(?:water|wet|swim|swimming|springs?|streams?)\b/gi, ' בלי מים '],
+    [/\bdry\s+(?:trail|hike|route|only|shade)\b/gi, ' מסלול יבש בלי מים '],
+    [/\b(?:free\s+entry|free\s+only|no\s+(?:entry\s+)?fee|without\s+(?:entry\s+)?fee)\b/gi, ' חינם ללא תשלום '],
     [/\ball\s+ages\b/gi, ' לכל הגילאים '],
     [/\bno\s+(?:kids|children)\b/gi, ' בלי ילדים '],
     [/\badults?\s+only\b/gi, ' רק מבוגרים '],
@@ -1166,14 +1184,17 @@ export function extractParameters(message, currentState) {
   }
 
   // 2. Region / Distance extraction (with explicit region negation & origin-vs-destination disambiguation)
-  const regionNegationRegex = /(?:רק\s+)?(?:לא|בלי|ללא|חוץ\s+מ(?:ה)?|שכח\s+מ(?:ה)?|תשכח\s+מ(?:ה)?|עזוב\s+(?:את\s+)?|עזבי\s+(?:את\s+)?|וותר\s+על\s+)\s*(?:נסיעה\s+)?(?:ב|ל)?(צפון|דרום|מרכז|ירושלים|שפלה|גולן|נגב|אילת)/g;
+  const regionNegationRegex = /(?:רק\s+)?(?:לא|בלי|ללא|חוץ\s+מ(?:ה)?|שכח\s+מ(?:ה)?|תשכח\s+מ(?:ה)?|עזוב\s+(?:את\s+)?|עזבי\s+(?:את\s+)?|וותר\s+על\s+|(?:קצת\s+)?רחוק(?:ה)?(?:\s+מדי)?(?:\s+לי|\s+לנו)?\s+|חם\s+מדי\s+|פחות\s+)\s*(?:נסיעה\s+)?(?:ב|ל)?(צפון|דרום|מרכז|ירושלים|שפלה|גולן|נגב|אילת|שרון|כרמל|גליל)/g;
   const excludeRegionMap = {
     'צפון': 'north',
+    'גליל': 'galilee',
+    'כרמל': 'carmel',
     'גולן': 'golan',
     'דרום': 'south',
     'נגב': 'south',
     'אילת': 'south',
     'מרכז': 'center',
+    'שרון': 'center',
     'ירושלים': 'jerusalem',
     'שפלה': 'shephelah',
   };
@@ -1407,19 +1428,48 @@ export function extractParameters(message, currentState) {
     updated.regionLabel = 'כל הארץ (למעט אזורים שנשללו)';
   }
 
-  // Clear stale subRegionKeyword whenever a new explicit region is chosen in this message
+  // Clear stale subRegionKeyword and conflicting excludeRegions whenever a new explicit region is chosen
   if (
     distMatch || isCityProximityQuery || isShephelahRegion || isJerusalemRegion || isWestGalileeRegion ||
     isGolanRegion || isUpperGalileeRegion || isCarmelRegion || isNorthRegion ||
     isCenterRegion || isSouthRegion
   ) {
     updated.subRegionKeyword = null;
+    if (Array.isArray(updated.excludeRegions) && updated.excludeRegions.length > 0 && updated.region) {
+      const targetGroup = ['carmel', 'golan', 'upper_galilee', 'west_galilee', 'north'].includes(updated.region)
+        ? 'north'
+        : updated.region;
+      updated.excludeRegions = updated.excludeRegions.filter((r) => r !== updated.region && r !== targetGroup);
+    }
   }
 
   // If user starts a fresh trip request in a new region (e.g. "טיול בשבת לאזור באר שבע"),
   // clear stale feature from a previous region unless feature was explicitly mentioned in this turn
   const keepsPreviousStyle = /(?:אותו\s+(?:סוג|דבר|סגנון|טיול)|לאותו\s+(?:סוג|דבר|סגנון|טיול)|באותו\s+סגנון)/.test(text);
   const hasExplicitNewTripIntent = !keepsPreviousStyle && text.includes('טיול') && updated.region && currentState?.region && updated.region !== currentState.region;
+
+  // Entry fee preference ("רק בחינם" / "בלי תשלום כניסה" / "חינם")
+  const isFreeOnlyRequest = (
+    text.includes('רק בחינם') ||
+    text.includes('בחינם בלבד') ||
+    text.includes('חינם בלבד') ||
+    text.includes('רק אתרים בחינם') ||
+    text.includes('רק מסלולים בחינם') ||
+    text.includes('בלי תשלום') ||
+    text.includes('ללא תשלום') ||
+    text.includes('בלי דמי כניסה') ||
+    text.includes('ללא דמי כניסה') ||
+    text.includes('בלי לשלם') ||
+    text.includes('טיול חינם') ||
+    text.includes('מסלול חינם') ||
+    text.includes('כאלה בחינם') ||
+    text.includes('עוד בחינם')
+  );
+  if (isFreeOnlyRequest) {
+    updated.freeOnly = true;
+  } else if (text.includes('אפשר בתשלום') || text.includes('גם בתשלום') || text.includes('לא משנה מחיר')) {
+    updated.freeOnly = false;
+  }
 
   // 3. Feature extraction with negation and dry/land awareness
   const isNoWater = (
@@ -1564,7 +1614,7 @@ export function extractParameters(message, currentState) {
 
   const isExplicitEasyDifficulty = (
     !text.includes('לא קל') && !text.includes('לא מסלול קל') && !text.includes('לא קלה') && (
-      /(?:^|[^\u0590-\u05fe])(?:מסלול|טיול|שביל|הליכה|קושי|רמת קושי)\s+(?:קל|קלה|קלים|קלות)(?![\u0590-\u05fe])/.test(text) ||
+      /(?:^|[^\u0590-\u05fe])(?:מסלול|טיול|שביל|הליכה|משהו|קושי|רמת קושי)\s+(?:קל|קלה|קלים|קלות)(?![\u0590-\u05fe])/.test(text) ||
       text.includes('רמת קושי קלה') ||
       text.includes('קושי קל')
     )
@@ -1572,7 +1622,7 @@ export function extractParameters(message, currentState) {
 
   const isIntenseHikeIntent = (
     isExplicitHardDifficulty ||
-    text.includes('לשרוף שרירים') || text.includes('שרוף שרירים') || text.includes('שובר רגליים') ||
+    text.includes('אקסטרים') || text.includes('לשרוף שרירים') || text.includes('שרוף שרירים') || text.includes('שובר רגליים') ||
     text.includes('לשבור רגליים') || text.includes('בא לי לטפס') || text.includes('עליות קשות') ||
     text.includes('מיטיבי לכת') || text.includes('טרק קשוח') || text.includes('כושר') ||
     text.includes('סלעים') || text.includes('מסלול שחורים') || text.includes('סכינים ורכסים') ||
@@ -1582,6 +1632,7 @@ export function extractParameters(message, currentState) {
   const isCasualWalkIntent = (
     isExplicitEasyDifficulty ||
     text.includes('קליל') || text.includes('קצרצר') || text.includes('סיבוב קצר') ||
+    text.includes('מסלול קצר') || text.includes('שביל קצר') || text.includes('מסלול מעגלי') || text.includes('שביל מעגלי') ||
     text.includes('לא ללכת הרבה') || text.includes('קצר וקולע') || text.includes('שעה שעתיים') ||
     text.includes('להתאוורר') || text.includes('בלי מאמץ') || text.includes('הליכה רגועה') ||
     text.includes('מישורי') || text.includes('סיבוב של שבת') || text.includes('לנשום אוויר') ||
@@ -1789,7 +1840,7 @@ export function extractParameters(message, currentState) {
   } else if (text.includes('סנפלינג') || text.includes('אתגרי') || text.includes('סולמות') || text.includes('יתדות') || text.includes('קניון אתגרי') || text.includes('מצוק')) {
     updated.feature = 'adventure';
     updated.featureLabel = isNoWater ? 'מסלול אתגרי (ללא מים)' : 'סנפלינג / מסלול אתגרי';
-  } else if (text.includes('מוצל') || text.includes('צל') || text.includes('יער') || text.includes('חורש') || text.includes('עצים')) {
+  } else if (text.includes('מוצל') || text.includes('צל') || text.includes('יער') || text.includes('חורש') || text.includes('עצים') || text.includes('מסלול ירוק') || text.includes('טיול ירוק')) {
     updated.feature = 'shade';
     updated.featureLabel = isNoWater ? 'יער וחורש מוצל (ללא מים)' : 'יער וחורש מוצל';
   } else if (hasSpecialNeeds || text.includes('כיסא גלגלים') || text.includes('כסא גלגלים') || text.includes('קשיש') || text.includes('קשישים') || text.includes('הליכון') || text.includes('מוגבלות') || text.includes('מוגבל בהליכה')) {
@@ -2155,6 +2206,8 @@ export function extractRequestedSiteEntity(text) {
     'חברים', 'זוג', 'לבד', 'כולם', 'בחוץ', 'שמש', 'צל', 'יער', 'מסלול', 'שביל',
     'סופש', 'סופ"ש', 'מחרתיים', 'הקרוב', 'הבאה', 'הזה', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי',
     'צפון', 'דרום', 'מרכז', 'גליל', 'גולן', 'שרון', 'שפלה', 'נגב', 'ערבה', 'אילת', 'כנרת', 'כרמל',
+    'בגליל', 'בגולן', 'בנגב', 'בכרמל', 'בשפלה', 'בשרון', 'במדבר', 'העליון', 'התחתון', 'המערבי', 'עליון', 'תחתון', 'מערבי', 'מזרחי',
+    'בטוח', 'בטוחה', 'בטוחים', 'לאן', 'מתפנים', 'הולכים', 'עוברים', 'טוב', 'נהדר', 'מומלץ', 'מגניב', 'שווה', 'חינם', 'בחינם', 'קליל', 'מישורי',
     'אזור', 'איזור', 'ארץ', 'בארץ', 'ישראל', 'בישראל', 'כל הארץ', 'כל'
   ];
 
@@ -2267,8 +2320,20 @@ export function isGibberishOrNoise(message) {
   }
 
   // 3. Repeated same character 4+ times (e.g. "ששששששש", "אאאאאאא", "חחחחחחח")
+  // Allow expressive WhatsApp stretched words (e.g. "צפוווןןןן", "עודדדד!!") when collapsing yields real in-scope Hebrew words.
   if (/(.)\1{3,}/.test(trimmed)) {
-    return true;
+    const collapsed = collapseStretchedLetters(trimmed).trim();
+    const collapsedLetters = collapsed.replace(/[\s\p{P}\p{S}\p{N}]/gu, '');
+    if (collapsedLetters.length <= 1) {
+      return true;
+    }
+    const looksMeaningful = (
+      SCOPE_SIGNALS.test(collapsed.toLowerCase()) ||
+      isRejectionOrMoreIntent(collapsed).isMoreOrReject
+    );
+    if (!looksMeaningful) {
+      return true;
+    }
   }
 
   // 4. Hebrew keyboard rows mashing without vowels/words
@@ -2446,7 +2511,7 @@ export function isRejectionOrMoreIntent(message) {
   if (!message || typeof message !== 'string') {
     return { isMoreOrReject: false, isStrongReset: false };
   }
-  const lower = message.toLowerCase().trim();
+  const lower = collapseStretchedLetters(message).toLowerCase().trim();
 
   // Exclude water-avoidance phrases that happen to contain "לא בא לי"
   const scrubbed = lower
@@ -2455,7 +2520,8 @@ export function isRejectionOrMoreIntent(message) {
     .replace(/לא\s+בא\s+לנו\s+להי?רטב/g, '');
 
   const isPagination = (
-    /(?:^|\s)עוד\s+(?:אפשרויות|מסלולים|הצעות|אתרים|רעיונות|משהו)/.test(scrubbed) ||
+    /(?:^|\s)עוד\s+(?:אפשרויות|מסלולים|הצעות|אתרים|רעיונות|משהו|אחד|אחת|כאלה|כזה)/.test(scrubbed) ||
+    /(?:^|[\s,])(?:ו?יש\s+עוד|תן(?:\s+לי)?\s+עוד|תביא(?:\s+לי)?\s+עוד)(?:[\s?!.,…]*$|\s+(?:אחד|אחת|כאלה|כזה|בבקשה|אפשרויות|מסלולים))/.test(scrubbed) ||
     /^עוד[!?.…]*$/.test(scrubbed) ||
     /\b(?:more\s+options|more\s+trails|other\s+options|show\s+more|something\s+else)\b/i.test(scrubbed) ||
     scrubbed.includes('הצג עוד') ||
