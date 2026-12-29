@@ -965,7 +965,7 @@ export default function AgentChatBot({
               placeholder={t(lang, 'chatPlaceholder')}
               aria-label={t(lang, 'chatPlaceholder')}
               disabled={isProcessing}
-              className={`flex-1 bg-transparent text-xs py-1.5 ${isEn ? 'text-left' : 'text-right'} font-body focus:outline-none ${
+              className={`flex-1 bg-transparent text-base sm:text-xs py-1.5 ${isEn ? 'text-left' : 'text-right'} font-body focus:outline-none ${
                 isLightMode ? 'text-[#181D1A] placeholder-[#6F7B74]' : 'text-[#ECEFEA] placeholder-[#7B8881]'
               }`}
             />

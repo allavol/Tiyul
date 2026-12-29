@@ -248,6 +248,11 @@ export class WeatherService {
     const cached = readCachedForecast(coordKey, now);
     if (cached) return cached;
 
+    // 1.5 Instant offline fast-path (0ms fallback in no-signal field conditions)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return null;
+    }
+
     // 2. Respect HTTP 429 cooldown window (no spam during rate-limit backoff)
     if (now < getCooldownUntil()) {
       return null;
@@ -310,6 +315,9 @@ export class WeatherService {
    * Fetch from Tomorrow.io if custom key is present
    */
   static async fetchTomorrowForecast(lat, lng, apiKey) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return null;
+    }
     const now = Date.now();
     if (now < getTomorrowCooldownUntil()) {
       return null;
