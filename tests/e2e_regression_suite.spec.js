@@ -548,6 +548,52 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     const asideText = await page.locator('aside').innerText();
     expect(asideText).toMatch(/שקיעה|16:00|17:00/);
   });
+
+  test('Issue #50: Rainy site card shows honest sheltered Safe Haven alternatives (never streams/ponds) with zero reroute loop', async ({ page }) => {
+    test.setTimeout(35000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Force deterministic rainy live forecast from Open-Meteo
+    await page.route('**/api.open-meteo.com/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          current: { temperature_2m: 17, weather_code: 63, wind_speed_10m: 22 },
+          daily: {
+            time: ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'],
+            temperature_2m_max: [18, 17, 19, 20],
+            temperature_2m_min: [12, 11, 12, 13],
+            precipitation_probability_max: [85, 80, 75, 70],
+            weather_code: [63, 61, 61, 61],
+            wind_speed_10m_max: [24, 22, 18, 16],
+          },
+        }),
+      });
+    });
+
+    // Open Agamon Emek Hefer / Nahal Alexander (#704) directly in rain
+    await page.goto('/?site=704', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('[data-testid="floating-map-card"]');
+    await expect(card).toBeVisible({ timeout: 10000 });
+
+    const altBox = card.locator('[data-testid="auto-safe-alternatives"]');
+    await expect(altBox).toBeVisible({ timeout: 10000 });
+
+    const altBoxText = await altBox.innerText();
+    // Honest rain copy — NEVER alarmist "זוהה מזג אוויר קיצוני"
+    expect(altBoxText).toContain('צפוי גשם באתר');
+    expect(altBoxText).not.toContain('זוהה מזג אוויר קיצוני');
+    // Must suggest sheltered Safe Havens — NEVER nearby streams/ponds ("בריכת סמר" / "נחל")
+    expect(altBoxText).not.toMatch(/בריכת סמר|נחל אלכסנדר/);
+    expect(altBoxText).toContain('מקלט מוגן');
+
+    // Click first Safe Haven alternative -> opens its card and does NOT show a circular reroute loop
+    const firstAltBtn = altBox.locator('[data-testid="safe-alternative-item"]').first();
+    await firstAltBtn.click();
+    await expect(card).toBeVisible({ timeout: 8000 });
+    await expect(card.locator('[data-testid="auto-safe-alternatives"]')).toHaveCount(0, { timeout: 5000 });
+  });
 });
 
 test.describe('First-Time Device Clean Initial State (Empty localStorage)', () => {

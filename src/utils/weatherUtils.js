@@ -4,27 +4,93 @@
 
 import { getDistanceKm } from './geoUtils.js';
 
-export const getSafeAlternatives = (currentAsset, assetsDb, scenario = 'NORMAL', dayIndex = 0, limit = 3) => {
+export const isShelteredSafeHaven = (asset) => {
+  if (!asset) return false;
+  const vulns = asset.vulnerabilities || [];
+  return asset.category === 'safe_haven' || vulns.includes('Safe Haven');
+};
+
+export const getSafeAlternatives = (
+  currentAsset,
+  assetsDb,
+  scenario = 'NORMAL',
+  dayIndex = 0,
+  limit = 3,
+  reason = null
+) => {
   if (!currentAsset || !assetsDb || !currentAsset.lat || !currentAsset.lng) return [];
 
-  // Filter out the current asset and any unsafe assets
-  const safeCandidates = assetsDb.filter(asset => {
+  const effectiveReason = reason || (
+    scenario === 'FLOOD' ? 'rain' : scenario === 'HEATWAVE' ? 'heat' : 'general'
+  );
+
+  // Never create a circular reroute away from an already-sheltered Safe Haven for weather
+  if (isShelteredSafeHaven(currentAsset) && (effectiveReason === 'rain' || effectiveReason === 'heat')) {
+    return [];
+  }
+
+  const isOutdoorNightCamp = (asset) => /חניון לילה/.test(asset.name || '');
+
+  // Filter out the current asset and enforce hazard-appropriate safety guarantees
+  const safeCandidates = assetsDb.filter((asset) => {
     if (asset.id === currentAsset.id) return false;
-    
-    // Check if it's safe
-    const weather = getSiteWeather(asset, scenario, dayIndex);
+
     const waterAdv = getWaterAdvisory(asset);
-    const isSafe = weather.isTempSafe && weather.isRainSafe && (!waterAdv || waterAdv.level !== 'danger');
-    return isSafe;
+    if (waterAdv && waterAdv.level === 'danger') return false;
+
+    if (effectiveReason === 'rain') {
+      // In rain/flood conditions, ONLY verified sheltered Safe Havens (never streams, ponds, or outdoor campgrounds)
+      if (!isShelteredSafeHaven(asset)) return false;
+      if (isOutdoorNightCamp(asset)) return false;
+      if (isWaterAsset(asset)) return false;
+      return true;
+    }
+
+    if (effectiveReason === 'heat') {
+      const weather = getSiteWeather(asset, 'HEATWAVE', dayIndex);
+      if (isShelteredSafeHaven(asset) && !isOutdoorNightCamp(asset)) return true;
+      if (weather.isHeatVulnerable || asset.category === 'desert') return false;
+      return weather.isTempSafe;
+    }
+
+    if (effectiveReason === 'water') {
+      if (waterAdv && (waterAdv.level === 'danger' || waterAdv.level === 'warning')) return false;
+      const weather = getSiteWeather(asset, scenario, dayIndex);
+      return weather.isTempSafe && weather.isRainSafe;
+    }
+
+    const weather = getSiteWeather(asset, scenario, dayIndex);
+    return weather.isTempSafe && weather.isRainSafe;
   });
 
-  // Calculate distance for each and sort
-  const withDistance = safeCandidates.map(asset => {
+  // Calculate distance and attach honest safety reason tag
+  const withDistance = safeCandidates.map((asset) => {
     const dist = getDistanceKm(currentAsset.lat, currentAsset.lng, asset.lat, asset.lng);
-    return { ...asset, distanceKm: dist };
+    const sheltered = isShelteredSafeHaven(asset);
+    const safeReasonHe = effectiveReason === 'rain'
+      ? 'מקלט מוגן'
+      : effectiveReason === 'heat'
+        ? (sheltered ? 'מוצל / מוגן' : 'מוצל וקריר')
+        : 'פתוח ובטוח';
+    const safeReasonEn = effectiveReason === 'rain'
+      ? 'Sheltered'
+      : effectiveReason === 'heat'
+        ? (sheltered ? 'Sheltered' : 'Shaded')
+        : 'Open & Safe';
+    return { ...asset, distanceKm: dist, safeReasonHe, safeReasonEn };
   });
 
-  withDistance.sort((a, b) => a.distanceKm - b.distanceKm);
+  // For heat, prioritize Safe Havens first when within reasonable reach, otherwise sort by distance
+  withDistance.sort((a, b) => {
+    if (effectiveReason === 'heat') {
+      const aHaven = isShelteredSafeHaven(a) ? 0 : 1;
+      const bHaven = isShelteredSafeHaven(b) ? 0 : 1;
+      if (aHaven !== bHaven && Math.abs(a.distanceKm - b.distanceKm) < 25) {
+        return aHaven - bHaven;
+      }
+    }
+    return a.distanceKm - b.distanceKm;
+  });
 
   return withDistance.slice(0, limit);
 };
@@ -415,9 +481,9 @@ export const getSiteWeather = (asset, scenario = 'NORMAL', dayIndex = 0) => {
 
   // Decision Thresholds Matrix
   const tempThreshold = isHeatVulnerable ? 38 : 42;
-  const isTempSafe = baseTemp < tempThreshold;
-  const isRainSafe = (scenario !== 'FLOOD') || isTomorrow || !isFloodVulnerable;
-  const isWindSafe = wind < 35;
+  const isTempSafe = isSafeHaven || baseTemp < tempThreshold;
+  const isRainSafe = (scenario !== 'FLOOD') || isSafeHaven || (!isFloodVulnerable && !isWaterAsset(asset));
+  const isWindSafe = isSafeHaven || wind < 35;
   const shadeType = isSafeHaven 
     ? 'מוצל וממוזג (מערות/מבנה)' 
     : (asset.type?.includes('חורש') || asset.type?.includes('מים') ? 'חלקי (עצים/מצוקים)' : 'חשוף לשמש');

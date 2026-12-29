@@ -16,6 +16,7 @@ import {
   getCategoryIconChar,
   getSafeAlternatives,
   isWaterAsset,
+  isShelteredSafeHaven,
   getHazardAdvice,
 } from '../utils/weatherUtils';
 import { WeatherService } from '../services/WeatherService';
@@ -256,21 +257,31 @@ export default function FloatingMapCard({
   }, [selectedHour]);
 
   const displayTemp = effectiveWeather.tempVal + hourDelta;
-  const isPeriodTempSafe = displayTemp < 37;
-  const isSafe = isPeriodTempSafe && effectiveWeather.isRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
-  const isWarning = waterAdvisory && waterAdvisory.level === 'warning';
+  const isCurrentSafeHaven = isShelteredSafeHaven(asset);
+  const isPeriodTempSafe = isCurrentSafeHaven || displayTemp < 37;
+  const isPeriodRainSafe = isCurrentSafeHaven || effectiveWeather.isRainSafe;
+  const isSafe = isPeriodTempSafe && isPeriodRainSafe && (!waterAdvisory || waterAdvisory.level !== 'danger');
+  const isWarning = (waterAdvisory && waterAdvisory.level === 'warning') || (isCurrentSafeHaven && !effectiveWeather.isRainSafe);
   const hourString = `${selectedHour < 10 ? '0' : ''}${selectedHour}:00`;
   const activeDayLabel = fourDaysForecast[activeDay]?.label || (isEn ? 'Today' : 'היום');
-  const hazardAdvice = getHazardAdvice({
-    isTempSafe: isPeriodTempSafe,
-    isRainSafe: effectiveWeather.isRainSafe,
-    waterAdvisory,
-    displayTemp,
-    hourString,
-    isEn,
-  });
+  const hazardAdvice = isCurrentSafeHaven && !effectiveWeather.isRainSafe
+    ? {
+        reason: 'sheltered_rain',
+        shortLabel: isEn ? `Sheltered · ${displayTemp}°` : `מוגן בגשם · ${displayTemp}°`,
+        headline: isEn
+          ? `Rain nearby at ${hourString} — sheltered Safe Haven`
+          : `גשם באזור ב-${hourString} · אתר מוגן ומאושר`,
+      }
+    : getHazardAdvice({
+        isTempSafe: isPeriodTempSafe,
+        isRainSafe: effectiveWeather.isRainSafe,
+        waterAdvisory,
+        displayTemp,
+        hourString,
+        isEn,
+      });
 
-  // Nearest weather-safe alternatives automatically when extreme weather is forecasted
+  // Nearest weather-safe alternatives automatically when forecast shows hazard (never loop away from Safe Havens)
   const extremeWeatherScenario = !effectiveWeather.isRainSafe
     ? 'FLOOD'
     : (!isPeriodTempSafe || !effectiveWeather.isTempSafe)
@@ -278,12 +289,14 @@ export default function FloatingMapCard({
       : activeScenario;
 
   useEffect(() => {
-    if (!isSafe && asset) {
-      setAlternatives(getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 2));
+    if (!isSafe && asset && !isCurrentSafeHaven) {
+      setAlternatives(
+        getSafeAlternatives(asset, assetsData, extremeWeatherScenario, activeDay, 2, hazardAdvice.reason)
+      );
     } else {
       setAlternatives([]);
     }
-  }, [isSafe, asset, extremeWeatherScenario, activeDay]);
+  }, [isSafe, isCurrentSafeHaven, asset, extremeWeatherScenario, activeDay, hazardAdvice.reason]);
 
   const officialSource = useMemo(() => resolveSiteOfficialSource(asset, { lang }), [asset, lang]);
   const isFree = !asset.entry_fee || asset.entry_fee.includes('חינם') || asset.entry_fee.toLowerCase().includes('free');
@@ -995,42 +1008,59 @@ export default function FloatingMapCard({
           </div>
         )}
 
-        {/* Automatic Nearest Weather-Safe Alternative (when forecast shows extreme weather) */}
-        {!isSafe && alternatives.length > 0 && (
-          <div className="mt-2.5" data-testid="auto-safe-alternatives">
-            <div className={`p-2 rounded-xl border space-y-1 ${
-              isLightMode ? 'bg-emerald-50/85 border-emerald-300' : 'bg-emerald-950/35 border-emerald-500/30'
-            }`}>
-              <h5 className="text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                <Sparkles size={12} />
-                <span>
-                  {isEn ? 'Extreme weather — Closest safe alternative:' : 'זוהה מזג אוויר קיצוני — חלופה בטוחה קרובה:'}
-                </span>
-              </h5>
-              {alternatives.map((alt, idx) => (
-                <div
-                  key={alt.id}
-                  onClick={() => onSelectAlternative && onSelectAlternative(alt)}
-                  className={`flex items-center justify-between px-2 py-1 rounded-lg border cursor-pointer transition ${
-                    idx === 0
-                      ? isLightMode ? 'bg-white hover:bg-emerald-50 border-emerald-400' : 'bg-slate-900/90 border-emerald-400/50'
-                      : isLightMode ? 'bg-white/80 hover:bg-emerald-50 border-slate-200' : 'bg-slate-950/60 border-white/[0.06]'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-xs shrink-0">{getCategoryIconChar(alt)}</span>
-                    <span className={`text-[10.5px] font-bold truncate ${theme.titleColor}`}>
-                      {getAssetDisplayName(alt, lang)}
+        {/* Automatic Nearest Sheltered Alternative (context-aware, never recommends streams/ponds in rain) */}
+        {!isSafe && alternatives.length > 0 && (() => {
+          const altHeading = hazardAdvice.reason === 'water'
+            ? (isEn ? 'Water advisory — Closest safe alternative:' : 'אזהרת רחצה באתר — חלופה בטוחה קרובה:')
+            : hazardAdvice.reason === 'heat'
+              ? (isEn ? 'Heat load — Closest shaded/sheltered alternative:' : 'עומס חום באתר — חלופה מוצלת/מוגנת קרובה:')
+              : activeScenario === 'FLOOD'
+                ? (isEn ? 'Flood alert — Closest Safe Haven:' : 'התרעת גשם ושיטפונות — מקלט בטוח קרוב:')
+                : (isEn ? 'Rain expected — Closest sheltered alternative:' : 'צפוי גשם באתר — חלופה מוגנת קרובה:');
+          return (
+            <div className="mt-2" data-testid="auto-safe-alternatives">
+              <div className={`p-2 rounded-xl border space-y-1.5 ${
+                isLightMode
+                  ? 'bg-[#FEF3C7]/65 border-[#F5D08A]'
+                  : 'bg-amber-950/35 border-amber-500/35'
+              }`}>
+                <h5 className={`text-[10.5px] font-extrabold flex items-center gap-1.5 ${
+                  isLightMode ? 'text-[#854D0E]' : 'text-amber-300'
+                }`}>
+                  <ShieldAlert size={13} className="shrink-0" />
+                  <span>{altHeading}</span>
+                </h5>
+                {alternatives.map((alt) => (
+                  <button
+                    type="button"
+                    key={alt.id}
+                    data-testid="safe-alternative-item"
+                    onClick={() => onSelectAlternative && onSelectAlternative(alt)}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border cursor-pointer transition text-start ${
+                      isLightMode
+                        ? 'bg-white hover:bg-[#E8F2EE]/60 border-[#D8DFD9] hover:border-[#1F5E4B]'
+                        : 'bg-[#171C19]/90 hover:bg-[#182D26] border-[#2B352F] hover:border-[#3FB58E]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-xs shrink-0" aria-hidden="true">{getCategoryIconChar(alt)}</span>
+                      <span className={`text-[11px] font-bold truncate ${theme.titleColor}`}>
+                        {getAssetDisplayName(alt, lang)}
+                      </span>
+                    </div>
+                    <span className={`text-[10px] font-bold shrink-0 tabular-nums whitespace-nowrap ${
+                      isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'
+                    }`}>
+                      {isEn
+                        ? `${alt.safeReasonEn || 'Sheltered'} · ${alt.distanceKm.toFixed(1)} km`
+                        : `${alt.safeReasonHe || 'מקלט מוגן'} · ${alt.distanceKm.toFixed(1)} ק״מ`}
                     </span>
-                  </div>
-                  <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
-                    {alt.distanceKm.toFixed(1)} {isEn ? 'km' : 'ק״מ'} ✓
-                  </span>
-                </div>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ── 5. UX-04: Primary Labeled Waze + Secondary "מה אם יש סכנה?" + WhatsApp Icon ── */}
         <div className="flex items-center gap-1.5 mt-2">
