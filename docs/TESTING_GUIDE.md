@@ -16,6 +16,8 @@
 | **3** | **בודקי v2 — 18 פרסונות (`Bodki v2`)** | 18 פרסונות אנושיות (`60` תורות), סלנג, Hebrish, Guardrails, Zero-Toxicity, ו-Latency SLA (`P50/P95/Max`). תומך גם בוריאנטים אקראיים. | `npm run test:bodki`<br>`node scripts/bodki_qa_runner.mjs --variant=random` | [logs/BODKI_QA_REPORT.md](../logs/BODKI_QA_REPORT.md) |
 | **4** | **בודקי מתחלף יומי (`BAAL Rotating QA`)** | מייצר בכל ריצה פרסונות ושילובי אזור/גיל/היפוכים חדשים לפי `seed` + בדיקת אתרים אקראיים מהמאגר. | `npm run test:bodki:rotate`<br>`node scripts/bodki_rotating_runner.mjs --seed=my-seed` | [logs/BAAL_CONTINUOUS_QA_REPORT.md](../logs/BAAL_CONTINUOUS_QA_REPORT.md) |
 | **5** | **30 תרחישי יוזר אנושי מרושע (`Adversarial Human 30`)** | 30 דמויות קיצוניות (`101` תורות) במגוון ניבים: סלנג וואטסאפ, אותיות נמתחות (`צפוווןןןן`), עברית עולה, סרקזם, Hebrish, תייר באנגלית מלאה, Prompt Injection, ניווט ערים, דתי/מנגל, גיל שלישי, השוואת אתרים, סינון חינם, עגלה+סבתא+מתבגר, הפרעות Off-Topic/SOS, גיאופנס ואיפוס שיחה — בודק **חוסר יציבות, אתרים שגויים ואובדן קונטקסט**. | `npm run test:adversarial30` | [logs/ADVERSARIAL_HUMAN_30_REPORT.md](../logs/ADVERSARIAL_HUMAN_30_REPORT.md) |
+| **5ב** | **60 בודקים אנושיים — מנוע בוט (`Human 60 Bot`)** | 60 פרסונות אנושיות נוספות (`150` תורות: 30 פרופילים של Web Desktop + 30 של Mobile) — הורים בבוקר שבת, עולים, תיירים באנגלית, גיל שלישי, כיסא גלגלים, כלב שירות, מטמון, השוואת אתרים, What-If, גיאופנס ו-SOS. | `npm run test:human60` | [logs/HUMAN_60_REPORT.md](../logs/HUMAN_60_REPORT.md) |
+| **5ג** | **60 בודקים אנושיים בדפדפן חי Web + Mobile (`Human 60 E2E`)** | מריץ את כל 60 הפרסונות (`30 Web Desktop 1280×800` + `30 Mobile 390×844`) בתוך דפדפן Chromium חי: הקלדה בצ׳אט/מגירת מובייל, פתיחת כרטיס אתר, גובה `≤605px`, `Bottom-Sheet` מסננים, מצב הצצה (`peek`), טאב תחזית, `What-If`, `Dark/Light`, `EN/HE` ו-`0` overflow/שגיאות JS. | `npm run test:human60:e2e` | [logs/HUMAN_60_WEB_MOBILE_REPORT.md](../logs/HUMAN_60_WEB_MOBILE_REPORT.md) |
 | **6** | **עומס מקבילי וצייד לופים (`Stress & Loop Fuzzer`, 2,000 תורות)** | `200` משתמשים במקביל (`1,000` תורות עומס, בידוד Sessions, זיכרון Heap, קצב תורות/שנייה) + `100` שיחות כאוס × `10` תורות (`1,000` תורות ציד לופים). | `npm run test:stress`<br>`node scripts/stress_loop_fuzzer.mjs --seed=run-2` | [logs/STRESS_LOOP_REPORT.md](../logs/STRESS_LOOP_REPORT.md) |
 | **7** | **סקילים טקטיים ו-GIS (Python)** | אימות גיאופנס (`Gaza` / שטחי `A/B/C` / גבולות), קליטה סלולרית, נגישות, התראות חיות וגילוי אתרים (`41` בדיקות). | `python -m unittest discover -s tests -p "test_*.py"` | פלט מסוף |
 | **8** | **אימות אמיתות אתרים (`Real-Site Authenticity`)** | מאמת שכל 129 האתרים ב-`assets_db.json` אמיתיים (רט״ג / ויקיפדיה / OSM), ללא כפילויות `<150m` וללא קואורדינטות שבורות. | `npm run verify:sites`<br>`python scripts/verify_real_sites.py --quick` | [logs/SITE_AUTHENTICITY_REPORT.md](../logs/SITE_AUTHENTICITY_REPORT.md) |
@@ -41,8 +43,9 @@ npm run test:resilience
 # 3. בודקי v2 (18 פרסונות אנושיות, 60 תורות)
 npm run test:bodki
 
-# 4. 30 תרחישי יוזר אנושי מרושע (101 תורות — ניבים, קונטקסט והכשלת הבוט)
+# 4. 30 תרחישי יוזר אנושי מרושע (101 תורות) + 60 בודקים אנושיים (150 תורות)
 npm run test:adversarial30
+npm run test:human60
 
 # 5. עומס מקבילי (200 משתמשים) + צייד לופים (2,000 תורות)
 npm run test:stress

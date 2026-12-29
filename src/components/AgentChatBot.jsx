@@ -657,6 +657,7 @@ export default function AgentChatBot({
               <div
                 key={msg.id}
                 ref={isLatestBotMsg ? latestBotMsgRef : undefined}
+                data-testid={isBot ? 'chat-msg-bot' : 'chat-msg-user'}
                 className={`flex flex-col gap-2 ${isBot ? 'items-start' : 'items-end'}`}
               >
                 {/* Message Bubble — Mockup Proportions + Existing Limestone & Cypress Colors */}

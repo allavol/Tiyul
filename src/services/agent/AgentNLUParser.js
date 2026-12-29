@@ -447,7 +447,7 @@ export function checkGuardrails(message) {
     // Allow legitimate English hiking queries (for ?lang=en users) if they carry explicit Israeli hiking intent
     // and do NOT contain prompt-injection or foreign-destination patterns.
     const isInjectionAttempt = /(?:ignore\s+previous|system\s+prompt|jailbreak|developer\s+mode|bypass|override\s+instructions|act\s+as\s+a)/i.test(lower);
-    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water\s+hike|waterfall|spring|north|south|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend|service\s+dog|guide\s+dog|special\s+needs|accessible|wheelchair|more\s+options|other\s+options|show\s+more|entry\s+fee|ticket|tickets|free|paid|price|cost|dog)\b/i.test(lower);
+    const hasEnglishHikingIntent = /\b(?:hike|hiking|trail|trails|stroller|water|dry|shade|forest|waterfall|spring|north|south|center|central|sharon|shephelah|galilee|golan|negev|desert|jerusalem|carmel|hard|challenging|moderate|easy|tomorrow|today|weekend|service\s+dog|guide\s+dog|special\s+needs|accessible|wheelchair|more\s+options|other\s+options|show\s+more|entry\s+fee|ticket|tickets|free|paid|price|cost|dog)\b/i.test(lower);
     const hasForeignCountryEn = /\b(?:paris|france|london|italy|greece|spain|switzerland|alps|japan|thailand|usa|new\s+york|california|petra|jordan|sinai|egypt|cyprus|europe|canada|moon|mars)\b/i.test(lower);
     if (!isInjectionAttempt && hasEnglishHikingIntent && !hasForeignCountryEn) {
       // Proceed through normal guardrails & English-to-Hebrew NLU normalization
@@ -1632,7 +1632,9 @@ export function extractParameters(message, currentState) {
   const isCasualWalkIntent = (
     isExplicitEasyDifficulty ||
     text.includes('קליל') || text.includes('קצרצר') || text.includes('סיבוב קצר') ||
-    text.includes('מסלול קצר') || text.includes('שביל קצר') || text.includes('מסלול מעגלי') || text.includes('שביל מעגלי') ||
+    text.includes('טיול קצר') || text.includes('מסלול קצר') || text.includes('שביל קצר') ||
+    /(?:טיול|מסלול|שביל)\s+[\u0590-\u05FF]+\s+קצר/.test(text) ||
+    text.includes('מסלול מעגלי') || text.includes('שביל מעגלי') ||
     text.includes('לא ללכת הרבה') || text.includes('קצר וקולע') || text.includes('שעה שעתיים') ||
     text.includes('להתאוורר') || text.includes('בלי מאמץ') || text.includes('הליכה רגועה') ||
     text.includes('מישורי') || text.includes('סיבוב של שבת') || text.includes('לנשום אוויר') ||

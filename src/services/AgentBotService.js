@@ -967,6 +967,9 @@ export class AgentBotService {
             : (Number(siteA.min_age) <= Number(siteB.min_age)
               ? `💡 להרכב שלכם, ${siteA.name} נגיש/קל יותר (${siteA.min_age}+ לעומת ${siteB.min_age}+ ב${siteB.name}).`
               : `💡 להרכב שלכם, ${siteB.name} נגיש/קל יותר (${siteB.min_age}+ לעומת ${siteA.min_age}+ ב${siteA.name}).`);
+          const safeCompareProposals = reqAge != null
+            ? [siteA, siteB].filter((s) => Number(s.min_age) <= Number(reqAge))
+            : [siteA, siteB];
           return {
             text: `⚖️ השוואה מהירה בין ${siteA.name} ל-${siteB.name}:\n\n${formatCmpLine(siteA)}\n${formatCmpLine(siteB)}\n\n${verdict}`,
             state: cmpState,
@@ -975,7 +978,7 @@ export class AgentBotService {
               { label: `📍 פרטים על ${siteB.name}`, value: `ספר לי על ${siteB.name}` },
               { label: '👶 חלופות קלות יותר באזור', value: `תן לי משהו שמתאים לגיל ${reqAge ?? 3} בדרום` },
             ],
-            proposals: bothTooHard ? [] : [siteA, siteB],
+            proposals: safeCompareProposals,
             toolActivity: `⚖️ השוואת אתרים: ${siteA.name} מול ${siteB.name}`,
           };
         }
