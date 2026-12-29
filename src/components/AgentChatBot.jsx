@@ -607,11 +607,11 @@ export default function AgentChatBot({
           </div>
         </div>
 
-        {/* Single-Row Quiet Active Context Strip (replaces 3 stacked rows of heavy pills) */}
+        {/* Quiet Compact Active Context Strip (wraps cleanly in RTL — zero horizontal clipping) */}
         {(sessionState.regionLabel || sessionState.timingLabel || sessionState.minAgeLabel || sessionState.featureLabel) && (
           <div
             data-testid="context-filter-bar"
-            className={`px-4 py-1.5 border-b flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1.5 ${
+            className={`px-3.5 py-1.5 border-b flex flex-wrap items-center gap-1 ${
               isLightMode ? 'bg-[#F6F7F5] border-[#EEF1EE]' : 'bg-[#111513]/70 border-[#26302A]'
             }`}
           >

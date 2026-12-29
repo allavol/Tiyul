@@ -351,12 +351,12 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
     test.setTimeout(30000);
     await page.goto('/?site=102', { waitUntil: 'domcontentloaded' });
 
-    // P0 F1 Honesty: Masada lacks trail_length_km/difficulty -> must NEVER fabricate "מסלול קל · מעגלי"
-    const trailBadge = page.locator('[data-testid="trail-fact-badge"]');
-    await expect(trailBadge).toBeVisible({ timeout: 10000 });
-    await expect(trailBadge).toHaveAttribute('data-trail-verified', 'false');
-    await expect(trailBadge).toContainText('לא מאומת');
-    await expect(trailBadge).not.toContainText('מסלול קל');
+    // P0 F1 Honesty + Option B Icon Rail: Masada lacks trail_length_km/difficulty -> must NEVER fabricate "מסלול קל · מעגלי"
+    const iconRail = page.locator('[data-testid="option-b-icon-rail"]');
+    await expect(iconRail).toBeVisible({ timeout: 10000 });
+    const cardText = await page.locator('[data-testid="floating-map-card"]').innerText();
+    expect(cardText).not.toContain('מסלול קל');
+    expect(cardText).not.toContain('מעגלי');
 
     // F17: Explicit "הייתי" pill toggle (visible text label, never auto-marked on open)
     const visitedBtn = page.locator('[data-testid="visited-toggle-btn"]');
