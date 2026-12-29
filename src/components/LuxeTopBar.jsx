@@ -177,6 +177,7 @@ export default function LuxeTopBar({
             >
               <option value="all" className={optionClass}>{t(lang, 'allCategories')}</option>
               <option value="water" className={optionClass}>{t(lang, 'catWater')}</option>
+              <option value="antiquities" className={optionClass}>{t(lang, 'catAntiquities')}</option>
               <option value="spni" className={optionClass}>{t(lang, 'catNature')}</option>
               <option value="desert" className={optionClass}>{t(lang, 'catDesert')}</option>
               <option value="coast" className={optionClass}>{t(lang, 'catCoast')}</option>
@@ -425,6 +426,7 @@ export default function LuxeTopBar({
               >
                 <option value="all" className={optionClass}>{t(lang, 'allCategories')}</option>
                 <option value="water" className={optionClass}>{t(lang, 'catWater')}</option>
+                <option value="antiquities" className={optionClass}>{t(lang, 'catAntiquities')}</option>
                 <option value="spni" className={optionClass}>{t(lang, 'catNature')}</option>
                 <option value="desert" className={optionClass}>{t(lang, 'catDesert')}</option>
                 <option value="coast" className={optionClass}>{t(lang, 'catCoast')}</option>

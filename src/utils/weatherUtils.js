@@ -292,6 +292,20 @@ export const isWaterAsset = (asset) => {
   return hasIsolatedWaterWord || hasGenuineWaterTag;
 };
 
+/**
+ * Determines whether an asset is a verified antiquities / archaeology / fortress / historical tell site.
+ */
+export const isAntiquityAsset = (asset) => {
+  if (!asset) return false;
+  if (String(asset.authority_id || '').toUpperCase().startsWith('IAA')) return true;
+  const types = (asset.type || []).join(' ');
+  if (/ארכיאולוג|עתיקות|תל מקראי|אתר מורשת עולמית|מבצר|מצודה|צלבנ|חורבה|מערות מסתור|תל ארכיאולוגי/.test(types)) {
+    return true;
+  }
+  const name = asset.name || '';
+  return /מבצר|מצודה|חורבת|תל באר שבע|מצדה|קיסריה|בית גוברין|גן לאומי ציפורי|בית שאן|אפולוניה|מגדל צדק|ממשית|עיר דוד|שבטה/.test(name);
+};
+
 export const getCategoryIconChar = (asset) => {
   if (!asset) return '🌿';
   const isSafeHaven = asset.vulnerabilities?.includes('Safe Haven') || asset.category === 'safe_haven';

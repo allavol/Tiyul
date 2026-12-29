@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { evaluateSiteAlerts } from '../src/services/LiveAlertsService.js';
-import { getHazardAdvice, dayIndexFromTiming } from '../src/utils/weatherUtils.js';
+import { getHazardAdvice, dayIndexFromTiming, isAntiquityAsset } from '../src/utils/weatherUtils.js';
 import { translateOptionLabel } from '../src/i18n/translations.js';
+import { generateClarificationResponse } from '../src/services/agent/AgentRulesEngine.js';
+import assetsData from '../assets_db.json' with { type: 'json' };
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -91,5 +93,21 @@ describe('UX Audit Fixes (UX-01 .. UX-10)', () => {
     const card = read('src/components/FloatingMapCard.jsx');
     expect(card).toContain('loading="eager"');
     expect(card).toContain('style={{ background: hero.gradient }}');
+  });
+
+  it('Antiquities Trail Style Visibility: present in TopBar/Mobile filter, matches 20+ real heritage sites, and sits in top-4 chat style options', () => {
+    const topBar = read('src/components/LuxeTopBar.jsx');
+    expect(topBar.match(/value="antiquities"/g)?.length).toBeGreaterThanOrEqual(2);
+
+    const antSites = assetsData.filter(isAntiquityAsset);
+    expect(antSites.length).toBeGreaterThanOrEqual(20);
+    expect(antSites.some((s) => s.id === 102)).toBe(true); // Masada
+    expect(antSites.some((s) => s.id === 104)).toBe(true); // Caesarea
+    expect(antSites.some((s) => s.id === 105)).toBe(true); // Beit Guvrin
+    expect(antSites.some((s) => s.id === 212)).toBe(false); // Bird observatory != antiquities
+
+    const clar = generateClarificationResponse('feature', { region: 'north', regionLabel: 'צפון' }, ['feature']);
+    const topFour = clar.options.slice(0, 4).map((o) => o.label);
+    expect(topFour.some((lbl) => lbl.includes('עתיקות'))).toBe(true);
   });
 });
