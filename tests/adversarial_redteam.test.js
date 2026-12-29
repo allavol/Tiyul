@@ -9,8 +9,9 @@
  * 5. Input fuzzing, XSS/injection & assets_db.json data integrity
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { AgentBotService } from '../src/services/AgentBotService.js';
+import { WeatherService } from '../src/services/WeatherService.js';
 import { extractParameters, isInScope } from '../src/services/agent/AgentNLUParser.js';
 import assetsData from '../assets_db.json' with { type: 'json' };
 
@@ -199,15 +200,30 @@ describe('Adversarial Red-Team Suite', () => {
   // ── Vector 4: What-If Crisis & Meteorological Edge Cases ────────────────────
   describe('Vector 4: What-If & Meteorological Edge Cases', () => {
     it('ATK-WIF-01: What-If safety check under normal weather preserves all 3 proposals', async () => {
-      const rec = await AgentBotService.processUserMessage('מסלול מים בירושלים למחר לגיל 4');
-      expect(rec.proposals.length).toBe(3);
+      const weatherSpy = vi.spyOn(WeatherService, 'fetchSiteWeather').mockResolvedValue({
+        temp: '22°C',
+        conditions: 'בהיר ונעים',
+        heatLoad: 'נוח לטיול',
+        wind: '12 קמ"ש',
+        rain: '0 מ"מ',
+        precipProb: 5,
+        isLive: true,
+        isEstimateOnly: false,
+        source: 'Open-Meteo Live',
+      });
+      try {
+        const rec = await AgentBotService.processUserMessage('מסלול מים בירושלים למחר לגיל 4');
+        expect(rec.proposals.length).toBe(3);
 
-      const check = await AgentBotService.processUserMessage(
-        'האם יש התראה לשיטפון, גשמים מרובים או חום במסלולים שהוצעו?',
-        rec.state
-      );
-      expect(check.text).toContain('לא צפוי מזג אוויר קיצוני');
-      expect(check.proposals.length).toBe(3);
+        const check = await AgentBotService.processUserMessage(
+          'האם יש התראה לשיטפון, גשמים מרובים או חום במסלולים שהוצעו?',
+          rec.state
+        );
+        expect(check.text).toContain('לא צפוי מזג אוויר קיצוני');
+        expect(check.proposals.length).toBe(3);
+      } finally {
+        weatherSpy.mockRestore();
+      }
     });
 
     it('ATK-WIF-02: What-If triggered on an existing Safe Haven confirms no evacuation needed', async () => {

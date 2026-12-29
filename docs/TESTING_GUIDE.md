@@ -68,6 +68,28 @@ npm run build
 
 ---
 
+## בדיקות טרום-עלייה לאוויר (`Pre-Launch Upon Request`) — Go / No-Go
+
+> בדיקות אלו **אינן** מכבידות על ה-CI השוטף ורצות **לפי דרישה (`Upon Request`)** לפני עלייה לאוויר או שיתוף לינק לחברים ולמגייסים.  
+> **קריאה בלבד על `assets_db.json`** — הסוויטה בודקת ומפיקה דוח Go/No-Go מסכם אחד ([logs/PRELAUNCH_GO_NO_GO_REPORT.md](../logs/PRELAUNCH_GO_NO_GO_REPORT.md)).
+
+### הפקודה המאחדת (מריצה את כל 5 הבדיקות ברצף בטוח-זיכרון):
+```powershell
+npm run test:prelaunch
+```
+
+### פקודות נפרדות לכל בדיקת השקה:
+
+| # | שם הבדיקה | מה היא בודקת? | פקודת הרצה | דוח / פלט |
+| :--- | :--- | :--- | :--- | :--- |
+| **PL-1** | **Production Live Smoke** | פותחת את האתר החי (`https://allavol.github.io/Tiyul/`) עם APIs אמיתיים ללא stubs: `live_alerts.json`, תחזית `Open-Meteo` חיה, טעינת תמונה, צ׳אט חי ו-`0` שגיאות JS / `404`. | `npm run test:prelaunch:prod` | `logs/prelaunch_01_prod.json` |
+| **PL-2** | **Cross-Browser משולש (`WebKit` + `Firefox`)** | מריצה `WebKit iPhone 390×844` (כולל בדיקת גודל פונט `≥16px` למניעת auto-zoom ב-iOS וחיתוך viewport), `WebKit Safari Desktop` ו-`Firefox Desktop`. | `npm run test:prelaunch:browsers` | `logs/prelaunch_02_browsers.json` |
+| **PL-3** | **תנאי שטח (`Slow 3G` + `Offline PWA`)** | מריצה מול `vite preview` (Production Build): מודדת טעינה ב-`Slow 3G`, מוודאת ש-`webllmWorker` (`6.1MB`) לא יורד ברקע, מאמתת `Service Worker` וטעינת עמוד + עבודת הבוט במצב `Offline` מלא. | `npm run test:prelaunch:field` | `logs/prelaunch_03_field_pwa.json` |
+| **PL-4** | **סריקת 129 אתרים — תמונות, מקור רשמי ו-Waze** | סריקה מקבילית (Read-Only) לכל 129 האתרים ב-`assets_db.json`: זמינות HTTP לתמונות, קישורי מקור רשמי (`parks.org.il`/קק״ל/ויקיפדיה) ותקינות קואורדינטות Waze בישראל. | `npm run test:prelaunch:links` | `logs/prelaunch_04_links.json` |
+| **PL-5** | **שיתוף Open Graph, פרטיות GA4 ואבטחה** | מאמתת תגיות `og:title/description/image` + `og-preview.png` לוואטסאפ/לינקדאין, בודקת `0` בקשות `GA4` לפני הסכמה, ובודקת עמידות ל-XSS ב-URL ובצ׳אט ול-`localStorage` מושחת. | `npm run test:prelaunch:share-sec` | `logs/prelaunch_05_share_sec.json` |
+
+---
+
 ## הרצה ממוקדת של בדיקה בודדת (לדיבאג מהיר)
 
 ```powershell
