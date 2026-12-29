@@ -123,10 +123,10 @@ export default function LuxeTopBar({
           )}
         </div>
 
-        {/* 2B. Desktop Unified Limestone Filter Strip */}
-        <div className={`order-3 xl:order-2 hidden md:flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full rounded-xl border p-0.5 gap-0 ${
+        {/* 2B. Option B Unified Calm Rounded Filter Rail */}
+        <div className={`order-3 xl:order-2 hidden md:flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full rounded-full border px-1.5 py-0.5 gap-0 ${
           isLightMode
-            ? 'bg-[#F6F7F5] border-[#D8DFD9]'
+            ? 'bg-[#F6F7F5] border-[#E2E7E3]'
             : 'bg-[#111513] border-[#2B352F]'
         }`}>
           {onOriginCityChange && (
@@ -252,8 +252,8 @@ export default function LuxeTopBar({
           </button>
         </div>
 
-        {/* 3. Right-Edge System Actions — Calm Mineral Stone */}
-        <div className="order-2 xl:order-3 flex items-center gap-1 shrink-0">
+        {/* 3. Option B Quiet Ghost System Actions (zero competing borders) */}
+        <div className="order-2 xl:order-3 flex items-center gap-0.5 shrink-0">
           {onOpenMemory && (
             <button
               type="button"
@@ -261,10 +261,10 @@ export default function LuxeTopBar({
               onClick={onOpenMemory}
               title={lang === 'en' ? 'Family Memory (local, zero login)' : 'זיכרון משפחתי (מקומי, ללא הרשמה)'}
               aria-label={lang === 'en' ? 'Open Family Memory' : 'פתח זיכרון משפחתי'}
-              className={`inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 sm:px-2 rounded-lg text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 sm:px-2.5 rounded-full text-[11.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
                 isLightMode
-                  ? 'bg-[#F1F3F0] hover:bg-[#E8F2EE] text-[#181D1A] border-[#D8DFD9]'
-                  : 'bg-[#1E2521] hover:bg-[#182D26] text-[#ECEFEA] border-[#2B352F]'
+                  ? 'text-[#5A6660] hover:bg-[#F6F7F5] hover:text-[#181D1A]'
+                  : 'text-[#95A19A] hover:bg-[#1E2521] hover:text-[#ECEFEA]'
               }`}
             >
               <BookmarkCheck size={14} className={isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'} />
@@ -278,18 +278,18 @@ export default function LuxeTopBar({
               data-testid="header-safety-btn"
               onClick={onOpenSafetyModal}
               title={t(lang, 'safetyCenterTitle')}
-              className={`hidden md:inline-flex items-center gap-1.5 h-8 px-2 rounded-lg text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap ${
+              className={`hidden md:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[11.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
                 isCrisis
-                  ? 'bg-[#FDECEC] text-[#B42318] border-[#F2B5B2] animate-pulse'
+                  ? 'bg-[#FDF1F0] text-[#B42318] border border-[#F3CBC7] animate-pulse'
                   : isLightMode
-                    ? 'bg-[#F1F3F0] hover:bg-[#E8F2EE] text-[#181D1A] border-[#D8DFD9]'
-                    : 'bg-[#1E2521] hover:bg-[#182D26] text-[#ECEFEA] border-[#2B352F]'
+                    ? 'text-[#5A6660] hover:bg-[#F6F7F5] hover:text-[#181D1A]'
+                    : 'text-[#95A19A] hover:bg-[#1E2521] hover:text-[#ECEFEA]'
               }`}
             >
               {isCrisis ? (
                 <ShieldAlert size={13} className="text-[#C2302B]" />
               ) : (
-                <span className={`w-2 h-2 rounded-full ${isLightMode ? 'bg-[#1F5E4B]' : 'bg-[#3FB58E]'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${isLightMode ? 'bg-[#1F5E4B]' : 'bg-[#3FB58E]'}`} />
               )}
               <span>{t(lang, 'safetyCenterBtn')}</span>
             </button>
@@ -302,13 +302,13 @@ export default function LuxeTopBar({
               onClick={onToggleTheme}
               title={lang === 'en' ? 'Toggle Light / Dark mode' : 'החלף מצב בהיר / כהה'}
               aria-label={lang === 'en' ? 'Toggle Light / Dark mode' : 'החלף מצב בהיר / כהה'}
-              className={`hidden md:inline-flex items-center justify-center h-8 w-8 rounded-lg border transition cursor-pointer ${
+              className={`hidden md:inline-flex items-center justify-center h-8 w-8 rounded-full transition cursor-pointer ${
                 isLightMode
-                  ? 'bg-white hover:bg-[#F1F3F0] text-[#181D1A] border-[#D8DFD9]'
-                  : 'bg-[#1E2521] hover:bg-[#2B352F] text-[#ECEFEA] border-[#2B352F]'
+                  ? 'text-[#5A6660] hover:bg-[#F6F7F5] hover:text-[#181D1A]'
+                  : 'text-[#95A19A] hover:bg-[#1E2521] hover:text-[#ECEFEA]'
               }`}
             >
-              {isLightMode ? <Moon size={14} className="text-[#535E58]" /> : <Sun size={14} className="text-[#E8A849]" />}
+              {isLightMode ? <Moon size={14} /> : <Sun size={14} className="text-[#E8A849]" />}
             </button>
           )}
 
@@ -318,10 +318,10 @@ export default function LuxeTopBar({
               data-testid="lang-toggle-btn"
               onClick={onToggleLang}
               title={t(lang, 'langToggleTitle')}
-              className={`flex items-center gap-1.5 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 rounded-lg text-xs font-bold border transition active:scale-95 cursor-pointer ${
+              className={`flex items-center gap-1 min-h-[36px] sm:min-h-0 h-9 sm:h-8 px-2.5 rounded-full text-xs font-bold transition active:scale-95 cursor-pointer ${
                 isLightMode
-                  ? 'bg-white hover:bg-[#F1F3F0] text-[#181D1A] border-[#D8DFD9]'
-                  : 'bg-[#1E2521] hover:bg-[#2B352F] text-[#ECEFEA] border-[#2B352F]'
+                  ? 'text-[#181D1A] hover:bg-[#F6F7F5]'
+                  : 'text-[#ECEFEA] hover:bg-[#1E2521]'
               }`}
             >
               <Globe size={13} className={isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'} />

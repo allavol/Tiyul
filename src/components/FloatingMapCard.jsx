@@ -403,7 +403,39 @@ export default function FloatingMapCard({
         </button>
       </div>
 
-      {/* ── 1. Compact Header: Title, Region, Single Drive Time Pill, Heart & Close ── */}
+      {/* ── 1.0 Option B Plain What-If Reroute Strip (NO redundant bold header!) ── */}
+      {whatIfAlert && whatIfAlert.type === 'REROUTED' && whatIfAlert.toSiteId === asset.id && (
+        <div
+          data-testid="what-if-card-banner"
+          className={`px-3.5 py-2 border-b flex items-center justify-between gap-2.5 text-[11.5px] leading-snug ${
+            isLightMode
+              ? 'bg-[#FDF1F0] border-[#F3CBC7] text-[#8F251E]'
+              : 'bg-red-950/55 border-red-500/35 text-red-100'
+          }`}
+        >
+          <span className="min-w-0">
+            {isEn
+              ? `If ${whatIfAlert.hazardType} hits ${whatIfAlert.fromSiteNameEn} — rerouted to nearest Safe Haven (${whatIfAlert.distanceKm} km).`
+              : `במקרה של ${whatIfAlert.hazard} ב-${whatIfAlert.fromSiteName} — הועברתם לחלופה הבטוחה הקרובה (${whatIfAlert.distanceKm} ק״מ).`}
+          </span>
+          {onReturnFromWhatIf && (
+            <button
+              type="button"
+              data-testid="what-if-return-btn"
+              onClick={() => onReturnFromWhatIf(whatIfAlert.fromSiteId)}
+              className={`shrink-0 py-1 px-2.5 rounded-lg text-[11px] font-extrabold border transition active:scale-[0.98] cursor-pointer whitespace-nowrap ${
+                isLightMode
+                  ? 'bg-white hover:bg-red-50 text-[#8F251E] border-[#F3CBC7]'
+                  : 'bg-red-900/50 hover:bg-red-900/70 text-red-100 border-red-400/40'
+              }`}
+            >
+              {isEn ? '↩ Return' : `↩ חזור ל${(whatIfAlert.fromSiteName || '').replace(/^(גן לאומי|שמורת טבע)\s+/, '') || 'אתר'}`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* ── 1. Compact Header: Title, Region, Single Drive Time Pill, Visited, Heart & Close ── */}
       <div className="flex items-start justify-between gap-2 px-3.5 pt-2 sm:pt-2.5 pb-1.5">
         <div className="min-w-0 flex-1">
           <h3 className={`text-[15.5px] font-extrabold truncate leading-snug font-display tracking-tight flex items-center gap-1.5 ${theme.titleColor}`}>
@@ -562,131 +594,71 @@ export default function FloatingMapCard({
             : `${activeDayLabel} ${displayTemp}° · אימות התראות לא זמין — בדקו לפני היציאה`;
         }
 
-        const tone =
+        const alertToneText =
           displayState === 'hazard' || displayState === 'danger'
-            ? (isLightMode ? 'bg-[#FDECEC] border-[#F2B5B2] text-[#B42318]' : 'bg-red-950/50 border-red-500/40 text-red-200')
-            : displayState === 'warning'
-              ? (isLightMode ? 'bg-[#FEF3C7] border-[#F5D08A] text-[#854D0E]' : 'bg-amber-950/50 border-amber-500/40 text-amber-200')
-              : displayState === 'clear'
-                ? (isLightMode ? 'bg-[#E8F2EE] border-[#C4DAD0] text-[#145A3E]' : 'bg-[#182D26] border-[#2A4F42] text-[#6EE7B7]')
-                : (isLightMode ? 'bg-[#F2F4F1] border-[#D8DFD9] text-[#535E58]' : 'bg-[#1E2521] border-[#2B352F] text-[#95A19A]');
+            ? (isLightMode ? 'bg-[#FDF1F0] border-[#F3CBC7] text-[#B42318]' : 'bg-red-950/50 border-red-500/40 text-red-200')
+            : (isLightMode ? 'bg-[#FEF6E4] border-[#F2D79B] text-[#8A520A]' : 'bg-amber-950/50 border-amber-500/40 text-amber-200');
 
-        return (
-          <div
-            data-testid="live-alert-status"
-            data-alert-state={alertStatus}
-            data-verdict-state={displayState}
-            data-alert-stale={isStaleAlert ? 'true' : 'false'}
-            className={`mx-3.5 mb-1.5 px-2.5 py-1 sm:py-1 rounded-lg border text-[10.5px] font-bold flex items-center justify-between gap-2 ${tone}`}
-          >
-            <span className="flex items-center gap-1.5 min-w-0 truncate">
-              {alertStatus === 'loading' && (
-                <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0" aria-hidden="true" />
-              )}
-              <span className="truncate" title={displayMessage}>{displayMessage}</span>
-            </span>
-            {alertStatus !== 'loading' && (
-              <a
-                href={res?.officialUrl || officialSource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="official-source-link"
-                data-source-type={res?.officialSourceType || officialSource.sourceType}
-                title={officialSource.title}
-                className="shrink-0 underline underline-offset-2 hover:opacity-80 inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
-              >
-                {res?.officialLabel || officialSource.label}
-              </a>
-            )}
-          </div>
-        );
-      })()}
+        const verdictDotColor =
+          displayState === 'hazard' || displayState === 'danger'
+            ? 'bg-red-600'
+            : displayState === 'warning' || isWarning
+              ? 'bg-amber-500'
+              : 'bg-[#1F5E4B]';
 
-      {/* ── 1.2 Prominent What-If Reroute Explanation Banner (when active) ── */}
-      {whatIfAlert && whatIfAlert.type === 'REROUTED' && whatIfAlert.toSiteId === asset.id && (
-        <div
-          data-testid="what-if-card-banner"
-          className={`mx-3 mb-2.5 p-2.5 rounded-xl border space-y-1.5 ${
-            isLightMode
-              ? 'bg-[#FDECEC] border-[#F2B5B2] text-[#7A1B14]'
-              : 'bg-red-950/50 border-red-500/40 text-red-100'
-          }`}
-        >
-          <div className="flex items-start gap-2">
-            <AlertTriangle size={15} className="shrink-0 mt-0.5 text-[#C2302B]" />
-            <div className="text-[11px] leading-snug">
-              <strong className="block font-extrabold mb-0.5">
-                {isEn ? '⚠️ What-If Simulation Result' : '⚠️ תוצאת בדיקת What-If (סימולציית חירום)'}
-              </strong>
-              <span>
-                {isEn
-                  ? `If ${whatIfAlert.hazardType} hits ${whatIfAlert.fromSiteNameEn}, that site closes and you are auto-rerouted to this nearest Safe Haven (${whatIfAlert.distanceKm} km away).`
-                  : `במקרה של ${whatIfAlert.hazard} ב-${whatIfAlert.fromSiteName} — האתר נסגר והועברתם לחלופה הבטוחה הקרובה (${whatIfAlert.distanceKm} ק״מ).`}
-              </span>
-            </div>
-          </div>
-          {onReturnFromWhatIf && (
-            <button
-              type="button"
-              data-testid="what-if-return-btn"
-              onClick={() => onReturnFromWhatIf(whatIfAlert.fromSiteId)}
-              className={`w-full py-1 px-2.5 rounded-lg text-[11px] font-bold border transition active:scale-[0.98] cursor-pointer ${
-                isLightMode
-                  ? 'bg-white hover:bg-red-50 text-[#991B1B] border-[#F2B5B2]'
-                  : 'bg-red-900/40 hover:bg-red-900/60 text-red-100 border-red-400/40'
-              }`}
-            >
-              {isEn
-                ? `↩️ Return to ${whatIfAlert.fromSiteNameEn}`
-                : `↩️ חזור לאתר המקורי (${whatIfAlert.fromSiteName})`}
-            </button>
-          )}
-        </div>
-      )}
+        const compactHeroVerdict =
+          displayState === 'danger'
+            ? (isEn ? 'Active closure alert' : 'התראת סגירה פעילה')
+            : !isSafe || isWarning
+              ? hazardAdvice.shortLabel
+              : (isEn ? `Safe ${activeDayLabel} · ${displayTemp}°` : `בטוח ${activeDayLabel} · ${displayTemp}°`);
 
-      {/* ── 2. Compact Hero Photo + Unclipped Paid Badge + Synced Weather Pill (UX-01/UX-03) ── */}
-      {(() => {
         const photoUrl = getSitePhotoUrl(asset);
         const hero = getRegionHeroTheme(asset);
+
         const verdictPill = (
           <span
             data-testid="hero-verdict-pill"
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow-md text-pure-white ${
-              isSafe && !isWarning
-                ? 'bg-[#145A3E]'
-                : isWarning
-                  ? 'bg-amber-600'
-                  : 'bg-red-700'
+            data-alert-state={alertStatus}
+            data-verdict-state={displayState}
+            data-alert-stale={isStaleAlert ? 'true' : 'false'}
+            title={displayMessage}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-sm ${
+              displayState === 'hazard' || displayState === 'danger'
+                ? 'bg-[#B42318] text-pure-white'
+                : 'bg-white/95 text-[#181D1A]'
             }`}
           >
-            {isSafe && !isWarning
-              ? (isEn ? `✓ ${activeDayLabel} · ${displayTemp}°` : `✓ ${activeDayLabel} · ${displayTemp}°`)
-              : hazardAdvice.shortLabel}
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${displayState === 'hazard' || displayState === 'danger' ? 'bg-white' : verdictDotColor}`} aria-hidden="true" />
+            <span>{compactHeroVerdict}</span>
           </span>
         );
 
-        const entryOverlayBadge = isFree ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-white/95 text-[#145A3E] shadow-sm">
-            🎟️ {isEn ? 'Free Entry' : 'כניסה חינם'}
-          </span>
-        ) : (
+        const officialHeroLink = alertStatus !== 'loading' ? (
           <a
-            href={paymentUrl}
+            href={res?.officialUrl || officialSource.url}
             target="_blank"
             rel="noopener noreferrer"
-            data-testid="paid-entry-link"
-            onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
-            title={isEn ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
-            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border border-[#F5D08A] shadow-sm transition cursor-pointer"
+            data-testid="official-source-link"
+            data-source-type={res?.officialSourceType || officialSource.sourceType}
+            title={officialSource.title}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#181D1A]/55 hover:bg-[#181D1A]/75 backdrop-blur-md text-pure-white transition"
           >
-            <span>💳</span>
-            <span>{isEn ? 'Paid · Tickets ↗' : 'בתשלום · פרטים ↗'}</span>
+            {res?.officialLabel || officialSource.label}
           </a>
-        );
+        ) : null;
+
+        const showInlineDangerBar = displayState === 'danger';
 
         if (isPeekMode) {
           return (
-            <div className="px-3.5 pb-3 pt-1 flex items-center gap-2.5">
+            <div
+              data-testid="live-alert-status"
+              data-alert-state={alertStatus}
+              data-verdict-state={displayState}
+              data-alert-stale={isStaleAlert ? 'true' : 'false'}
+              className="px-3.5 pb-3 pt-1 flex items-center gap-2.5"
+            >
               {photoUrl && !imgFailed && (
                 <img
                   src={photoUrl}
@@ -711,14 +683,59 @@ export default function FloatingMapCard({
           );
         }
 
-        if (photoUrl && !imgFailed) {
-          return (
-            <div
-              className="mx-3.5 mb-1.5 h-[108px] sm:h-[94px] rounded-xl overflow-hidden relative flex-shrink-0"
-              style={{ background: hero.gradient }}
-            >
-              {/* Regional gradient & silhouette placeholder visible immediately while photo loads */}
-              {!imgLoaded && (
+        return (
+          <div
+            data-testid="live-alert-status"
+            data-alert-state={alertStatus}
+            data-verdict-state={displayState}
+            data-alert-stale={isStaleAlert ? 'true' : 'false'}
+          >
+            {/* Show top strip ONLY for genuine active emergency/closure alert — zero clutter on normal cards */}
+            {showInlineDangerBar && (
+              <div className={`mx-3.5 mb-2 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${alertToneText}`}>
+                <AlertTriangle size={13} className="shrink-0" />
+                <span className="truncate" title={displayMessage}>{displayMessage}</span>
+              </div>
+            )}
+
+            {/* ── 2. Compact Hero Photo with Unified Verdict + Official Source Overlay ── */}
+            {photoUrl && !imgFailed ? (
+              <div
+                className="mx-3.5 mb-2.5 h-[112px] sm:h-[104px] rounded-[15px] overflow-hidden relative flex-shrink-0"
+                style={{ background: hero.gradient }}
+              >
+                {!imgLoaded && (
+                  <svg
+                    viewBox="0 0 400 110"
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <path d={hero.silhouette} fill="#0f172a" />
+                  </svg>
+                )}
+                <img
+                  src={photoUrl}
+                  alt={getAssetDisplayName(asset, lang)}
+                  className={`w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => setImgFailed(true)}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 pointer-events-none" />
+                <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2">
+                  {verdictPill}
+                  {officialHeroLink}
+                </div>
+              </div>
+            ) : (
+              <div
+                data-testid="region-hero-fallback"
+                className="mx-3.5 mb-2.5 h-[96px] rounded-[15px] overflow-hidden relative flex items-end p-2.5 shadow-inner"
+                style={{ background: hero.gradient }}
+              >
                 <svg
                   viewBox="0 0 400 110"
                   preserveAspectRatio="none"
@@ -727,59 +744,119 @@ export default function FloatingMapCard({
                 >
                   <path d={hero.silhouette} fill="#0f172a" />
                 </svg>
-              )}
-              <img
-                src={photoUrl}
-                alt={getAssetDisplayName(asset, lang)}
-                className={`w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onLoad={() => setImgLoaded(true)}
-                onError={() => setImgFailed(true)}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 pointer-events-none" />
-              <div className={`absolute top-2 ${isEn ? 'left-2' : 'right-2'}`}>{entryOverlayBadge}</div>
-              <div className={`absolute bottom-2 ${isEn ? 'right-2' : 'left-2'}`}>{verdictPill}</div>
-            </div>
-          );
-        }
-
-        return (
-          <div
-            data-testid="region-hero-fallback"
-            className="mx-3.5 mb-2 h-[88px] rounded-xl overflow-hidden relative flex items-end p-2.5 shadow-inner"
-            style={{ background: hero.gradient }}
-          >
-            <svg
-              viewBox="0 0 400 110"
-              preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
-              aria-hidden="true"
-            >
-              <path d={hero.silhouette} fill="#0f172a" />
-            </svg>
-            <div className={`absolute top-2 ${isEn ? 'left-2' : 'right-2'} z-10`}>{entryOverlayBadge}</div>
-            <div className="relative z-10 flex items-center justify-between w-full gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-base leading-none">{hero.icon}</span>
-                <span className="text-[11px] font-bold truncate drop-shadow-sm text-pure-white">
-                  {isEn ? hero.labelEn : hero.labelHe}
-                </span>
+                <div className="relative z-10 flex items-center justify-between w-full gap-2">
+                  {verdictPill}
+                  {officialHeroLink}
+                </div>
               </div>
-              {verdictPill}
-            </div>
+            )}
           </div>
         );
       })()}
 
       {!isPeekMode && (
       <>
-      {/* ── 3. Segmented Tab Switcher (Overview | Forecast & Hours) ── */}
+      {/* ── 2.5 Option B Borderless 4-Column Icon Rail (Age | Strollers | Entry | Signal) ── */}
+      {(() => {
+        const strollerYes = accessInfo.wheelchair === 'yes' || accessInfo.strollerAccessible || asset.stroller_accessible || asset.min_age === 0;
+        const cellShort = cellular
+          ? (cellular.level === 'low' || cellular.level === 'none'
+            ? (isEn ? 'Weak' : 'חלשה')
+            : (cellular.techs?.[0] || (isEn ? 'Good' : 'טובה')))
+          : (isEn ? 'Check' : 'בדיקה');
+        const cellTone = cellular && (cellular.level === 'low' || cellular.level === 'none')
+          ? (isLightMode ? 'text-[#B45309]' : 'text-amber-300')
+          : theme.accentText;
+
+        return (
+          <div
+            data-testid="option-b-icon-rail"
+            className="mx-3.5 py-2 grid grid-cols-4 border-y text-center"
+            style={{ borderColor: isLightMode ? '#EEF1EE' : '#26302A' }}
+          >
+            {/* Col 1: Age */}
+            <div className="flex flex-col items-center justify-center gap-0.5 px-1 border-e" style={{ borderColor: isLightMode ? '#EEF1EE' : '#26302A' }}>
+              <span className={`text-[12.5px] font-extrabold leading-tight ${theme.titleColor}`}>
+                {asset.min_age === 0 ? '0+' : `${asset.min_age}+`}
+              </span>
+              <span className={`text-[10px] font-medium ${theme.subTextColor}`}>{isEn ? 'Age' : 'גיל'}</span>
+            </div>
+
+            {/* Col 2: Stroller / Accessibility */}
+            <div
+              data-testid="accessibility-fact-badge"
+              data-wheelchair-status={accessInfo.wheelchair}
+              title={accessInfo.tooltip}
+              className="flex flex-col items-center justify-center gap-0.5 px-1 border-e"
+              style={{ borderColor: isLightMode ? '#EEF1EE' : '#26302A' }}
+            >
+              <span className={`text-[12.5px] font-extrabold leading-tight ${strollerYes ? theme.accentText : theme.subTextColor}`}>
+                {strollerYes ? (isEn ? '✓ Yes' : '✓ כן') : (isEn ? 'No' : 'לא')}
+              </span>
+              <span className={`text-[10px] font-medium ${theme.subTextColor}`}>
+                {accessInfo.wheelchair === 'yes' ? (isEn ? 'Accessible' : 'נגיש') : (isEn ? 'Strollers' : 'עגלות')}
+              </span>
+            </div>
+
+            {/* Col 3: Free / Paid Entry */}
+            <div className="flex flex-col items-center justify-center gap-0.5 px-1 border-e" style={{ borderColor: isLightMode ? '#EEF1EE' : '#26302A' }}>
+              {isFree ? (
+                <span className={`text-[12.5px] font-extrabold leading-tight ${theme.accentText}`}>
+                  {isEn ? 'Free' : 'חינם'}
+                </span>
+              ) : (
+                <a
+                  href={paymentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="paid-entry-link"
+                  onClick={() => AnalyticsService.track('paid_ticket_click', { site_id: asset.id, source: 'floating_card', lang })}
+                  title={isEn ? 'View official ticket fees & reservation details' : `פרטי תשלום והזמנת כרטיסים עבור ${asset.name}`}
+                  className={`text-[12px] font-extrabold leading-tight hover:underline ${isLightMode ? 'text-[#8A520A]' : 'text-amber-300'}`}
+                >
+                  {isEn ? 'Paid ↗' : 'בתשלום ↗'}
+                </a>
+              )}
+              <span className={`text-[10px] font-medium ${theme.subTextColor}`}>{isEn ? 'Entry' : 'כניסה'}</span>
+            </div>
+
+            {/* Col 4: Cellular Coverage (F20) */}
+            <div
+              data-testid="cellular-coverage-row"
+              data-cellular-level={cellular?.level || 'unknown'}
+              className="flex flex-col items-center justify-center gap-0.5 px-1"
+              title={
+                cellular
+                  ? (isEn
+                    ? `Signal: ${cellular.shortLabel} (~${cellular.nearestKm ?? '?'} km to antenna, data.gov.il)`
+                    : `קליטה: ${cellular.shortLabel} (${cellular.nearestKm ?? '?'} ק״מ מאנטנה פעילה)`)
+                  : ''
+              }
+            >
+              {cellular?.officialMapUrl ? (
+                <a
+                  href={cellular.officialMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-[12.5px] font-extrabold leading-tight hover:underline ${cellTone}`}
+                >
+                  {cellShort}
+                </a>
+              ) : (
+                <span className={`text-[12.5px] font-extrabold leading-tight ${cellTone}`}>{cellShort}</span>
+              )}
+              <span className={`text-[10px] font-medium ${theme.subTextColor}`}>{isEn ? 'Signal' : 'קליטה'}</span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── 3. Option B Clean Underline Tabs (Overview | Forecast & Hours) ── */}
       <div
         data-testid="card-tabs"
         role="tablist"
-        className={`mx-3.5 mb-2 grid grid-cols-2 gap-1 p-1 rounded-xl border ${theme.tabTrack}`}
+        className="mx-3.5 mb-2 flex items-center gap-5 border-b"
+        style={{ borderColor: isLightMode ? '#EEF1EE' : '#26302A' }}
       >
         <button
           type="button"
@@ -787,8 +864,12 @@ export default function FloatingMapCard({
           aria-selected={activeTab === 'overview'}
           data-testid="tab-overview"
           onClick={() => setActiveTab('overview')}
-          className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-            activeTab === 'overview' ? theme.tabActive : theme.subTextColor
+          className={`py-1.5 bg-transparent text-[12px] font-bold border-b-2 -mb-px transition cursor-pointer ${
+            activeTab === 'overview'
+              ? isLightMode
+                ? 'border-[#1F5E4B] text-[#1F5E4B]'
+                : 'border-[#3FB58E] text-[#3FB58E]'
+              : `border-transparent ${theme.subTextColor} hover:opacity-80`
           }`}
         >
           {isEn ? 'Overview & Trail' : 'פרטים ומסלול'}
@@ -799,8 +880,12 @@ export default function FloatingMapCard({
           aria-selected={activeTab === 'weather'}
           data-testid="tab-weather"
           onClick={() => setActiveTab('weather')}
-          className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-            activeTab === 'weather' ? theme.tabActive : theme.subTextColor
+          className={`py-1.5 bg-transparent text-[12px] font-bold border-b-2 -mb-px transition cursor-pointer ${
+            activeTab === 'weather'
+              ? isLightMode
+                ? 'border-[#1F5E4B] text-[#1F5E4B]'
+                : 'border-[#3FB58E] text-[#3FB58E]'
+              : `border-transparent ${theme.subTextColor} hover:opacity-80`
           }`}
         >
           {isEn ? 'Forecast & Hours' : 'תחזית ושעות'}
@@ -810,53 +895,7 @@ export default function FloatingMapCard({
       {/* ── 4. Active Tab Content (fixed compact footprint = zero scroll) ── */}
       <div className="px-3.5">
         {activeTab === 'overview' ? (
-          <div className="min-h-[144px] flex flex-col justify-between gap-2" data-testid="panel-overview">
-            {/* 2x2 Key Facts Grid — zero horizontal scroll, zero clipped badges */}
-            <div className="grid grid-cols-2 gap-1.5">
-              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
-                <span className="shrink-0">{ageBadge.icon}</span>
-                <span className="truncate">{ageLabel}</span>
-              </div>
-              <div
-                data-testid="accessibility-fact-badge"
-                data-wheelchair-status={accessInfo.wheelchair}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${
-                  accessInfo.badgeClass || theme.boxBg
-                }`}
-                title={accessInfo.tooltip}
-              >
-                <span className="shrink-0" aria-hidden="true">{accessInfo.badgeIcon}</span>
-                <span className="truncate">{accessInfo.badgeLabel}</span>
-              </div>
-              {isTrailUnverified ? (
-                <a
-                  href={trailOfficialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="trail-fact-badge"
-                  data-trail-verified="false"
-                  title={isEn ? 'Length & difficulty are not verified locally — check INPA official page' : 'אורך ורמת קושי לא מאומתים במאגר — לחצו לבדיקה באתר רט״ג'}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold truncate hover:underline ${theme.boxBg} ${theme.subTextColor}`}
-                >
-                  <span className="shrink-0" aria-hidden="true">ℹ️</span>
-                  <span className="truncate">{trailFactLabel}</span>
-                </a>
-              ) : (
-                <div
-                  data-testid="trail-fact-badge"
-                  data-trail-verified="true"
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}
-                >
-                  <span className="shrink-0" aria-hidden="true">🚶</span>
-                  <span className="truncate">{trailFactLabel}</span>
-                </div>
-              )}
-              <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold truncate ${theme.boxBg}`}>
-                <span className="shrink-0">{highlightFact.icon}</span>
-                <span className="truncate">{highlightFact.label}</span>
-              </div>
-            </div>
-
+          <div className="min-h-[112px] flex flex-col justify-between gap-2.5" data-testid="panel-overview">
             {/* Water Advisory (only when active) */}
             {waterAdvisory && (
               <div className={`px-2.5 py-1.5 rounded-lg text-[10.5px] flex items-center gap-1.5 border ${
@@ -869,48 +908,23 @@ export default function FloatingMapCard({
               </div>
             )}
 
-            {/* Clean 3-line summary (no nested heavy box) */}
+            {/* Clean 3-line summary + verified trail length only when verified */}
             {(isEn ? asset.description_en : asset.description) && (
-              <p className={`text-[11.5px] leading-relaxed line-clamp-3 ${theme.subTextColor}`}>
+              <p className={`text-[12px] leading-relaxed line-clamp-3 ${theme.subTextColor}`}>
                 {isEn ? asset.description_en : asset.description}
+                {!isTrailUnverified && (
+                  <span data-testid="trail-fact-badge" data-trail-verified="true" className={`font-bold ${theme.titleColor}`}>
+                    {' · '}{trailFactLabel}
+                  </span>
+                )}
               </p>
             )}
 
-            {/* Compact Government Cellular Coverage Strip (F20 — data.gov.il + MoC Ookla Map) */}
-            {cellular && (
-              <div
-                data-testid="cellular-coverage-row"
-                data-cellular-level={cellular.level}
-                className={`flex items-center justify-between gap-2 px-2 py-1 rounded-lg border text-[10px] font-bold ${cellular.badgeClass}`}
-                title={
-                  isEn
-                    ? `Estimated from ${cellular.nearestKm ?? '?'} km to nearest active outdoor antenna (data.gov.il)${cellular.carriers?.length ? ` · ${cellular.carriers.join(', ')}` : ''}. Terrain (canyons/caves) may block signal.`
-                    : `הערכה לפי מרחק של ${cellular.nearestKm ?? '?'} ק״מ מאנטנה חיצונית פעילה (data.gov.il)${cellular.carriers?.length ? ` · ${cellular.carriers.join(', ')}` : ''}. ערוצי נחלים ומצוקים עלולים להחליש קליטה.`
-                }
-              >
-                <span className="flex items-center gap-1 min-w-0 truncate">
-                  <span className="shrink-0">📶</span>
-                  <span className="truncate">
-                    {isEn ? `Signal: ${cellular.shortLabel}` : `קליטה: ${cellular.shortLabel}`}
-                    {cellular.techs?.length > 0 ? ` · ${cellular.techs[0]}` : ''}
-                    {cellular.nearestKm != null ? (isEn ? ` (${cellular.nearestKm} km)` : ` (${cellular.nearestKm} ק״מ מאנטנה)`) : ''}
-                  </span>
-                </span>
-                <a
-                  href={cellular.officialMapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 underline underline-offset-2 hover:opacity-80 inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
-                >
-                  {isEn ? 'MoC Map ↗' : 'מפת קליטה ↗'}
-                </a>
-              </div>
-            )}
-
-            {/* Compact 4-day peek + jump to Forecast & Hours tab */}
+            {/* Calm rounded 4-day forecast bar + jump to hourly slider */}
             <div
-              className="flex items-center justify-between gap-2 pt-2 border-t text-[10.5px]"
-              style={{ borderColor: theme.borderColor }}
+              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] ${
+                isLightMode ? 'bg-[#F6F7F5]' : 'bg-[#111513]/85'
+              }`}
             >
               <div className={`flex items-center gap-1.5 truncate ${theme.subTextColor}`}>
                 {fourDaysForecast.map((d) => (
@@ -925,14 +939,14 @@ export default function FloatingMapCard({
               <button
                 type="button"
                 onClick={() => setActiveTab('weather')}
-                className={`font-bold shrink-0 hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-1 ${theme.accentText}`}
+                className={`bg-transparent font-extrabold shrink-0 hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-1 ${theme.accentText}`}
               >
-                {isEn ? 'By hour →' : 'בדיקת שעה ←'}
+                {isEn ? 'By hour →' : 'לפי שעה ←'}
               </button>
             </div>
           </div>
         ) : (
-          <div className="min-h-[144px] flex flex-col justify-between gap-2" data-testid="panel-weather">
+          <div className="min-h-[124px] flex flex-col justify-between gap-1.5" data-testid="panel-weather">
             {/* 4-Day Forecast Selector */}
             <div className="grid grid-cols-4 gap-1.5 text-center">
               {fourDaysForecast.map((day) => {
@@ -942,7 +956,7 @@ export default function FloatingMapCard({
                     type="button"
                     key={day.index}
                     onClick={() => setActiveDay(day.index)}
-                    className={`p-1.5 rounded-xl flex flex-col items-center justify-between border transition cursor-pointer ${
+                    className={`p-1 rounded-xl flex flex-col items-center justify-between border transition cursor-pointer ${
                       isSelected ? theme.activeDayBorder : theme.inactiveDayBg
                     }`}
                   >
@@ -1131,12 +1145,11 @@ export default function FloatingMapCard({
                 }}
                 className={`shrink-0 h-[38px] px-2.5 rounded-xl font-bold text-[11px] border flex items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                   isLightMode
-                    ? 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#854D0E] border-[#F5D08A]'
-                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35'
+                    ? 'bg-white hover:bg-[#FEF6E4] text-[#5A6660] hover:text-[#8A520A] border-[#E2E7E3] hover:border-[#F2D79B]'
+                    : 'bg-[#171C19] hover:bg-amber-500/20 text-[#95A19A] hover:text-amber-300 border-[#2B352F] hover:border-amber-500/35'
                 }`}
                 title={`What-If safety simulation for ${getAssetDisplayName(asset, lang)}`}
               >
-                <ShieldAlert size={13} className="text-amber-500 shrink-0" />
                 <span>{isEn ? 'What if hazard?' : 'מה אם יש סכנה?'}</span>
               </button>
             );
@@ -1184,7 +1197,7 @@ export default function FloatingMapCard({
               type="button"
               data-testid="field-reports-btn"
               onClick={() => setShowReportsSheet(true)}
-              className={`font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5 ${theme.accentText}`}
+              className={`bg-transparent font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5 ${theme.accentText}`}
             >
               {isEn
                 ? `📣 Reports${reportCount > 0 ? ` (${reportCount})` : ''}`
@@ -1195,7 +1208,7 @@ export default function FloatingMapCard({
               type="button"
               data-testid="memory-modal-btn"
               onClick={() => setShowMemoryModal(true)}
-              className="font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
+              className="bg-transparent font-bold hover:underline cursor-pointer inline-flex items-center min-h-[36px] sm:min-h-0 px-0.5"
             >
               {isEn ? '🧠 Memory' : '🧠 זיכרון'}
             </button>

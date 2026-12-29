@@ -491,38 +491,31 @@ export default function AgentChatBot({
             }`
       }
     >
-      {/* Top Header — Mockup Layout + Existing Limestone & Cypress Colors */}
-      <div className={`px-3.5 py-3 border-b flex items-center justify-between gap-2 ${
-        isLightMode ? 'bg-[#F8F9F7] border-[#D8DFD9]' : 'bg-[#171C19] border-[#2B352F]'
+      {/* Option B Quiet Header — pulsing Cypress dot replaces noisy yellow loading badge */}
+      <div className={`px-4 py-3 border-b flex items-center justify-between gap-2 ${
+        isLightMode ? 'bg-white border-[#EEF1EE]' : 'bg-[#171C19] border-[#26302A]'
       }`}>
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <h3 className={`font-extrabold text-[15px] tracking-tight font-display ${isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]'}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              title={
+                semanticStatus === 'ready'
+                  ? (isEn ? 'Local browser semantic engine active ($0)' : 'מנוע סמנטי מקומי פעיל ($0)')
+                  : semanticStatus === 'loading'
+                    ? (isEn ? 'Warming local semantic engine...' : 'טוען מנוע סמנטי ברקע...')
+                    : (isEn ? 'Hiking AI Agent ready' : 'סוכן הטיולים מוכן')
+              }
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                semanticStatus === 'loading'
+                  ? 'bg-amber-400 animate-pulse'
+                  : isLightMode
+                    ? 'bg-[#1F5E4B] ring-[3px] ring-[#1F5E4B]/15'
+                    : 'bg-[#3FB58E] ring-[3px] ring-[#3FB58E]/20'
+              }`}
+              aria-hidden="true"
+            />
+            <h3 className={`font-extrabold text-[14.5px] tracking-tight font-display truncate ${isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]'}`}>
               {t(lang, 'chatTitle')}
             </h3>
-            {semanticStatus === 'ready' && (
-              <span
-                title="Local browser semantic engine active ($0)"
-                className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
-                  isLightMode
-                    ? 'text-[#1F5E4B] bg-[#E8F2EE] border-[#C9DED5]'
-                    : 'text-[#3FB58E] bg-[#182D26] border-[#26463B]'
-                }`}
-              >
-                {t(lang, 'semanticReady')}
-              </span>
-            )}
-            {semanticStatus === 'loading' && (
-              <span
-                title="Loading local browser semantic model..."
-                className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
-                  isLightMode
-                    ? 'text-amber-700 bg-amber-50 border-amber-200'
-                    : 'text-amber-400 bg-amber-500/10 border-amber-500/25'
-                }`}
-              >
-                {t(lang, 'semanticLoading')}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-1.5 relative shrink-0">
@@ -614,12 +607,12 @@ export default function AgentChatBot({
           </div>
         </div>
 
-        {/* Live Context Tags — Clean rounded-full pills matching mockup */}
+        {/* Single-Row Quiet Active Context Strip (replaces 3 stacked rows of heavy pills) */}
         {(sessionState.regionLabel || sessionState.timingLabel || sessionState.minAgeLabel || sessionState.featureLabel) && (
           <div
             data-testid="context-filter-bar"
-            className={`px-3.5 py-2 border-b flex flex-wrap items-center gap-1.5 ${
-              isLightMode ? 'bg-[#F8F9F7] border-[#D8DFD9]' : 'bg-[#111513]/60 border-[#2B352F]'
+            className={`px-4 py-1.5 border-b flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1.5 ${
+              isLightMode ? 'bg-[#F6F7F5] border-[#EEF1EE]' : 'bg-[#111513]/70 border-[#26302A]'
             }`}
           >
             {[
@@ -634,21 +627,21 @@ export default function AgentChatBot({
                   key={pill.key}
                   onClick={() => clearContextPill(pill.key)}
                   title={`לחץ להסרת ${pill.label}`}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition active:scale-95 cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                     isLightMode
-                      ? 'bg-[#F2F4F1] hover:bg-rose-50 text-[#535E58] hover:text-rose-700 border-[#D8DFD9] hover:border-rose-200'
-                      : 'bg-[#1E2521] hover:bg-rose-500/15 text-[#95A19A] hover:text-rose-200 border-[#2B352F] hover:border-rose-400/30'
+                      ? 'bg-white hover:bg-rose-50 text-[#181D1A] hover:text-rose-700 border-[#E2E7E3] hover:border-rose-200'
+                      : 'bg-[#171C19] hover:bg-rose-500/15 text-[#ECEFEA] hover:text-rose-200 border-[#2B352F] hover:border-rose-400/30'
                   }`}
                 >
                   <span>{pill.label}</span>
-                  <X className="w-3 h-3 opacity-60" />
+                  <X className="w-2.5 h-2.5 opacity-55" />
                 </button>
               ))}
           </div>
         )}
 
         {/* Chat Stream */}
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm no-scrollbar">
+        <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 text-sm no-scrollbar">
           {messages.map((msg, msgIdx) => {
             const isBot = msg.sender === 'bot';
             const isLatestBotMsg = isBot && msgIdx === messages.length - 1;
@@ -660,36 +653,42 @@ export default function AgentChatBot({
                 data-testid={isBot ? 'chat-msg-bot' : 'chat-msg-user'}
                 className={`flex flex-col gap-2 ${isBot ? 'items-start' : 'items-end'}`}
               >
-                {/* Message Bubble — Mockup Proportions + Existing Limestone & Cypress Colors */}
+                {/* Option B Editorial Bot Reply (zero border box!) vs Cypress User Pill */}
                 <div
-                  className={`max-w-[92%] rounded-[14px] px-3.5 py-2.5 leading-relaxed ${
+                  className={`leading-relaxed ${
                     isBot
-                      ? isLightMode
-                        ? 'bg-[#F2F4F1] text-[#181D1A] border border-[#D8DFD9]'
-                        : 'bg-[#1E2521] text-[#ECEFEA] border border-[#2B352F]'
-                      : isLightMode
-                        ? 'bg-[#1F5E4B] bg-cypress text-pure-white font-semibold'
-                        : 'bg-[#3FB58E] text-[#0B1612] font-semibold'
+                      ? `w-full px-0.5 ${isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]'}`
+                      : `max-w-[88%] rounded-2xl px-3.5 py-2 font-semibold ${
+                          isLightMode
+                            ? 'bg-[#1F5E4B] bg-cypress text-pure-white rounded-be-sm'
+                            : 'bg-[#3FB58E] text-[#0B1612] rounded-be-sm'
+                        }`
                   }`}
                   style={!isBot && isLightMode ? { color: '#FFFFFF' } : undefined}
                 >
-                  <div className={`whitespace-pre-line text-[12.5px] ${isBot && msg.proposals?.length > 0 ? 'line-clamp-3' : ''}`}>
+                  <div className={`whitespace-pre-line text-[13px] ${isBot && msg.proposals?.length > 0 ? 'line-clamp-3' : ''}`}>
                     {renderFormattedText(isBot ? formatBotTextForLang(msg, lang) : formatUserTextForLang(msg, lang))}
                   </div>
 
                   {/* Quiet consumer forecast attribution */}
                   {msg.toolActivity && (
-                    <div className={`mt-1.5 text-[10.5px] truncate opacity-75 ${
-                      isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'
+                    <div className={`mt-1 text-[11px] truncate ${
+                      isLightMode ? 'text-[#88948E]' : 'text-[#95A19A]'
                     }`}>
                       {isEn ? 'Verified regional safety & weather check' : 'בדיקת בטיחות ותחזית אזורית מאומתת'}
                     </div>
                   )}
                 </div>
 
-                {/* Rich Graphical Proposals (Collapsible UN-COLLAPSE MODE) */}
+                {/* Option B Scannable Borderless Proposal List — Click anywhere, zero repeated CTA buttons */}
                 {msg.proposals && msg.proposals.length > 0 && (
-                  <div className="w-full space-y-2 my-1.5">
+                  <div
+                    className={`w-full border-y divide-y my-0.5 ${
+                      isLightMode
+                        ? 'border-[#EEF1EE] divide-[#EEF1EE]'
+                        : 'border-[#26302A] divide-[#26302A]'
+                    }`}
+                  >
                     {msg.proposals.map((prop) => {
                       const ageBadge = getAgeBadge(prop.min_age, isLightMode);
                       const fullAsset = assets.find((a) => a.id === prop.id) || prop;
@@ -753,21 +752,29 @@ export default function AgentChatBot({
                               openOnMap();
                             }
                           }}
-                          className={`w-full p-2.5 rounded-[14px] border transition-colors duration-150 group cursor-pointer ${
+                          className={`relative w-full px-2.5 py-2.5 rounded-xl transition-colors duration-150 group cursor-pointer ${
                             isSelectedOnMap
                               ? isLightMode
-                                ? 'bg-[#E8F2EE]/55 border-[#1F5E4B]'
-                                : 'bg-[#182D26]/65 border-[#3FB58E]'
+                                ? 'bg-[#EBF4F0]'
+                                : 'bg-[#182D26]/75'
                               : isLightMode
-                                ? 'bg-white border-[#D8DFD9] hover:border-[#1F5E4B]'
-                                : 'bg-[#171C19] border-[#2B352F] hover:border-[#3FB58E]'
+                                ? 'bg-transparent hover:bg-[#F6F7F5]'
+                                : 'bg-transparent hover:bg-[#1E2521]/70'
                           }`}
                         >
-                          {/* Ultra-Clean Discovery Index Row — Single Source of Truth is FloatingMapCard on the map */}
+                          {isSelectedOnMap && (
+                            <span
+                              className={`absolute top-2 bottom-2 ${isEn ? 'left-0' : 'right-0'} w-[3px] rounded-full ${
+                                isLightMode ? 'bg-[#1F5E4B]' : 'bg-[#3FB58E]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {/* Option B Scannable Borderless Row — entire row opens FloatingMapCard */}
                           <div className="flex items-center gap-2.5">
                             {photoUrl && (
                               <div
-                                className={`w-14 h-14 rounded-[10px] overflow-hidden flex-shrink-0 ${
+                                className={`w-12 h-12 rounded-[11px] overflow-hidden flex-shrink-0 ${
                                   isLightMode ? 'bg-[#EFF2EC]' : 'bg-[#202C28]'
                                 }`}
                               >
@@ -783,97 +790,87 @@ export default function AgentChatBot({
                             )}
 
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-baseline justify-between gap-2">
-                                <h4 className={`text-[13.5px] font-extrabold transition-colors font-display truncate ${
-                                  isLightMode ? 'text-[#181D1A] group-hover:text-[#1F5E4B]' : 'text-[#ECEFEA] group-hover:text-[#3FB58E]'
-                                }`}>
-                                  {getAssetDisplayName(prop, lang)}
-                                </h4>
-                                {prop.weather?.temp && (
-                                  <span className={`text-xs font-extrabold whitespace-nowrap tabular-nums ${
-                                    isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'
-                                  }`}>
-                                    {prop.weather.temp}
-                                  </span>
-                                )}
-                              </div>
+                              <h4 className={`text-[13.5px] font-extrabold transition-colors font-display truncate ${
+                                isLightMode ? 'text-[#181D1A] group-hover:text-[#1F5E4B]' : 'text-[#ECEFEA] group-hover:text-[#3FB58E]'
+                              }`}>
+                                {getAssetDisplayName(prop, lang)}
+                              </h4>
 
                               <div className={`flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] mt-0.5 tabular-nums ${
-                                isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'
+                                isLightMode ? 'text-[#5A6660]' : 'text-[#95A19A]'
                               }`}>
-                                <span className={`font-semibold truncate ${isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'}`}>
-                                  {prop._distKm ? `${Math.round(prop._distKm)} ${isEn ? 'km' : 'ק"מ'}` : translateRegionGroup(prop.region_group, lang, prop.region)}
-                                </span>
-                                <span className="opacity-40">·</span>
-                                <span className="whitespace-nowrap">{translateAgeLabel(prop.min_age, lang, ageBadge.label)}</span>
-                              </div>
-
-                              <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openOnMap();
                                   }}
-                                  className={`py-1 px-2.5 active:scale-[0.98] font-bold text-[11px] leading-tight rounded-lg inline-flex items-center gap-1 transition cursor-pointer ${
-                                    isLightMode
-                                      ? 'bg-[#1F5E4B] hover:bg-[#174839] bg-cypress text-pure-white'
-                                      : 'bg-[#3FB58E] hover:bg-[#4EC59D] text-[#0B1612]'
+                                  className={`font-bold hover:underline cursor-pointer ${
+                                    isSelectedOnMap
+                                      ? isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'
+                                      : isLightMode ? 'text-[#5A6660] group-hover:text-[#1F5E4B]' : 'text-[#95A19A] group-hover:text-[#3FB58E]'
                                   }`}
-                                  style={isLightMode ? { color: '#FFFFFF' } : undefined}
                                 >
-                                  <MapPin className="w-3 h-3 flex-shrink-0" />
-                                  <span>
-                                    {isSelectedOnMap
-                                      ? (isEn ? 'Open on Map' : 'מוצג במפה')
-                                      : (isEn ? 'Show on Map' : 'הצג במפה')}
-                                  </span>
+                                  {isSelectedOnMap
+                                    ? (isEn ? 'Open on Map' : 'מוצג במפה')
+                                    : (isEn ? 'Show on Map' : translateRegionGroup(prop.region_group, lang, prop.region))}
                                 </button>
-
+                                <span className="opacity-40">·</span>
+                                <span className="whitespace-nowrap">{translateAgeLabel(prop.min_age, lang, ageBadge.label)}</span>
                                 {isPaidEntry && (
-                                  <a
-                                    href={paymentUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    data-testid="proposal-paid-link"
-                                    title={rawEntryFee}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      AnalyticsService.track('paid_ticket_click', { site_id: prop.id, source: 'chat_proposal', lang });
-                                    }}
-                                    className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-[7px] text-[10.5px] font-bold border whitespace-nowrap hover:underline ${
-                                      isLightMode
-                                        ? 'bg-[#FEF4E6] text-[#9A550B] border-[#ECCB9E]'
-                                        : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
-                                    }`}
-                                  >
-                                    <span data-testid="proposal-paid-badge">{isEn ? 'Paid ↗' : 'בתשלום ↗'}</span>
-                                  </a>
-                                )}
-
-                                {onToggleFavorite && (
-                                  <button
-                                    type="button"
-                                    data-testid="proposal-favorite-btn"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onToggleFavorite(prop.id);
-                                    }}
-                                    aria-pressed={favoriteIds.includes(prop.id)}
-                                    aria-label={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
-                                    title={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
-                                    className={`p-1 rounded-lg border transition active:scale-95 cursor-pointer ${
-                                      favoriteIds.includes(prop.id)
-                                        ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-500/20 dark:border-rose-500/40 dark:text-rose-300'
-                                        : isLightMode
-                                          ? 'bg-[#F6F7F5] hover:bg-rose-50 text-[#535E58] hover:text-rose-600 border-[#D8DFD9]'
-                                          : 'bg-white/[0.04] hover:bg-rose-500/15 text-[#95A19A] hover:text-rose-300 border-white/[0.08]'
-                                    }`}
-                                  >
-                                    <Heart className={`w-3.5 h-3.5 ${favoriteIds.includes(prop.id) ? 'fill-current' : ''}`} />
-                                  </button>
+                                  <>
+                                    <span className="opacity-40">·</span>
+                                    <a
+                                      href={paymentUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-testid="proposal-paid-link"
+                                      title={rawEntryFee}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        AnalyticsService.track('paid_ticket_click', { site_id: prop.id, source: 'chat_proposal', lang });
+                                      }}
+                                      className={`font-bold whitespace-nowrap hover:underline ${
+                                        isLightMode ? 'text-[#8A520A]' : 'text-amber-300'
+                                      }`}
+                                    >
+                                      <span data-testid="proposal-paid-badge">{isEn ? 'Paid ↗' : 'בתשלום ↗'}</span>
+                                    </a>
+                                  </>
                                 )}
                               </div>
+                            </div>
+
+                            <div className="flex flex-col items-end justify-center gap-1 shrink-0">
+                              {prop.weather?.temp && (
+                                <span className={`text-[12.5px] font-extrabold whitespace-nowrap tabular-nums ${
+                                  isLightMode ? 'text-[#1F5E4B]' : 'text-[#3FB58E]'
+                                }`}>
+                                  {prop.weather.temp}
+                                </span>
+                              )}
+                              {onToggleFavorite && (
+                                <button
+                                  type="button"
+                                  data-testid="proposal-favorite-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onToggleFavorite(prop.id);
+                                  }}
+                                  aria-pressed={favoriteIds.includes(prop.id)}
+                                  aria-label={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
+                                  title={favoriteIds.includes(prop.id) ? (isEn ? 'Remove from favorites' : 'הסר ממועדפים') : (isEn ? 'Save to favorites' : 'שמור למועדפים')}
+                                  className={`p-1 rounded-full transition active:scale-95 cursor-pointer ${
+                                    favoriteIds.includes(prop.id)
+                                      ? 'text-rose-600 dark:text-rose-300'
+                                      : isLightMode
+                                        ? 'text-[#88948E] hover:text-rose-600'
+                                        : 'text-[#95A19A] hover:text-rose-300'
+                                  }`}
+                                >
+                                  <Heart className={`w-3.5 h-3.5 ${favoriteIds.includes(prop.id) ? 'fill-current' : ''}`} />
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
