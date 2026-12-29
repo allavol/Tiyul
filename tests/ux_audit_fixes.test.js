@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { evaluateSiteAlerts } from '../src/services/LiveAlertsService.js';
 import { getHazardAdvice, dayIndexFromTiming } from '../src/utils/weatherUtils.js';
+import { translateOptionLabel } from '../src/i18n/translations.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -74,5 +75,21 @@ describe('UX Audit Fixes (UX-01 .. UX-10)', () => {
     expect(chat).not.toContain('AgentWebLLMService.ensureWarmup()');
     const sem = read('src/services/agent/AgentSemanticService.js');
     expect(sem).toContain('deviceMemory');
+  });
+
+  it('Webapp-Testing Polish: distinct English quick replies (zero duplicate Explore Option) & regional hero gradient placeholder', () => {
+    const r1 = translateOptionLabel('חזרה לתכנון טיול רגיל', 'en');
+    const r2 = translateOptionLabel('תכנן טיול באזור אחר', 'en');
+    const r3 = translateOptionLabel('תצפית כוכבים במכתש רמון', 'en');
+    const r4 = translateOptionLabel('חניון לילה מוסדר בדרום', 'en');
+    expect(r1).not.toBe('Explore Option');
+    expect(r2).not.toBe('Explore Option');
+    expect(r1).not.toBe(r2);
+    expect(r3).toContain('Stargazing');
+    expect(r4).toContain('Night Campground');
+
+    const card = read('src/components/FloatingMapCard.jsx');
+    expect(card).toContain('loading="eager"');
+    expect(card).toContain('style={{ background: hero.gradient }}');
   });
 });
