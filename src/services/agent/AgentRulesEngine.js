@@ -58,7 +58,9 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
   }
 
   // 4. Semantic Concept / Theme boosts
-  if ((state.concept === 'cool_haven' || raw.includes('קריר') || raw.includes('מערה')) && (types.includes('מער') || site.name.includes('גוברין') || site.category === 'safe_haven')) {
+  if (state.concept === 'stargazing' || state.isNightOrEvening || raw.includes('כוכב')) {
+    reasons.push(types.includes('חניון לילה') ? '🏕️ חניון לילה מוסדר' : '🌌 תצפית כוכבים');
+  } else if ((state.concept === 'cool_haven' || raw.includes('קריר') || raw.includes('מערה')) && (types.includes('מער') || site.name.includes('גוברין') || site.category === 'safe_haven')) {
     reasons.push('❄️ מערה קרירה');
   } else if ((state.concept === 'history' || raw.includes('עתיקות') || raw.includes('ארכיאולוגיה') || raw.includes('מצוד') || raw.includes('מבצר') || raw.includes('תל')) && (types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('מצוד') || types.includes('תל') || types.includes('מורשת') || types.includes('עיר'))) {
     reasons.push(site.name.includes('תל') ? '🏛️ עתיקות ותל מקראי' : '🏛️ עתיקות ומורשת');
@@ -118,8 +120,19 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
     }
 
     // Primary nature attraction bonus vs facility / field school / base / night campground
-    if (a.name.includes('בית ספר שדה') || aTypes.includes('חניון לילה')) scoreA -= 20;
-    if (b.name.includes('בית ספר שדה') || bTypes.includes('חניון לילה')) scoreB -= 20;
+    // In stargazing / evening / night mode, official night campgrounds & Dark Sky hubs are TOP choices!
+    const isNightMode = Boolean(state.concept === 'stargazing' || state.isNightOrEvening);
+    if (!isNightMode) {
+      if (a.name.includes('בית ספר שדה') || aTypes.includes('חניון לילה')) scoreA -= 20;
+      if (b.name.includes('בית ספר שדה') || bTypes.includes('חניון לילה')) scoreB -= 20;
+    } else {
+      const DARK_SKY_TOP = new Set([803, 706, 805, 705]);
+      const NIGHT_OPEN_GOOD = new Set([502, 801, 709, 209, 304]);
+      if (DARK_SKY_TOP.has(Number(a.id))) scoreA += 120;
+      else if (NIGHT_OPEN_GOOD.has(Number(a.id)) || aTypes.includes('חניון לילה')) scoreA += 80;
+      if (DARK_SKY_TOP.has(Number(b.id))) scoreB += 120;
+      else if (NIGHT_OPEN_GOOD.has(Number(b.id)) || bTypes.includes('חניון לילה')) scoreB += 80;
+    }
 
     // Targeted subregion boosts
     if (activeSubRegion === 'crater') {

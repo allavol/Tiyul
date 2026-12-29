@@ -1696,6 +1696,38 @@ export function extractParameters(message, currentState) {
     text.includes('לראות נופים') || text.includes('לראות נוף') || text.includes('נופים מרהיבים')
   );
 
+  // Stargazing & Evening / Night Tour Intent (Issue #49)
+  const isStargazingIntent = (
+    text.includes('תצפית כוכבים') || text.includes('כוכבים') || text.includes('לראות כוכבים') ||
+    text.includes('אור כוכבים') || text.includes('מטר מטאורים') || text.includes('מטאורים') ||
+    text.includes('פרסאידים') || text.includes('אסטרונומיה') || text.includes('שמיים זרועי') ||
+    text.includes('ליל ירח') || text.includes('לאור ירח') || text.includes('ירח מלא') ||
+    text.includes('stargazing') || /\bstars\b/i.test(text)
+  );
+
+  const isEveningOrNightIntent = (
+    isStargazingIntent ||
+    text.includes('טיול ערב') || text.includes('מסלול ערב') || text.includes('בערב') || text.includes('לערב') ||
+    text.includes('טיול לילה') || text.includes('מסלול לילה') || text.includes('בלילה') ||
+    text.includes('אחרי השקיעה') || text.includes('אחרי החשיכה') || text.includes('בחושך') ||
+    text.includes('שעות הערב') || text.includes('שעות הלילה') || text.includes('חניון לילה')
+  );
+
+  const isDaytimeResetIntent = !isEveningOrNightIntent && (
+    text.includes('טיול יום') || text.includes('ביום') || text.includes('בבוקר') ||
+    text.includes('בצהריים') || text.includes('מסלול מים') || text.includes('טיול מים') ||
+    text.includes('מעיין') || text.includes('יער מוצל')
+  );
+
+  if (isEveningOrNightIntent) {
+    updated.isNightOrEvening = true;
+  } else if (isDaytimeResetIntent && updated.isNightOrEvening) {
+    updated.isNightOrEvening = false;
+    if (updated.concept === 'stargazing') {
+      updated.concept = null;
+    }
+  }
+
   const isHistoryIntent = TAXONOMY_CONCEPTS.history.queryKeywords.some((kw) => text.includes(kw));
 
   const isQuietIntent = (
@@ -1752,6 +1784,17 @@ export function extractParameters(message, currentState) {
     updated.minAge = 0;
     updated.minAgeLabel = '0+ (נגיש ומיושר לכולם)';
     updated.wheelchairNote = true;
+  } else if (isStargazingIntent) {
+    updated.concept = 'stargazing';
+    updated.feature = 'view';
+    updated.featureLabel = 'תצפית כוכבים (מצפורים פתוחים וחניוני לילה בלבד)';
+    updated.isNightOrEvening = true;
+    updated.excludeWater = true;
+    // Default stargazing without explicit region to Israel's International Dark Sky Park (Mitzpe Ramon / South)
+    if (!updated.region) {
+      updated.region = 'south';
+      updated.regionLabel = 'מכתש רמון, הנגב והדרום (שמורת אור הכוכבים)';
+    }
   } else if (isBbqIntent) {
     updated.concept = 'bbq';
     updated.feature = 'shade';
@@ -2350,7 +2393,7 @@ export function isGibberishOrNoise(message) {
   return false;
 }
 
-const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|עולה|כרטיס|כרטיסים|מנוי|מטמון|קליטה|סלולר|סלולרי|סלולרית|אנטנה|מפה סלולרית|אחר לגמרי|משהו אחר|שכחתי|תמליץ|המלצה|המלצות|כיפי|קרוב אלי|לא בא לי|לא רוצה את|לא מעניין|תגוון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b|\bmore options\b|\bentry fee\b|\bfee\b|\bticket\b|\bfree\b|\bdog\b)/i;
+const SCOPE_SIGNALS = /(?:טיול|טייל|טיןך|טיוך|מסלול|שביל|שמור|שמורה|גן לאומי|נחל|מעיין|מעיינות|מעינות|בריכה|בריכות|עין |מצפ|מצפור|מצפורים|יער|יערות|פיקניק|הליכ|טבע|אתר|פריח|תצפית|תצפיות|נוף|נופים|נופי|שקיעה|כוכבים|כוכב|מטאורים|פרסאידים|אסטרונומיה|מבצר|מבצרים|מצודה|מצודות|מצודת|טירה|טירות|ארמון|ארמונות|מערה|מערות|קניון|קניונים|מפל|מפלים|חוף|חופים|פארק|צפון|דרום|מרכז|ירושלים|ירושלם|בירה|לבירה|הבירה|גליל|גולן|נגב|כנרת|אילת|ים המלח|שרון|שפלה|ערבה|כרמל|היום|מחר|מחרתיים|מחרתים|ערב|בערב|לערב|לילה|בלילה|חושך|סופש|סופ"ש|סוף שבוע|סוף השבוע|השבוע|שבוע|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|הקרוב|הקרובים|מתכננים|מתכנן|מתכננת|לצאת|יוצאים|ילד|תינוק|פעוט|עגל|עגלה|עגלות|טיולון|סבא|סבתא|משפחה|הורים|נוער|מבוגר|קשיש|זוג|כלב|כלבים|שירות|נחייה|נחיה|צרכים מיוחדים|מוגבלות|מונגש|מונגשת|נכים|אוטיזם|גיל|בן |בת |בני |בנות |\d|מים|להתרטב|להרטב|להירטב|לטבול|צל|מוצל|חם|קר|גשם|מזג|תחזית|קק"ל|רט"ג|חניון|קמפינג|לינה|הפתע|תחליט|תבחר|לא משנה|התחל|אפס|ריסט|reset|restart|עוד|הבא|שנה|שנתיים|חודשים|מה אם|תרחיש|שיטפון|שטפון|שיטפונות|שטפונות|ספר לי|מידע על|איפה|כל הארץ|בארץ|ישראל|הכל|שניהם|גם וגם|כן|לא|תודה|אוקיי|אשמח|בטוח|סכנה|עזרה|הצילו|חירום|נתיב|טרק|סנפלינג|אופניים|רכב|נגיש|קצר|קל|בינוני|קשה|מאתגר|אתגר|עתיקות|ארכיאולוג|היסטור|חינם|בחינם|לשלם|תשלום|כניסה|בכניסה|עלות|מחיר|עולה|כרטיס|כרטיסים|מנוי|מטמון|קליטה|סלולר|סלולרי|סלולרית|אנטנה|מפה סלולרית|אחר לגמרי|משהו אחר|שכחתי|תמליץ|המלצה|המלצות|כיפי|קרוב אלי|לא בא לי|לא רוצה את|לא מעניין|תגוון|ננסה שוב|בוא ננסה|פעם נוספת|נסה שוב|\bhike\b|\bhiking\b|\btrail\b|\btrails\b|\bstroller\b|\bstargazing\b|\bchallenging\b|\bmoderate\b|\bnorth\b|\bsouth\b|\bgolan\b|\bgalilee\b|\bnegev\b|\bjerusalem\b|\bservice dog\b|\bguide dog\b|\bspecial needs\b|\baccessible\b|\bwheelchair\b|\bmore options\b|\bentry fee\b|\bfee\b|\bticket\b|\bfree\b|\bdog\b)/i;
 
 /**
  * Positive scope check. A message is "in scope" if it carries at least one
@@ -2489,6 +2532,22 @@ export function isFeeInquiry(message) {
     /(?:כמה\s+עולה|מה\s+המחיר|מהי\s+העלות|מה\s+עלות|דמי\s+כניסה|עלות\s+כניסה|מחיר\s+כניסה|כרטיס\s+כניסה|כרטיסים|מנוי\s+מטמון|מקבלים\s+מטמון|יש\s+תשלום|צריך\s+לשלם|האם\s+בתשלום|הכניסה\s+בתשלום|הכניסה\s+חינם|זה\s+חינם|האם\s+חינם|בחינם\s+ל|עולה\s+כסף|עולה\s+כניסה|מחיר\s+ל|עלות\s+ל|בתשלום\?|חינם\?)/.test(lower) ||
     /\b(?:entry\s+fee|ticket\s+price|how\s+much|admission|cost\s+to\s+enter|matmon)\b/i.test(lower)
   );
+}
+
+/**
+ * Detects whether the user is asking about entering nature reserves / national parks at night or evening
+ * (e.g. "אפשר להיכנס לשמורה בלילה?", "שמורות פתוחות בלילה?", "מותר להיכנס לגן לאומי בערב?")
+ */
+export function isNightReservePolicyInquiry(message) {
+  if (!message || typeof message !== 'string') return false;
+  const lower = collapseStretchedLetters(message).toLowerCase().trim();
+  const mentionsNight = /(?:בלילה|לילה|בערב|אחרי\s+השקיעה|אחרי\s+החשיכה|בחושך)/.test(lower);
+  const mentionsReserveOrEntry = /(?:שמור(?:ה|ות|ת)|גן\s+לאומי|גנים\s+לאומיים|להיכנס|להכנס|כניסה|פתוח(?:ה|ים|ות)?|נסגר(?:ת|ים|ות)?|מותר\s+להי?כנס)/.test(lower);
+  const isQuestionOrPolicy = (
+    lower.includes('?') ||
+    /(?:^|\s)(?:האם|אפשר|מותר|עד\s+מתי|פתוח|נסגר|למה\s+(?:המלצת|ממליץ))/.test(lower)
+  );
+  return mentionsNight && mentionsReserveOrEntry && isQuestionOrPolicy;
 }
 
 /**

@@ -516,6 +516,38 @@ test.describe('Live Validation E2E Regression Suite (BUG-01..BUG-05, F03..F09)',
       await expect(page.locator('[data-testid="floating-map-card"]')).toBeVisible({ timeout: 6000 });
     }
   });
+
+  test('Issue #49: Evening stargazing query never recommends closed INPA reserves and follow-up explains sunset closure', async ({ page }) => {
+    test.setTimeout(40000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const input = page.locator('aside input[type="text"]').first();
+    const submitBtn = page.locator('aside button[type="submit"]').first();
+    await expect(input).toBeEnabled({ timeout: 10000 });
+
+    await input.fill('טיול ערב עם ילד בן 7 לתצפית כוכבים');
+    await submitBtn.click();
+
+    const rows = page.locator('aside [data-testid="chat-proposal-row"]');
+    await expect(rows.first()).toBeVisible({ timeout: 12000 });
+    const rowTexts = await rows.allInnerTexts();
+    expect(rowTexts.length).toBeGreaterThanOrEqual(2);
+    const joined = rowTexts.join(' | ');
+    expect(joined).not.toMatch(/תל דן|מצדה|קיסריה|עין גדי/);
+
+    // Click first stargazing proposal -> opens FloatingMapCard cleanly
+    await rows.first().click();
+    await expect(page.locator('[data-testid="floating-map-card"]')).toBeVisible({ timeout: 8000 });
+
+    // Follow-up night reserve policy question -> explains sunset closure without repeating closed reserves
+    await expect(input).toBeEnabled({ timeout: 10000 });
+    await input.fill('אפשר להיכנס לשמורה בלילה?');
+    await submitBtn.click();
+
+    const asideText = await page.locator('aside').innerText();
+    expect(asideText).toMatch(/שקיעה|16:00|17:00/);
+  });
 });
 
 test.describe('First-Time Device Clean Initial State (Empty localStorage)', () => {
