@@ -13,7 +13,7 @@ import { AgentService } from './services/AgentService';
 import { AgentBotService } from './services/AgentBotService';
 import { AnalyticsService } from './services/AnalyticsService';
 import { loadFavoriteIds, toggleFavoriteId, getInitialSiteIdFromUrl } from './services/FavoritesService';
-import { getDefaultDayIndex, isWaterAsset, dayIndexFromTiming } from './utils/weatherUtils';
+import { getDefaultDayIndex, isWaterAsset, isAntiquityAsset, dayIndexFromTiming } from './utils/weatherUtils';
 import { getOriginCity, setOriginCity } from './services/osrmService';
 import { getInitialLang, setStoredLang, applyDocumentLang, t } from './i18n/translations';
 
@@ -157,6 +157,8 @@ export default function App() {
 
     if (state.feature === 'water' || state.concept === 'water') {
       setSelectedCategory('water');
+    } else if (state.concept === 'history' || /עתיקות|ארכיאולוג|מבצר|מצוד/.test(state.featureLabel || '')) {
+      setSelectedCategory('antiquities');
     } else if (!state.feature && !state.concept) {
       setSelectedCategory('all');
     }
@@ -289,6 +291,8 @@ export default function App() {
           if (asset.category !== 'spni' && !asset.org?.includes('החברה להגנת הטבע')) return false;
         } else if (selectedCategory === 'water') {
           if (!isWaterAsset(asset)) return false;
+        } else if (selectedCategory === 'antiquities') {
+          if (!isAntiquityAsset(asset)) return false;
         } else if (asset.category !== selectedCategory) {
           return false;
         }
