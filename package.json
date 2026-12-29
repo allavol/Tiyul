@@ -16,6 +16,8 @@
     "test:bodki:rotate": "node scripts/bodki_rotating_runner.mjs",
     "test:adversarial30": "node scripts/adversarial_human_30.mjs",
     "test:adversarial15": "node scripts/adversarial_human_30.mjs",
+    "test:human60": "node scripts/human_60_runner.mjs",
+    "test:human60:e2e": "npx playwright test tests/human_60_web_mobile.spec.js --workers=1 --reporter=list",
     "test:stress": "node scripts/stress_loop_fuzzer.mjs",
     "verify:sites": "python scripts/verify_real_sites.py",
     "explore:user": "node scripts/real_user_explorer.mjs",

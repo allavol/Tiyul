@@ -59,10 +59,10 @@ jobs:
         continue-on-error: true
         run: python scripts/verify_real_sites.py --quick
 
-      - name: Run 2,000-Turn Concurrency & Loop Fuzzer + Adversarial Human 30 ($0)
+      - name: Run 2,000-Turn Concurrency & Loop Fuzzer + Adversarial 30 + Human 60 ($0)
         id: stress_fuzz
         continue-on-error: true
-        run: npm run test:stress && npm run test:adversarial30
+        run: npm run test:stress && npm run test:adversarial30 && npm run test:human60
 
       - name: Optionally Trigger Agent Sayari Site Collection
         if: github.event.inputs.trigger_sayari == 'true' || github.event.schedule == '30 7 * * 0'
@@ -84,6 +84,9 @@ jobs:
           fi
           if [ -f logs/ADVERSARIAL_HUMAN_30_REPORT.md ]; then
             cat logs/ADVERSARIAL_HUMAN_30_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f logs/HUMAN_60_REPORT.md ]; then
+            cat logs/HUMAN_60_REPORT.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Open GitHub Bug Issue on Failure (D-022)
