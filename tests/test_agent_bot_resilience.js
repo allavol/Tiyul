@@ -1,6 +1,18 @@
 import { AgentBotService, calculateHaversineDistanceKm } from '../src/services/AgentBotService.js';
 import assert from 'node:assert';
 
+// Deterministic offline weather stub so CI never flakes on live rainstorms or Open-Meteo timeouts
+if (typeof globalThis.fetch === 'function') {
+  const _origFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : (input?.url || '');
+    if (/open-meteo\.com|tomorrow\.io|nominatim\.openstreetmap\.org|overpass-api\.de/i.test(url)) {
+      throw new Error('resilience-offline-stub');
+    }
+    return _origFetch(input, init);
+  };
+}
+
 console.log('🧪 Starting AgentBot Resilience & Infinite Loop Prevention Test Suite...\n');
 
 let totalTests = 0;

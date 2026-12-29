@@ -26,6 +26,18 @@ const ASSETS_PATH = path.join(ROOT_DIR, 'assets_db.json');
 const assetsDb = JSON.parse(fs.readFileSync(ASSETS_PATH, 'utf8'));
 const validAssetIds = new Set(assetsDb.map((a) => a.id));
 
+// Deterministic offline weather stub so Bodki latency SLAs and CI never flake on live weather APIs
+if (typeof globalThis.fetch === 'function') {
+  const _origFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : (input?.url || '');
+    if (/open-meteo\.com|tomorrow\.io|nominatim\.openstreetmap\.org|overpass-api\.de/i.test(url)) {
+      throw new Error('bodki-offline-stub');
+    }
+    return _origFetch(input, init);
+  };
+}
+
 /**
  * 8 Human Personas with multiple natural speech-style variants each.
  */
