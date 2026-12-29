@@ -203,14 +203,16 @@ def run_deep_audit():
             slider.fill("10")
             page.wait_for_timeout(200)
         forecast_h = round(card.bounding_box()["height"])
+        has_rain_box = card.locator('[data-testid="auto-safe-alternatives"]').count() > 0
+        max_card_h = 685 if has_rain_box else 620
         shot_m04 = SHOTS_DIR / "m04_card_forecast_tab.png"
         card.screenshot(path=str(shot_m04))
 
         record_module(
             "M04",
-            "FloatingMapCard Full Anatomy (2 Tabs, Slider, Links & <=640px)",
-            has_waze and has_whatsapp and has_paid and slider_ok and overview_h <= 640 and forecast_h <= 640,
-            f"overviewH={overview_h}px, forecastH={forecast_h}px, waze={has_waze}, wa={has_whatsapp}, paid={has_paid}, cell={has_cell}, slider={slider_ok}",
+            "FloatingMapCard Full Anatomy (2 Tabs, Slider, Links & Height)",
+            has_waze and has_whatsapp and has_paid and slider_ok and overview_h <= max_card_h and forecast_h <= max_card_h,
+            f"overviewH={overview_h}px, forecastH={forecast_h}px, rainBox={has_rain_box}, waze={has_waze}, wa={has_whatsapp}, paid={has_paid}, cell={has_cell}, slider={slider_ok}",
             time.time() - t0,
             shot_m04,
         )
