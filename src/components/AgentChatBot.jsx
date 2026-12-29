@@ -666,7 +666,11 @@ export default function AgentChatBot({
                   }`}
                   style={!isBot && isLightMode ? { color: '#FFFFFF' } : undefined}
                 >
-                  <div className={`whitespace-pre-line text-[13px] ${isBot && msg.proposals?.length > 0 ? 'line-clamp-3' : ''}`}>
+                  <div className={`whitespace-pre-line text-[13px] ${
+                    isBot && msg.proposals?.length > 0 && !/⚠️|🌌|💡|🥩|♿|🐕|🛑/.test(msg.text || '')
+                      ? 'line-clamp-3'
+                      : ''
+                  }`}>
                     {renderFormattedText(isBot ? formatBotTextForLang(msg, lang) : formatUserTextForLang(msg, lang))}
                   </div>
 

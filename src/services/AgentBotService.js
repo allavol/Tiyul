@@ -2068,16 +2068,19 @@ export class AgentBotService {
     }
 
     const weatherSource = proposals[0]?.weather?.source || (state.isFarFutureDate ? 'ממוצע היסטורי עונתי ⚠️' : 'Open-Meteo Live');
-    const conflictBanner = state.demographicConflictResolved
+    const childAgeDisplay = state.exactAge ? `בן ${state.exactAge}` : `צעיר (${state.minAgeLabel})`;
+    const conflictLead = state.demographicConflictResolved
       ? (state.conflictReason === 'young_child'
-        ? `\n\n💡 **התחשבות בבטיחות:** זוהה שילוב בין בקשה למסלול אתגרי/מיטיבי לכת לבין ילד צעיר (${state.exactAge ? `גיל ${state.exactAge}` : state.minAgeLabel}). בהתאם לכללי הבטיחות, הותאמו מסלולים בטוחים ומתאימים לגיל הצעיר ביותר בקבוצה (ללא מצוקים, סולמות או עליות קשות).`
-        : '\n\n💡 **התחשבות בבטיחות:** זוהה שילוב בין מטיילים עם צרכי נגישות (סבתא/עגלה/כיסא גלגלים) לרצון באתגר. בהתאם לכללי הבטיחות, נבחרה האוכלוסייה עם המגבלות הגדולות ביותר והוצעו שבילים סלולים, מישוריים ובטוחים לכולם (ללא סולמות, מצוקים או סכנת החלקה).')
+        ? (state.conflictActivity === 'rappelling'
+          ? `⚠️ **לא — סנפלינג (גלישת מצוקים) אינו בטיחותי ואינו מתאים לילד ${childAgeDisplay}** (לרוב מותר מגיל 7–8 ומעלה בלבד עם מדריך מוסמך). במקום זאת, בחרתי **${proposals.length} חלופות מהנות ובטוחות** לגיל ${state.exactAge || state.minAge}+ ב**${state.regionLabel}** (ללא מצוקים או סולמות) — ואם יש בוגרים בקבוצה אפשר לפצל פעילות:`
+          : `⚠️ **התחשבות בבטיחות:** מסלול אתגרי עם מצוקים או סולמות אינו בטיחותי לילד ${childAgeDisplay}. בחרתי במקום זאת **${proposals.length} מסלולים בטוחים ומתאימים** לגיל הצעיר ביותר ב**${state.regionLabel}**:`)
+        : `⚠️ **התחשבות בבטיחות:** זוהה שילוב בין צרכי נגישות (סבתא/עגלה/כיסא גלגלים) לרצון באתגר — בחרתי **${proposals.length} שבילים סלולים, מישוריים ובטוחים לכולם** ב**${state.regionLabel}** (ללא סולמות, מצוקים או סכנת החלקה):`)
       : '';
     const bbqBanner = state.bbqDisclaimer
       ? '\n\n🥩🔥 **הנחיית מנגל ובטיחות אש:** הבערת אש ומנגל אסורה בהחלט בתוך שמורות טבע סגורות ונחלים! האתרים שהוצעו כוללים חניוני נופש ופיקניק מוסדרים של קק"ל המאפשרים הדלקת אש במתקנים ייעודיים בלבד.'
       : '';
-    const nightSafetyBanner = (state.isNightOrEvening || state.concept === 'stargazing')
-      ? '\n\n🌌 **בטיחות תצפית כוכבים וטיול ערב/לילה:** שמורות טבע וגנים לאומיים מגודרים נסגרים לפני השקיעה והכניסה אליהם בלילה אסורה — לכן סיננתי עבורכם אך ורק מצפורים פתוחים, מוקדי שמורת אור הכוכבים וחניוני לילה מוסדרים (ללא נחלים/קניונים). הקפידו על ביגוד חם, פנס אור אדום והישארות ברחבות התצפית והחניון המוסדרות בלבד.'
+    const nightSafetyLead = (state.isNightOrEvening || state.concept === 'stargazing')
+      ? `🌌 **תצפית כוכבים וטיול ערב/לילה:** שמורות טבע מגודרות נסגרות לפני השקיעה והכניסה אליהן בלילה אסורה — לכן סיננתי **${proposals.length} מצפורים פתוחים וחניוני לילה מוסדרים** ב**${state.regionLabel}** (ללא נחלים/קניונים). הקפידו על ביגוד חם ופנס אור אדום:`
       : '';
     const audienceAdapted = state.isSenior || state.minAgeLabel?.includes('קשיש') || state.minAgeLabel?.includes('גיל הזהב')
       ? `מותאם עבור **${state.minAgeLabel}**`
@@ -2095,7 +2098,13 @@ export class AgentBotService {
             : 'הנה אפשרויות חדשות שלא הופיעו קודם 🌿:\n\n')
       : '';
 
-    const introText = `${varietyPrefix}${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}${rainWarning}${dogBanner}${wheelchairBanner}${conflictBanner}${bbqBanner}${nightSafetyBanner}`;
+    const headlineIntro = conflictLead
+      ? `${varietyPrefix}${conflictLead}`
+      : nightSafetyLead
+        ? `${varietyPrefix}${nightSafetyLead}`
+        : `${varietyPrefix}${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}`;
+
+    const introText = `${headlineIntro}${rainWarning}${dogBanner}${wheelchairBanner}${bbqBanner}`;
 
     // Store proposals & update seen IDs in state for follow-up questions and non-repeating pagination
     state.lastProposals = proposals;

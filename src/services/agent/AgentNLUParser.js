@@ -1975,19 +1975,29 @@ export function extractParameters(message, currentState) {
     updated.minAgeLabel = 'מתאים לכולם (0+)';
   }
 
-  // Conflict resolution: intense / hard / adventure request combined with a young child (age <= 5)
+  // Clear stale demographic conflict from prior turn before re-evaluating current message
+  if (updated.demographicConflictResolved && !hasAdventureKeywords && !isIntenseHikeIntent && !isExplicitHardDifficulty) {
+    updated.demographicConflictResolved = false;
+    updated.conflictReason = null;
+    updated.conflictActivity = null;
+  }
+
+  // Conflict resolution: rappelling (age <= 6) or intense/adventure hike (age <= 5) combined with young child
+  const isRappellingMention = /סנפלינג|גלישת מצוקים|גלישה בחבלים/.test(text);
+  const youngChildThreshold = isRappellingMention ? 6 : 5;
   if (
     !updated.demographicConflictResolved &&
-    (hasAdventureKeywords || isIntenseHikeIntent || isExplicitHardDifficulty) &&
+    (isRappellingMention || hasAdventureKeywords || isIntenseHikeIntent || isExplicitHardDifficulty) &&
     youngestChildAge !== null &&
-    youngestChildAge <= 5
+    youngestChildAge <= youngChildThreshold
   ) {
     updated.demographicConflictResolved = true;
     updated.conflictReason = 'young_child';
+    updated.conflictActivity = isRappellingMention ? 'rappelling' : 'adventure';
     updated.difficultyLevel = 'easy';
-    if (updated.feature === 'adventure') {
+    if (updated.feature === 'adventure' || isRappellingMention) {
       updated.feature = 'any';
-      updated.featureLabel = `מסלול משפחתי בטוח לגיל ${youngestChildAge}+ (במקום מסלול אתגרי)`;
+      updated.featureLabel = `מסלול משפחתי בטוח לגיל ${youngestChildAge}+ (במקום ${isRappellingMention ? 'סנפלינג' : 'מסלול אתגרי'})`;
     }
   }
 
