@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_verified_at": "2026-12-28T12:36:17Z",
+  "last_verified_at": "2026-12-29T00:19:45Z",
   "sources": [
     {
       "id": "moh_water",
@@ -44,7 +44,7 @@
       "title_en": "Temporary swimming advisory (Ministry of Health) — verify latest",
       "source_id": "moh_water",
       "source_url": "https://www.gov.il/he/departments/topics/swimming_water",
-      "verified_at": "2026-12-28T12:36:17Z"
+      "verified_at": "2026-12-29T00:19:45Z"
     }
   ]
 }
