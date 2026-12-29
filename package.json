@@ -20,6 +20,7 @@
     "test:e2e": "npx playwright test --grep-invert \"Human 60 Live Browser E2E\" --workers=1 --reporter=list",
     "test:e2e:human60": "npx playwright test tests/human_60_web_mobile.spec.js --workers=1 --reporter=list",
     "test:e2e:all": "npx playwright test --workers=1 --reporter=list",
+    "test:webapp:deep": "python .agents/skills/webapp-testing/scripts/with_server.py --server \"npm run dev\" --port 5173 -- python scripts/webapp_deep_audit.py",
     "test:human60:e2e": "npx playwright test tests/human_60_web_mobile.spec.js --workers=1 --reporter=list",
     "test:prelaunch": "node scripts/prelaunch_runner.mjs",
     "test:prelaunch:prod": "npx playwright test prelaunch/01_prod_smoke.spec.js --config=playwright.prelaunch.config.js",

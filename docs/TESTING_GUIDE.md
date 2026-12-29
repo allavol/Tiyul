@@ -21,8 +21,8 @@
 | **6** | **עומס מקבילי וצייד לופים (`Stress & Loop Fuzzer`, 2,000 תורות)** | `200` משתמשים במקביל (`1,000` תורות עומס, בידוד Sessions, זיכרון Heap, קצב תורות/שנייה) + `100` שיחות כאוס × `10` תורות (`1,000` תורות ציד לופים). | `npm run test:stress`<br>`node scripts/stress_loop_fuzzer.mjs --seed=run-2` | [logs/STRESS_LOOP_REPORT.md](../logs/STRESS_LOOP_REPORT.md) |
 | **7** | **סקילים טקטיים ו-GIS (Python)** | אימות גיאופנס (`Gaza` / שטחי `A/B/C` / גבולות), קליטה סלולרית, נגישות, התראות חיות וגילוי אתרים (`41` בדיקות). | `python -m unittest discover -s tests -p "test_*.py"` | פלט מסוף |
 | **8** | **אימות אמיתות אתרים (`Real-Site Authenticity`)** | מאמת שכל 129 האתרים ב-`assets_db.json` אמיתיים (רט״ג / ויקיפדיה / OSM), ללא כפילויות `<150m` וללא קואורדינטות שבורות. | `npm run verify:sites`<br>`python scripts/verify_real_sites.py --quick` | [logs/SITE_AUTHENTICITY_REPORT.md](../logs/SITE_AUTHENTICITY_REPORT.md) |
-| **9** | **בדיקות דפדפן, מובייל, UX ונגישות (Playwright E2E)** | `27` בדיקות Chromium חיות: דסקטופ (`1280×800`), מובייל (`390×844`), `WCAG 2.1 AA (axe-core)`, `UI-01/02/03` (`<=600px`), `What-If`, `UX-01..UX-10`, `#48`, `GA4 Privacy` ו-`Network Chaos`. | `npx playwright test --workers=1 --reporter=list` | `playwright-report/` |
-| **10** | **ביקורת UI ממוקדת של בודקי (Playwright)** | סרגל עליון, כרטיס Option B, תחזית ושעות, Light/Dark, HE/EN ושינויי כיוון בצ׳אט בדפדפן. | `npx playwright test tests/bodki_ui_full_audit.spec.js --workers=1 --reporter=list` | פלט מסוף |
+| **9** | **בדיקות דפדפן, מובייל, UX ונגישות (Playwright E2E)** | `29` בדיקות Chromium חיות (ללא `Human-60` הכבדה): דסקטופ (`1280×800`), מובייל (`390×844`), `WCAG 2.1 AA (axe-core)`, `UI-01/02/03`, `What-If`, `UX-01..UX-10`, `#48`, `#49`, `#50`, `GA4 Privacy` ו-`Network Chaos`. | `npm run test:e2e` *(או מלא כולל Human-60: `npm run test:e2e:all`)* | `playwright-report/` |
+| **10** | **ביקורת עומק ויזואלית — `webapp-testing` Deep Audit *(Upon Demand)*** | סט רחב בן **12 מודולים** (`M01–M12`) המופעל דרך סקיל `webapp-testing` של Anthropic (`with_server.py` + Python Playwright): סריקת DOM/נגישות, אשכולות מפה, כל המסננים, כרטיס האתר + טאב תחזית, Light/Dark, גשם/מקלטים (`#50`), `What-If`, זיכרון+מועדפים+דיווח שטח (`F13/F17/F19`), תצפית כוכבים (`#49`), Guardrails, אנגלית LTR ומסע מובייל מלא + צילומי מסך. **לא רץ אוטומטית ב-CI** — רק לפי דרישה. | `npm run test:webapp:deep` | [logs/WEBAPP_DEEP_AUDIT_REPORT.md](../logs/WEBAPP_DEEP_AUDIT_REPORT.md) + `logs/webapp_deep_screenshots/` |
 | **11** | **בניית ייצור (Vite PWA Build)** | מוודא שהאפליקציה, ה-Web Workers וה-Service Worker נבנים ללא שגיאות. | `npm run build` | `dist/` |
 | **12** | **אוטומציה בענן (GitHub Actions `$0`)** | מריץ אוטומטית CI + פריסה בכל דחיפה ל-`main` ([ci.yml](../.github/workflows/ci.yml)), ובדיקות מתחלפות + אימות אתרים + Fuzzer פעמיים בשבוע ([baal-continuous-qa.yml](../.github/workflows/baal-continuous-qa.yml)). | לשונית **Actions** ב-GitHub או `gh workflow run baal-continuous-qa.yml` | GitHub Step Summary + Issues אוטומטיים |
 
@@ -87,6 +87,32 @@ npm run test:prelaunch
 | **PL-3** | **תנאי שטח (`Slow 3G` + `Offline PWA`)** | מריצה מול `vite preview` (Production Build): מודדת טעינה ב-`Slow 3G`, מוודאת ש-`webllmWorker` (`6.1MB`) לא יורד ברקע, מאמתת `Service Worker` וטעינת עמוד + עבודת הבוט במצב `Offline` מלא. | `npm run test:prelaunch:field` | `logs/prelaunch_03_field_pwa.json` |
 | **PL-4** | **סריקת 129 אתרים — תמונות, מקור רשמי ו-Waze** | סריקה מקבילית (Read-Only) לכל 129 האתרים ב-`assets_db.json`: זמינות HTTP לתמונות, קישורי מקור רשמי (`parks.org.il`/קק״ל/ויקיפדיה) ותקינות קואורדינטות Waze בישראל. | `npm run test:prelaunch:links` | `logs/prelaunch_04_links.json` |
 | **PL-5** | **שיתוף Open Graph, פרטיות GA4 ואבטחה** | מאמתת תגיות `og:title/description/image` + `og-preview.png` לוואטסאפ/לינקדאין, בודקת `0` בקשות `GA4` לפני הסכמה, ובודקת עמידות ל-XSS ב-URL ובצ׳אט ול-`localStorage` מושחת. | `npm run test:prelaunch:share-sec` | `logs/prelaunch_05_share_sec.json` |
+
+---
+
+## ביקורת עומק ויזואלית לפי דרישה (`webapp-testing` Deep Audit — Upon Demand)
+
+> סוויטה זו מבוססת על סקיל [webapp-testing](../.agents/skills/webapp-testing/SKILL.md) של Anthropic (`scripts/with_server.py` + Python `sync_playwright`).  
+> היא **אינה** רצה בכל תיקון רגיל (כדי לשמור על המסלול המהיר של ~30–60 שנ׳), אלא מופעלת **לפי דרישה (`Upon Demand`)** לפני שחרור גרסה או אחרי שינויי UI רחבים.
+
+### פקודת הרצה:
+```powershell
+npm run test:webapp:deep
+```
+
+### 12 המודולים שנבדקים (`scripts/webapp_deep_audit.py`):
+- **M01:** פתיחה בדסקטופ (`1280×800`), סריקת DOM, אפס כפתורים ללא תווית נגישות (`aria-label`), תאריך ישראלי `DD/MM/YYYY`, אריחי מפה ואפס overflow.
+- **M02:** אשכולות מפה אזוריים → לחיצה → פירוק לסיכות בודדות.
+- **M03:** סרגל המסננים העליון, קפסולת סינון (`הכל / מים / עגלות`) ואיפוס מלא.
+- **M04:** אנטומיית כרטיס האתר (`FloatingMapCard`) — 2 טאבים, סליידר שעות, `Waze`, `WhatsApp`, קישור תשלום, קליטה סלולרית וגובה `≤640px`.
+- **M05:** מעבר Light / Dark Mode וצילום מסך לאימות ניגודיות.
+- **M06:** כרטיס אתר בגשם (`Issue #50`) — ניסוח ענבר אמין, חלופות `Safe Haven` בלבד ואפס לולאה.
+- **M07:** סימולציית חירום `What-If` — באנר מפה, קו מקווקו, באנר בכרטיס וכפתור חזרה לאתר המקורי.
+- **M08:** זיכרון משפחתי (`הייתי` + מודאל זיכרון `F17`), מועדפים (`F13`), דיווח שטח ב-3 לחיצות (`F19`) ושמירה אחרי ריענון.
+- **M09:** תצפית כוכבים + `"אפשר להיכנס לשמורה בלילה?"` + מעבר לטיול מים בצפון (`Issue #49`).
+- **M10:** Guardrails בדפדפן חי — חסימת קניון לילה, חו״ל ו-Prompt Injection.
+- **M11:** ממשק מלא באנגלית (`?lang=en` LTR), `What-If` ואפס כפתורי `"Explore Option"` גנריים.
+- **M12:** מובייל נקי (`390×844`, `localStorage` ריק) — פתיחה נקייה, `Bottom-Sheet` מסננים, צ׳אט → כרטיס, מצב הצצה (`Peek`) ו-`What-If` על המפה.
 
 ---
 
