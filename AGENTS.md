@@ -46,15 +46,18 @@ To ensure code quality, regression prevention, and zero broken production states
    - הסוכן לא יציג שאלות אישור (Confirmation Modals / Prompts) ולא יעצור את הזרימה עבור אישורי קבצים.
 4. **ביצוע יזום ופרואקטיבי**:
    הסוכן יבצע שינויים בקוד, יריץ בדיקות, יעדכן מסמכים, ויקדם את מפת הדרכים (Sprints) ברצף עד להשלמה.
-5. **חובת עדכון אוטונומי של כל סוויטות הבדיקות (Mandatory Autonomous Test Maintenance)**:
-   - בכל שינוי קוד, לוגיקה, אלגוריתמיקה או ממשק משתמש (UI), **סוכן BAAL מחויב לעדכן את קובצי הבדיקות באופן אוטונומי ומיידי**, ללא צורך בהנחיה או הוראה מהמשתמש.
-   - אסור להשאיר בדיקות שבורות או סלקטורים ישנים.
-   - סוכן BAAL מחויב להריץ ולוודא 100% מעבר בכל 6 סוויטות הבדיקות + Build:
+5. **חובת עדכון אוטונומי של הבדיקות ומסלול אימות דו-שכבתי (Fast vs. Full QA)**:
+   - בכל שינוי קוד, לוגיקה, אלגוריתמיקה או ממשק משתמש (UI), **סוכן BAAL מחויב לעדכן את קובצי הבדיקות באופן אוטונומי ומיידי**, ללא צורך בהנחיה מהמשתמש. אסור להשאיר בדיקות שבורות או סלקטורים ישנים.
+   - **⚡ מסלול מהיר — ברירת מחדל לכל תיקון באג / UI / שינוי ממוקד (~30–60 שנ׳ מקומית):**
+     1. בדיקת Unit ממוקדת לשינוי (`npx vitest run <file>`) — ובשינוי UI גם בדיקת Playwright ממוקדת (`npx playwright test -g "<pattern>" --workers=1`).
+     2. `npm run build` — בניית Vite/PWA ללא שגיאות.
+     3. דחיפה ואימות ירוק ב-GitHub Actions בענן (`CI Quality Gate` + `Browser E2E` מריצים את כל שאר הסוויטות אוטומטית).
+   - **🛡️ מסלול מלא — לשינויי ליבה במנוע NLU, לפני שחרור גרסה, או לפי בקשה מפורשת:**
      1. `npm test` — בדיקות יחידה ואינטגרציה (Vitest)
-     2. `npm run test:resilience` — עמידות סוכן ומניעת לולאות (Node)
-     3. `npm run test:bodki` — בודקי v2 (18 פרסונות אנושיות, 60 תורות, Guardrails, Toxicity, Latency SLA)
-     4. `python -m unittest discover -s tests -p "test_*.py"` — סקילים טקטיים ואבטחת GIS (Python)
-     5. `npx playwright test --reporter=list` — בדיקות דפדפן, מובייל `390×844`, WCAG 2.1 AA ו-E2E (Playwright)
+     2. `npm run test:resilience` ו-`npm run test:bodki` — עמידות סוכן ובודקי v2
+     3. `python -m unittest discover -s tests -p "test_*.py"` — סקילים טקטיים ואבטחת GIS (Python)
+     4. `npm run test:e2e` — בדיקות דפדפן, מובייל `390×844` ו-WCAG 2.1 AA (ללא `Human-60` הכבדה)
+     5. לפי צורך: `npm run test:e2e:human60` (`WEB-30`/`MOBILE-30`), `npm run test:adversarial30`, `npm run test:stress`, `npm run test:prelaunch`
      6. `npm run build` — בניית Vite/PWA ללא שגיאות
    - **כלל אפס-רגרסיות (`D-022`)**: כל באג שמתגלה בולידציה חיה נרשם מיידית כ-GitHub Bug Issue ב-`allavol/Tiyul` ונוספת עבורו בדיקת רגרסיה קבועה (Unit + Playwright E2E) בסוויטות הבדיקה!
 6. **שבירת לולאות אינסופיות (Infinite Loop Breaker)**:
