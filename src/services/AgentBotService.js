@@ -62,6 +62,7 @@ import {
   isDesertFloodInquiry,
   isFeeInquiry,
   isReceptionInquiry,
+  isNightReservePolicyInquiry,
   isRejectionOrMoreIntent
 } from './agent/AgentNLUParser.js';
 
@@ -110,6 +111,7 @@ export class AgentBotService {
       dogWarning: false,     // pet dog restriction warning flag
       serviceDog: false,     // certified service/guide dog legally permitted flag
       freeOnly: false,       // free-entry only filter flag
+      isNightOrEvening: false, // evening / night / stargazing filter flag (excludes sunset-closed reserves)
       isFarFutureDate: false,
       farFutureConfirmed: false,
       diffDays: null,
@@ -894,6 +896,37 @@ export class AgentBotService {
       };
     }
 
+    // 1.46 Night Reserve Entry Policy Inquiry (Issue #49: "אפשר להיכנס לשמורה בלילה?")
+    if (isNightReservePolicyInquiry(message)) {
+      const safeNightIds = new Set([803, 706, 805, 705, 502, 801]);
+      const nightProposals = assetsData
+        .filter((s) => safeNightIds.has(s.id))
+        .slice(0, 3)
+        .map((s) => ({
+          ...s,
+          _matchReasons: ['🌌 פתוח לתצפית כוכבים/לילה', '🚗 גישה מוסדרת', `✅ גיל ${s.min_age ?? 0}+`],
+          matchRationale: `${s.name} — אתר פתוח/חניון לילה מוסדר מחוץ לשמורות המגודרות שנסגרות בשקיעה`,
+        }));
+      return {
+        text: `🌙 תשובה ישירה לגבי כניסה לשמורות טבע בלילה:\n\n❌ לא — שמורות טבע וגנים לאומיים מגודרים של רט״ג (כגון תל דן, עין גדי, מצדה וקיסריה) נסגרים שעה לפני השקיעה (16:00–17:00), והכניסה אליהם בלילה אסורה על פי חוק מטעמי בטיחות ושמירה על חיות הבר.\n\n✅ איפה כן מותר ובטוח לטייל בערב ולצפות בכוכבים?\n• שמורת אור הכוכבים הבינלאומית מכתש רמון — רחבות תצפית פתוחות ונגישות ברכב (הר רמון/קרני רמון, פארק צבעי מכתש רמון והמנסרה).\n• חניוני לילה מוסדרים של רט״ג וקק״ל (כגון חאן סהרונים, בורות לוץ וחניון לילה שקף ביער יתיר).\n\n💡 הקפידו על ביגוד חם, פנס אור אדום והישארות ברחבות התצפית או בחניון הלילה המוסדר בלבד.`,
+        state: {
+          ...currentState,
+          isNightOrEvening: true,
+          concept: 'stargazing',
+          region: currentState.region || 'south',
+          regionLabel: currentState.regionLabel || 'מכתש רמון, הנגב והדרום (שמורת אור הכוכבים)',
+          lastProposals: nightProposals,
+        },
+        options: [
+          { label: '🌌 תצפית כוכבים במכתש רמון', value: 'תצפית כוכבים במכתש רמון לילד בן 7' },
+          { label: '🏕️ חניון לילה מוסדר בדרום', value: 'מחפש חניון לילה מוסדר בדרום' },
+          { label: '☀️ טיול יום רגיל בצפון', value: 'מחפש טיול יום עם מים בצפון למחר' },
+        ],
+        proposals: nightProposals,
+        toolActivity: '🌙 מדיניות בטיחות לילה בשמורות • הוצגו אתרי תצפית פתוחים וחניוני לילה מוסדרים בלבד',
+      };
+    }
+
     // 1.48 Check for explicit requested site / stream entity
     const isWhatIfOrCrisisQuery = (
       text.includes('מה אם') || text.includes('what if') || text.includes('מה עושים אם') ||
@@ -1552,6 +1585,7 @@ export class AgentBotService {
         freshExtraction.concept ||
         freshExtraction.excludeWater ||
         (freshExtraction.freeOnly && !currentState.freeOnly) ||
+        (freshExtraction.isNightOrEvening !== currentState.isNightOrEvening) ||
         (!currentState.dogWarning && state.dogWarning) ||
         (!currentState.serviceDog && state.serviceDog) ||
         (!currentState.specialNeeds && state.specialNeeds) ||
@@ -1651,9 +1685,58 @@ export class AgentBotService {
     delete state._isRejectionTurn;
     delete state._isStrongReset;
 
+    const isAllowedForNightOrStargazing = (site) => {
+      const name = String(site.name || '').toLowerCase();
+      const feeStr = String(site.entry_fee || '').toLowerCase();
+      const typesStr = ((site.type || []).join(' ') + ' ' + (site.category || '')).toLowerCase();
+
+      // Explicit safe open-sky stargazing / official night campground sites (always permitted at night)
+      const VERIFIED_NIGHT_OPEN_IDS = new Set([803, 706, 805, 705, 502, 801, 709, 209, 213, 304, 632]);
+      if (VERIFIED_NIGHT_OPEN_IDS.has(Number(site.id))) return true;
+
+      // Hard-reject gated / paid INPA reserves & national parks (close 1h before sunset)
+      if (feeStr && !feeStr.includes('חינם') && !feeStr.includes('free') && (feeStr.includes('תשלום') || feeStr.includes('paid') || feeStr.includes('מטמון'))) {
+        return false;
+      }
+      if (name.includes('שמורת טבע') || name.includes('גן לאומי')) {
+        return false;
+      }
+
+      // Hard-reject canyons, streams, springs, caves & water trails (dangerous in darkness)
+      if (
+        site.category === 'water' ||
+        isWaterAsset(site) ||
+        name.includes('נחל') ||
+        name.includes('קניון') ||
+        name.includes('מעיין') ||
+        name.includes('עין ') ||
+        name.includes('מער') ||
+        typesStr.includes('קניון') ||
+        typesStr.includes('סולמות') ||
+        typesStr.includes('סנפלינג')
+      ) {
+        return false;
+      }
+
+      // Allow only open viewpoints, night campgrounds, or field schools
+      return (
+        typesStr.includes('חניון לילה') ||
+        typesStr.includes('מצפור') ||
+        typesStr.includes('תצפית') ||
+        typesStr.includes('מכתש') ||
+        name.includes('מצפור') ||
+        name.includes('תצפית') ||
+        name.includes('חניון לילה') ||
+        name.includes('בית ספר שדה')
+      );
+    };
+
     const matchesSafetyAndWater = (site) => {
       if (site.min_age > targetAge) return false;
       if (targetAge === 0 && !site.stroller_accessible && site.min_age > 0) return false;
+      if (state.isNightOrEvening || state.concept === 'stargazing') {
+        if (!isAllowedForNightOrStargazing(site)) return false;
+      }
       if (state.freeOnly) {
         const feeStr = String(site.entry_fee || '').toLowerCase();
         if (feeStr && !feeStr.includes('חינם') && !feeStr.includes('free') && (feeStr.includes('תשלום') || feeStr.includes('paid') || feeStr.includes('מטמון'))) {
@@ -1993,6 +2076,9 @@ export class AgentBotService {
     const bbqBanner = state.bbqDisclaimer
       ? '\n\n🥩🔥 **הנחיית מנגל ובטיחות אש:** הבערת אש ומנגל אסורה בהחלט בתוך שמורות טבע סגורות ונחלים! האתרים שהוצעו כוללים חניוני נופש ופיקניק מוסדרים של קק"ל המאפשרים הדלקת אש במתקנים ייעודיים בלבד.'
       : '';
+    const nightSafetyBanner = (state.isNightOrEvening || state.concept === 'stargazing')
+      ? '\n\n🌌 **בטיחות תצפית כוכבים וטיול ערב/לילה:** שמורות טבע וגנים לאומיים מגודרים נסגרים לפני השקיעה והכניסה אליהם בלילה אסורה — לכן סיננתי עבורכם אך ורק מצפורים פתוחים, מוקדי שמורת אור הכוכבים וחניוני לילה מוסדרים (ללא נחלים/קניונים). הקפידו על ביגוד חם, פנס אור אדום והישארות ברחבות התצפית והחניון המוסדרות בלבד.'
+      : '';
     const audienceAdapted = state.isSenior || state.minAgeLabel?.includes('קשיש') || state.minAgeLabel?.includes('גיל הזהב')
       ? `מותאם עבור **${state.minAgeLabel}**`
       : `מותאם לגילאי **${state.minAgeLabel}**`;
@@ -2009,7 +2095,7 @@ export class AgentBotService {
             : 'הנה אפשרויות חדשות שלא הופיעו קודם 🌿:\n\n')
       : '';
 
-    const introText = `${varietyPrefix}${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}${rainWarning}${dogBanner}${wheelchairBanner}${conflictBanner}${bbqBanner}`;
+    const introText = `${varietyPrefix}${cityNotice}מצאתי עבורכם **${proposals.length} מסלולים נהדרים** המתאימים בדיוק להעדפות שלכם עבור **${state.timingLabel}** ב**${state.regionLabel}** (${audienceAdapted}):\n\n${weatherNotice}${rainWarning}${dogBanner}${wheelchairBanner}${conflictBanner}${bbqBanner}${nightSafetyBanner}`;
 
     // Store proposals & update seen IDs in state for follow-up questions and non-repeating pagination
     state.lastProposals = proposals;
