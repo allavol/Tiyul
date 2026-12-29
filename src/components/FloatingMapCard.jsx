@@ -72,6 +72,7 @@ export default function FloatingMapCard({
   const [originCity, setOriginCityState] = useState(() => getOriginCity());
   const [alternatives, setAlternatives] = useState([]);
   const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [alertCheck, setAlertCheck] = useState({ loading: true, result: null });
   const [cellular, setCellular] = useState(null);
   const [visited, setVisited] = useState(() => isSiteVisited(asset?.id));
@@ -91,6 +92,7 @@ export default function FloatingMapCard({
   // Reset transient states when switching sites & run non-blocking live alerts + cellular check (F18 + F20)
   useEffect(() => {
     setImgFailed(false);
+    setImgLoaded(false);
     setLiveDays(null);
     setActiveTab('overview');
     setShowCityPicker(false);
@@ -711,13 +713,29 @@ export default function FloatingMapCard({
 
         if (photoUrl && !imgFailed) {
           return (
-            <div className="mx-3.5 mb-1.5 h-[108px] sm:h-[94px] rounded-xl overflow-hidden bg-slate-900 relative flex-shrink-0">
+            <div
+              className="mx-3.5 mb-1.5 h-[108px] sm:h-[94px] rounded-xl overflow-hidden relative flex-shrink-0"
+              style={{ background: hero.gradient }}
+            >
+              {/* Regional gradient & silhouette placeholder visible immediately while photo loads */}
+              {!imgLoaded && (
+                <svg
+                  viewBox="0 0 400 110"
+                  preserveAspectRatio="none"
+                  className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <path d={hero.silhouette} fill="#0f172a" />
+                </svg>
+              )}
               <img
                 src={photoUrl}
                 alt={getAssetDisplayName(asset, lang)}
-                className="w-full h-full object-cover"
-                loading="lazy"
+                className={`w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
+                onLoad={() => setImgLoaded(true)}
                 onError={() => setImgFailed(true)}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 pointer-events-none" />
