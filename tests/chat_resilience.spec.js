@@ -48,14 +48,14 @@ test.describe('Agent Chatbot Resilience & Loop Prevention Tests', () => {
       await expect(input).toBeEnabled({ timeout: 10000 });
     }
 
-    // After the last message (with 4 valid parameters), verify that proposal cards appear!
-    await page.waitForSelector('button:has-text("הצג במפה")', { timeout: 15000 });
-    const proposalButtons = page.locator('button:has-text("הצג במפה")');
-    const count = await proposalButtons.count();
+    // After the last message (with 4 valid parameters), verify that proposal rows appear!
+    await page.waitForSelector('[data-testid="chat-proposal-row"]', { timeout: 15000 });
+    const proposalRows = page.locator('[data-testid="chat-proposal-row"]');
+    const count = await proposalRows.count();
     expect(count).toBeGreaterThanOrEqual(1);
 
-    // Click "הצג במפה" on the first proposal
-    await proposalButtons.first().click();
+    // Click the first proposal row to open it on the map
+    await proposalRows.first().click();
     await page.waitForTimeout(1000);
   });
 

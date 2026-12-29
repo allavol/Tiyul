@@ -100,7 +100,7 @@ test.describe('Phase 2 Quality Engineering Suite: Responsive, Mobile 390px, WCAG
     await input.fill('טיול מים בצפון למחר עם ילד בן 6');
     await sendBtn.click();
 
-    await expect(page.locator('button:has-text("הצג במפה")').first()).toBeVisible({ timeout: 12000 });
+    await expect(page.locator('[data-testid="chat-proposal-row"]').first()).toBeVisible({ timeout: 12000 });
     expect(pageErrors).toEqual([]);
   });
 

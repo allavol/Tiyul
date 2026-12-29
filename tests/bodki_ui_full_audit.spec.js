@@ -124,7 +124,7 @@ test.describe('Bodki v2 Full UI & Performance Audit — Every Control, Filter, C
     const t1 = Date.now();
     await input.fill('טיול מים בצפון למחר עם ילד בן 4');
     await sendBtn.click();
-    await expect(page.locator('button:has-text("הצג במפה")').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="chat-proposal-row"]').first()).toBeVisible({ timeout: 10000 });
     const turn1Ms = Date.now() - t1;
     expect(turn1Ms).toBeLessThan(6000);
 
