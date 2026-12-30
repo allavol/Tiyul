@@ -35,7 +35,7 @@ const assets = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
 const KNOWN_AREA_C_IDS = new Set([113, 211, 859, 860, 863, 915]);
 
 // Removed phantom / fictional / synthetic / duplicate IDs that must never re-enter catalog
-const FORBIDDEN_PHANTOM_IDS = new Set([205, 602, 604, 874, 877, 878, 883]);
+const FORBIDDEN_PHANTOM_IDS = new Set([205, 602, 604, 874, 877, 878, 883, 913]);
 
 // Verified desert canyons & flash-flood wadis that MUST carry a flood vulnerability tag
 const FLASH_FLOOD_CANYON_RE = /נחל ברק|נחל ערוד|נחל ארדון|פרסת נקרות|נחל צין|עין עבדת|נחל דרגה|נחל אוג|עין גדי|עין בוקק|נחל משמר|נחל צאלים|נחל חצרה|נחל גוב|נחל תמר/;

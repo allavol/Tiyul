@@ -164,7 +164,7 @@ class TestAccessibilityData(unittest.TestCase):
         if json_path.exists():
             real_data = json.loads(json_path.read_text(encoding="utf-8"))
             self.assertEqual(real_data.get("schema_version"), 1)
-            self.assertGreaterEqual(len(real_data.get("sites", {})), 115)
+            self.assertGreaterEqual(len(real_data.get("sites", {})), 140)
             for sid, info in real_data["sites"].items():
                 self.assertIn(info["wheelchair"], fad.VALID_WHEELCHAIR_VALUES)
                 self.assertIn(info["source"], ("osm", "gov+osm", "none"))

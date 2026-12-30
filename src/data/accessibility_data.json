@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-23T12:56:40Z",
+  "fetched_at": "2026-12-30T16:58:21Z",
   "proximity_radius_m": 600,
   "sources": {
     "osm": {
@@ -20,16 +20,16 @@
     "official_verification_url": "https://www.parks.org.il/"
   },
   "stats": {
-    "total_sites": 129,
-    "wheelchair_yes": 2,
-    "wheelchair_limited": 3,
-    "wheelchair_no": 5,
-    "wheelchair_unverified": 119,
-    "disabled_parking_true": 4,
-    "accessible_toilets_true": 7,
-    "sites_with_surface_tags": 71,
-    "sites_with_dog_hazard_tags": 62,
-    "sites_with_any_osm_tag": 86,
+    "total_sites": 140,
+    "wheelchair_yes": 4,
+    "wheelchair_limited": 4,
+    "wheelchair_no": 3,
+    "wheelchair_unverified": 129,
+    "disabled_parking_true": 6,
+    "accessible_toilets_true": 8,
+    "sites_with_surface_tags": 85,
+    "sites_with_dog_hazard_tags": 74,
+    "sites_with_any_osm_tag": 101,
     "batches_succeeded": 13,
     "batches_failed": 0
   },
@@ -1354,15 +1354,6 @@
       "source": "none",
       "wheelchair_evidence": null
     },
-    "913": {
-      "wheelchair": "unverified",
-      "disabled_parking": null,
-      "accessible_toilets": null,
-      "surface": [],
-      "physical_hazards_for_dogs": [],
-      "source": "none",
-      "wheelchair_evidence": null
-    },
     "914": {
       "wheelchair": "unverified",
       "disabled_parking": null,
@@ -1443,6 +1434,342 @@
       "surface": [],
       "physical_hazards_for_dogs": [],
       "source": "none",
+      "wheelchair_evidence": null
+    },
+    "951": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "asphalt",
+        "dirt",
+        "gravel"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "952": {
+      "wheelchair": "unverified",
+      "disabled_parking": true,
+      "accessible_toilets": null,
+      "surface": [
+        "gravel",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "953": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "asphalt",
+        "compacted",
+        "ground",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "954": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "concrete"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "955": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "ground",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "956": {
+      "wheelchair": "yes",
+      "disabled_parking": null,
+      "accessible_toilets": true,
+      "surface": [
+        "asphalt",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM tourism=zoo (חי-בר כרמל) @ 209m"
+    },
+    "957": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "958": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "959": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "asphalt",
+        "compacted",
+        "dirt",
+        "gravel",
+        "ground",
+        "paved",
+        "paving_stones",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "960": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "961": {
+      "wheelchair": "yes",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "compacted",
+        "dirt"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM tourism=museum (בית הרצל) @ 102m"
+    },
+    "962": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "963": {
+      "wheelchair": "unverified",
+      "disabled_parking": true,
+      "accessible_toilets": null,
+      "surface": [
+        "asphalt",
+        "ground",
+        "unpaved",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "964": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "dirt",
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "965": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "asphalt",
+        "concrete",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "966": {
+      "wheelchair": "limited",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "concrete",
+        "paved"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff",
+        "ford",
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": "OSM highway=footway @ 48m"
+    },
+    "967": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "paved",
+        "wood"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "968": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "pebblestone"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "969": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "concrete",
+        "gravel",
+        "ground"
+      ],
+      "physical_hazards_for_dogs": [
+        "steps"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "970": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [],
+      "source": "none",
+      "wheelchair_evidence": null
+    },
+    "971": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "972": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [],
+      "physical_hazards_for_dogs": [],
+      "source": "none",
+      "wheelchair_evidence": null
+    },
+    "973": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "dirt"
+      ],
+      "physical_hazards_for_dogs": [
+        "ford"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "974": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": false,
+      "surface": [
+        "paving_stones",
+        "sand"
+      ],
+      "physical_hazards_for_dogs": [
+        "cliff"
+      ],
+      "source": "osm",
+      "wheelchair_evidence": null
+    },
+    "975": {
+      "wheelchair": "unverified",
+      "disabled_parking": null,
+      "accessible_toilets": null,
+      "surface": [
+        "gravel",
+        "unpaved"
+      ],
+      "physical_hazards_for_dogs": [],
+      "source": "osm",
       "wheelchair_evidence": null
     }
   }

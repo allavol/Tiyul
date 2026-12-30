@@ -75,7 +75,7 @@ describe('F13 (#14) & F12 (#11): Local Favorites, WhatsApp Share, ?site= Deep-Li
 
   it('ensures 100% of sites in assets_db.json have factual English descriptions (description_en)', () => {
     const assetsDb = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'assets_db.json'), 'utf8'));
-    expect(assetsDb.length).toBeGreaterThanOrEqual(116);
+    expect(assetsDb.length).toBeGreaterThanOrEqual(140);
     const missing = assetsDb.filter((a) => !a.description_en || a.description_en.trim().length < 15);
     expect(missing).toEqual([]);
   });
