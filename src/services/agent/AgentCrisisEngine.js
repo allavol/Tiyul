@@ -67,7 +67,7 @@ export function getSiteHazardScenario(site) {
   // 2. Extreme heat: Desert, Arava, Craters, cliffs
   if (
     sGroup === 'south' ||
-    sVulns.includes('חום') ||
+    /(?:^|[^\u0590-\u05FF])(?:עומס\s*)?חום|שרב|heat/i.test(sVulns) ||
     sName.includes('מצדה') ||
     sName.includes('רמון') ||
     sName.includes('יהב') ||
@@ -347,7 +347,7 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
   if (!nearestHaven) {
     if (hazardType === 'heat') {
       nearestHaven = assetsData.find((a) => a.id === 502) || assetsData.find((a) => a.id === 105) || {
-        name: 'חניון לילה שקף - יער יתיר (קק״ל)',
+        name: 'יער יתיר - חניוני קק״ל ובית היערן',
         id: 502,
         lat: 31.348,
         lng: 35.064,

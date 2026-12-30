@@ -62,11 +62,15 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
     reasons.push(types.includes('חניון לילה') ? '🏕️ חניון לילה מוסדר' : '🌌 תצפית כוכבים');
   }
 
-  // Seasonal bat-cave closure note (e.g., #912 Twins Cave closed Nov–Mar)
+  // Seasonal closure note (e.g., #912 Twins Cave closed Nov–Mar; #855 Ein Tayasim Aug–Oct fallow deer season)
   if (Array.isArray(site.closed_months) && site.closed_months.length > 0) {
     const tripMonth = state.targetMonth || (new Date().getMonth() + 1);
     if (site.closed_months.includes(tripMonth)) {
-      reasons.push('🦇 המערה סגורה בחורף (שביל חיצוני פתוח)');
+      reasons.push(
+        site.id === 912
+          ? '🦇 המערה סגורה בחורף (שביל חיצוני פתוח)'
+          : '⚠️ סגירה עונתית בחודש זה (שמירת טבע)'
+      );
     }
   } else if ((state.concept === 'cool_haven' || raw.includes('קריר') || raw.includes('מערה')) && (types.includes('מער') || site.name.includes('גוברין') || site.category === 'safe_haven')) {
     reasons.push('❄️ מערה קרירה');

@@ -8,7 +8,7 @@ import {
 
 describe('F07: 100% Site Card Visual Cover (Photo + Region Hero Fallback) (#10)', () => {
   it('provides a valid photo URL or curated region hero theme for 100% of all sites', () => {
-    expect(assetsData.length).toBeGreaterThanOrEqual(124);
+    expect(assetsData.length).toBeGreaterThanOrEqual(116);
 
     let photoCount = 0;
     let fallbackCount = 0;

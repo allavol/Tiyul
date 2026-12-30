@@ -1,10 +1,10 @@
 {
   "generated_at": "2026-12-24T11:00:16.494066+00:00",
-  "total_assets": 124,
+  "total_assets": 117,
   "counts": {
     "official": 32,
-    "wikipedia": 62,
-    "missing": 30
+    "wikipedia": 59,
+    "missing": 26
   },
   "sites": {
     "101": {
@@ -139,18 +139,6 @@
       "via": "he.wikipedia:נילי דגן",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%A0%D7%99%D7%9C%D7%99_%D7%93%D7%92%D7%9F"
     },
-    "113": {
-      "site_id": 113,
-      "name": "בית הקשתות (עמק איילון ומבוא חורון)",
-      "authority_id": "IAA-113",
-      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%94%D7%A7%D7%A9%D7%AA%D7%95%D7%AA",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:בית הקשתות",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%94%D7%A7%D7%A9%D7%AA%D7%95%D7%AA"
-    },
     "201": {
       "site_id": 201,
       "name": "בית ספר שדה חרמון",
@@ -199,18 +187,6 @@
       "via": "he.wikipedia:בית ספר שדה אכזיב",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%A1%D7%A4%D7%A8_%D7%A9%D7%93%D7%94_%D7%90%D7%9B%D7%96%D7%99%D7%91"
     },
-    "205": {
-      "site_id": 205,
-      "name": "בית ספר שדה כרמל",
-      "authority_id": "SPNI-205",
-      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%A1%D7%A4%D7%A8_%D7%A9%D7%93%D7%94_%D7%9B%D7%A8%D7%9E%D7%9C",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:בית ספר שדה כרמל",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%A1%D7%A4%D7%A8_%D7%A9%D7%93%D7%94_%D7%9B%D7%A8%D7%9E%D7%9C"
-    },
     "206": {
       "site_id": 206,
       "name": "בית ספר שדה חוף הכרמל - מעגן מיכאל",
@@ -248,7 +224,7 @@
     },
     "210": {
       "site_id": 210,
-      "name": "בית ספר שדה אילת ופארק הצפרות",
+      "name": "בית ספר שדה אילת (חוף אלמוגים)",
       "authority_id": "SPNI-210",
       "url": "https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%9C%D7%AA",
       "source_type": "wikipedia",
@@ -272,7 +248,7 @@
     },
     "213": {
       "site_id": 213,
-      "name": "מרכז שדה בוקר",
+      "name": "בית ספר שדה שדה בוקר (מדרשת בן-גוריון)",
       "authority_id": "SPNI-213",
       "url": "http://survey.antiquities.org.il/index.html#/MapSurvey/66/site/13324",
       "source_type": "official",
@@ -426,18 +402,6 @@
       "via": "he.wikipedia:עמק השלום",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%A2%D7%9E%D7%A7_%D7%94%D7%A9%D7%9C%D7%95%D7%9D"
     },
-    "604": {
-      "site_id": 604,
-      "name": "שביל דרך המטעים - בקעת הנדיב ואלונה",
-      "authority_id": "AGRI-TRAIL-604",
-      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%98%D7%A2_(%D7%9E%D7%95%D7%A9%D7%91)",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:מטע (מושב)",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%9E%D7%98%D7%A2_(%D7%9E%D7%95%D7%A9%D7%91)"
-    },
     "612": {
       "site_id": 612,
       "name": "שביל נחל אלכסנדר וגשר הצבים (שביל ישראל)",
@@ -488,7 +452,7 @@
     },
     "623": {
       "site_id": 623,
-      "name": "חורבת מדרס ומערות המסתור - פארק בריטניה",
+      "name": "חורבת מדרס ומערות המסתור - פארק עדולם",
       "authority_id": "IAA-SITE-623",
       "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%93%D7%A8%D7%A1",
       "source_type": "wikipedia",
@@ -824,7 +788,7 @@
     },
     "866": {
       "site_id": 866,
-      "name": "עין כנף (חניון עין איקלית) - רמת הגולן",
+      "name": "עין כנף (עין דיר עזיז / מעיין אשי) - רמת הגולן",
       "authority_id": "OSM-NODE-4017",
       "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%A0%D7%A3_(%D7%9E%D7%95%D7%A9%D7%91)",
       "source_type": "wikipedia",
@@ -884,7 +848,7 @@
     },
     "871": {
       "site_id": 871,
-      "name": "עין יפתחאל (מעיין חרבג') - אלון הגליל",
+      "name": "שמורת טבע נחל יפתחאל - אלון הגליל",
       "authority_id": "OSM-NODE-4022",
       "url": "https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%A8%D7%9F_%D7%99%D7%A4%D7%AA%D7%97%D7%90%D7%9C",
       "source_type": "wikipedia",
@@ -932,7 +896,7 @@
     },
     "881": {
       "site_id": 881,
-      "name": "עין ג'ונס (עין עלמין) - פארק הירדן והגולן",
+      "name": "עין עלמין (בריכת הקצינים) - מרכז רמת הגולן",
       "authority_id": "OSM-NODE-4032",
       "url": "https://he.wikipedia.org/wiki/%D7%98%D7%95%D7%9D_%D7%92%27%D7%95%D7%A0%D7%A1",
       "source_type": "wikipedia",
@@ -956,7 +920,7 @@
     },
     "884": {
       "site_id": 884,
-      "name": "שמורת טבע עין תאו (עין ג'יהולה)",
+      "name": "שמורת טבע עין תאו (עין ג׳חולה)",
       "authority_id": "INPA-4035",
       "url": "https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%A8%D7%AA_%D7%A2%D7%99%D7%9F_%D7%AA%D7%90%D7%95",
       "source_type": "wikipedia",
@@ -980,7 +944,7 @@
     },
     "902": {
       "site_id": 902,
-      "name": "שביל ישו - מקטע הר הקפיצה ועמק יזרעאל",
+      "name": "שביל הבשורה - מקטע הר הקפיצה ועמק יזרעאל",
       "authority_id": "OSM-REL-364191",
       "url": "https://he.wikipedia.org/wiki/%D7%99%D7%A9%D7%95",
       "source_type": "wikipedia",
@@ -1016,7 +980,7 @@
     },
     "905": {
       "site_id": 905,
-      "name": "שביל נוף הכרמל המערבי",
+      "name": "דרך נוף כרמל (רכוב / אופניים)",
       "authority_id": "OSM-REL-1291776",
       "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%A8%D7%9E%D7%9C_(%D7%A8%D7%95%D7%91%D7%A2)",
       "source_type": "wikipedia",
@@ -1076,7 +1040,7 @@
     },
     "913": {
       "site_id": 913,
-      "name": "שביל חורבת מדרס ומערות המסתור (פארק בריטניה)",
+      "name": "שביל חורבת מדרס ומערות המסתור (פארק עדולם)",
       "authority_id": "OSM-REL-1302132",
       "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%93%D7%A8%D7%A1",
       "source_type": "wikipedia",
