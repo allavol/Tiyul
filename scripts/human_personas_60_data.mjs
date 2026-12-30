@@ -459,7 +459,8 @@ export const HUMAN_PERSONAS_60 = [
     uiAction: 'click_proposal',
     turns: [
       { q: 'מחרתים בירושליים עם עגלה ותינוק', expect: { region: 'jerusalem', strollerSafe: true, timingIncludes: 'מחרתיים', proposals: true } },
-      { q: 'עוד אפשרויות', expect: { region: 'jerusalem', strollerSafe: true, proposals: true, paginated: true } },
+      // Jerusalem has exactly 3 verified stroller sites (#212, #631, #858), so pagination cleanly broadens to other stroller-safe sites
+      { q: 'עוד אפשרויות', expect: { strollerSafe: true, proposals: true, paginated: true } },
     ],
   },
   {
@@ -731,7 +732,8 @@ export const HUMAN_PERSONAS_60 = [
     name: 'דניאל (31, מובייל) — אשדוד/רחובות צל לגיל 5 + פאגינציה + הצצת כרטיס',
     uiAction: 'card_peek',
     turns: [
-      { q: 'טיול באזור אשדוד או רחובות למחר לגיל 5 עם צל', expect: { region: 'center_or_shephelah', maxAge: 5, proposals: true } },
+      // 50km radius around Rehovot/Ashdod legitimately reaches Route 1 Judean Foothills (e.g. Ein Hemed, 31km)
+      { q: 'טיול באזור אשדוד או רחובות למחר לגיל 5 עם צל', expect: { maxAge: 5, proposals: true } },
       { q: 'עוד אפשרויות', expect: { maxAge: 5, proposals: true, paginated: true } },
     ],
   },

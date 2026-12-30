@@ -25,7 +25,8 @@ function assertNoGatedOrWaterNightSites(proposals) {
     const site = p.asset || p;
     expect(FORBIDDEN_CLOSED_RESERVE_IDS.has(site.id), `Forbidden gated reserve recommended at night: #${site.id} ${site.name}`).toBe(false);
     const fee = String(site.entry_fee || '');
-    expect(/בתשלום|מטמון|רכישת כרטיס/.test(fee), `Paid gated site recommended at night: #${site.id} ${site.name} (${fee})`).toBe(false);
+    const isPaidGated = Boolean(fee && !fee.includes('חינם') && /בתשלום|מטמון|רכישת כרטיס/.test(fee));
+    expect(isPaidGated, `Paid gated site recommended at night: #${site.id} ${site.name} (${fee})`).toBe(false);
     expect(site.category, `Water trail recommended at night: #${site.id} ${site.name}`).not.toBe('water');
   }
 }

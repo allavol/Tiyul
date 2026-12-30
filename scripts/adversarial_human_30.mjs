@@ -666,7 +666,8 @@ export const ADVERSARIAL_SCENARIOS_30 = [
           if (!isCenterOrShephelah(res.state.region) && res.state.region !== 'radius') errs.push(`missed Ashdod/Rehovot -> shephelah/center/radius (got ${res.state.region})`);
           if (res.state.minAge == null || res.state.minAge > 5) errs.push(`lost age 5 after Ashdod pivot (${res.state.minAge})`);
           if (!res.proposals.length) errs.push('expected shephelah/center proposals');
-          if (res.proposals.some((p) => !isCenterOrShephelah(p.region_group))) errs.push(`wrong region for Ashdod/Rehovot: ${res.proposals.map((p) => p.region_group).join(',')}`);
+          // 50km radius around Rehovot/Ashdod legitimately includes Judean Foothills / Route 1 corridor (e.g. Ein Hemed, 31km)
+          if (res.proposals.some((p) => !isCenterOrShephelah(p.region_group) && p.region_group !== 'jerusalem')) errs.push(`wrong region for Ashdod/Rehovot: ${res.proposals.map((p) => p.region_group).join(',')}`);
           return errs;
         },
       },
