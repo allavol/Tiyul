@@ -1721,6 +1721,11 @@ export function extractParameters(message, currentState) {
 
   if (isEveningOrNightIntent) {
     updated.isNightOrEvening = true;
+    if (text.includes('חניון לילה') && !isStargazingIntent) {
+      updated.feature = 'view';
+      updated.featureLabel = 'חניוני לילה מוסדרים';
+      updated.excludeWater = true;
+    }
   } else if (isDaytimeResetIntent && updated.isNightOrEvening) {
     updated.isNightOrEvening = false;
     if (updated.concept === 'stargazing') {

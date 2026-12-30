@@ -30,6 +30,8 @@
     "test:prelaunch:share-sec": "npx playwright test prelaunch/05_share_privacy_security.spec.js --config=playwright.prelaunch.config.js",
     "test:stress": "node scripts/stress_loop_fuzzer.mjs",
     "verify:sites": "python scripts/verify_real_sites.py",
+    "validate:catalog": "node scripts/validate_site_catalog.mjs",
+    "validate:catalog:strict": "node scripts/validate_site_catalog.mjs --strict-p0",
     "explore:user": "node scripts/real_user_explorer.mjs",
     "explore:guide": "node scripts/real_user_explorer.mjs",
     "eval:scorecard": "node scripts/generate_eval_scorecard.mjs",
