@@ -270,7 +270,8 @@ await runTest('Loop Test 12: Exact User Prompt & Hebrew Age Words ("בן החמ�
   assert.ok(res.state.minAgeLabel.includes('4+'), 'minAgeLabel should show 4+');
   assert.ok(!res.text.includes('מה גיל המטייל הצעיר'), 'Must NOT ask for age when already specified in prompt');
   assert.ok(res.text.includes('סגנון מסלול'), 'Should ask for missing feature/style');
-  assert.ok(res.text.includes('גיל צעיר'), 'Summary should acknowledge the extracted age');
+  assert.ok(res.text.includes('גילאים:'), 'Summary should acknowledge the extracted age cleanly');
+  assert.ok(!res.text.includes('גיל צעיר:'), 'Must not show awkward "גיל צעיר:" label');
 });
 
 // ── Test 13: Comprehensive Hebrew Age Parsing Variations ─────────
@@ -993,6 +994,18 @@ await runTest('Edge Case 66: Fortress/Citadel Plural Recognition ("מצודות"
     p.name.includes('תל ערד') || p.name.includes('ממשית') || p.name.includes('עבדת') || p.name.includes('תל באר שבע') || p.name.includes('שבטה')
   );
   assert.ok(hasFortressOrHistory, 'Must propose southern fortress/antiquity sites instead of random viewpoints');
+});
+
+// ── Test 67: Site-Choice Gratitude ("תודה, נחל ברק נשמע מצויין") + Age 10+ Label ──
+await runTest('Edge Case 67: Site-choice thanks ("תודה, נחל ברק נשמע מצויין") confirms site without false border refusal & 10+ age label avoids baby/גיל צעיר', async () => {
+  const res = await AgentBotService.processUserMessage('תודה, נחל ברק נשמע מצויין', AgentBotService.getInitialState());
+  assert.ok(!res.text.includes('מחוץ לגבולות ישראל'), `Must NEVER refuse Nahal Barak as outside borders (got: ${res.text})`);
+  assert.ok(res.proposals.length === 1 && res.proposals[0].id === 920, `Should confirm site #920 Nahal Barak (got: ${res.proposals.map((p) => p.id)})`);
+
+  const age10Res = await AgentBotService.processUserMessage('רוצה טיול בצפון מחר לגיל 14', AgentBotService.getInitialState());
+  assert.ok(!age10Res.text.includes('גיל צעיר:'), 'Must NOT display awkward "גיל צעיר:" for 10+ teens/adults');
+  assert.ok(!age10Res.text.includes('👶 גילאים: 10+'), 'Must NOT display baby icon next to 10+ teens/adults');
+  assert.ok(age10Res.text.includes('🥾 גילאים: 10+'), `Should display hiking boot icon + גילאים: 10+ (got: ${age10Res.text})`);
 });
 
 console.log(`\n==================================================`);
