@@ -162,7 +162,7 @@ export const TRANSLATIONS = {
       'Welcome! 🧭 I am Tiyuli — an autonomous $0-cost AI hiking advisor for Israel.\n\nTry a one-tap demo prompt below or ask for a region, kids\' age, and date (Hebrew or English):',
     // Onboarding
     obTitle: 'Hi! 👋 I am your AI Hiking Advisor',
-    obSub: 'Describe your trip — I match 129 verified Israeli trails with live weather & safety guardrails',
+    obSub: 'Describe your trip — I match 124 verified Israeli trails with live weather & safety guardrails',
     obExample: 'Live Example:',
     obOriginQ: 'Departing from:',
     obOriginHint: 'For drive-time estimates',

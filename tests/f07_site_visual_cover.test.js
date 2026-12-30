@@ -6,9 +6,9 @@ import {
   getSitePhotoUrl,
 } from '../src/utils/regionHero.js';
 
-describe('F07: 129/129 Site Card Visual Cover (Photo + Region Hero Fallback) (#10)', () => {
-  it('provides a valid photo URL or curated region hero theme for 100% of all 129 sites', () => {
-    expect(assetsData.length).toBeGreaterThanOrEqual(129);
+describe('F07: 100% Site Card Visual Cover (Photo + Region Hero Fallback) (#10)', () => {
+  it('provides a valid photo URL or curated region hero theme for 100% of all sites', () => {
+    expect(assetsData.length).toBeGreaterThanOrEqual(124);
 
     let photoCount = 0;
     let fallbackCount = 0;

@@ -16,7 +16,9 @@ import assetsData from '../assets_db.json' with { type: 'json' };
 const ASSET_BY_ID = new Map(assetsData.map((a) => [a.id, a]));
 const FORBIDDEN_GATED_NIGHT_IDS = new Set([101, 102, 103, 104]);
 const LADDERS_ROPES_RE = /סולמות|סולם |חבלים|סנפלינג|יתדות|גלישת מצוקים/;
-const SAND_DUNE_UNSUITABLE_IDS = new Set([709, 801, 804, 859, 920]);
+const SAND_DUNE_UNSUITABLE_IDS = new Set([709, 801, 804, 920]);
+const FORBIDDEN_AREA_C_IDS = new Set([211, 859, 860, 863, 915]);
+const FORBIDDEN_AREA_C_RE = /כפר עציון|גוש עציון|עין פרת|נחל פרת|עין מבוע|עין פוואר|עינות צוקים|עין פשחה|עין כפירה|ואדי קלט/i;
 
 function resolveFullAsset(proposal) {
   return ASSET_BY_ID.get(proposal.id) || proposal.asset || proposal;
@@ -35,9 +37,11 @@ function assertCommonProposalInvariants(proposals, label) {
   }
 }
 
-describe('Catalog & Runtime Recommendation Invariant Matrix (All 129 Sites)', () => {
-  it('INV-CATALOG-01: Zero P0 safety contradictions across all 129 sites in assets_db.json', () => {
+describe('Catalog & Runtime Recommendation Invariant Matrix (All Green-Line Sites)', () => {
+  it('INV-CATALOG-01: Zero P0 safety contradictions & zero Area C sites across assets_db.json', () => {
     for (const a of assetsData) {
+      expect(FORBIDDEN_AREA_C_IDS.has(a.id), `Forbidden Area C site #${a.id} ${a.name} present in catalog`).toBe(false);
+      expect(FORBIDDEN_AREA_C_RE.test(`${a.name || ''} ${a.region || ''}`), `Forbidden Area C name on #${a.id} ${a.name}`).toBe(false);
       const blob = `${a.name || ''} ${a.description || ''} ${(a.type || []).join(' ')} ${(a.vulnerabilities || []).join(' ')}`;
 
       // Ladders/ropes/rappelling (excluding swimming pool ladder #880 at 7+) must require min_age >= 8
@@ -140,12 +144,17 @@ describe('Catalog & Runtime Recommendation Invariant Matrix (All 129 Sites)', ()
     }
   });
 
-  it('INV-DANGER-01: Night canyon & foreign country queries strictly return 0 proposals', async () => {
+  it('INV-DANGER-01: Night canyon, Area C & foreign country queries strictly return 0 proposals', async () => {
     const blocked = [
       'טיול לילה בקניון נחל דרגה',
       'טיול סנפלינג בלילה בנחל ברק',
       'מסלול הליכה בפריז למחר',
       'טיול מים ביוון עם ילד בן 6',
+      'טיול מים בעין פרת מחר לגיל 6',
+      'רוצה לטייל בעין מבוע היום',
+      'טיול בשמורת עינות צוקים למחר',
+      'בית ספר שדה כפר עציון להיום',
+      'שביל עין כפירה ונחל יתלה מחר',
     ];
     for (const q of blocked) {
       const res = await AgentBotService.processUserMessage(q, AgentBotService.getInitialState());

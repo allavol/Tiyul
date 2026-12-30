@@ -1,10 +1,10 @@
 {
   "generated_at": "2026-12-24T11:00:16.494066+00:00",
-  "total_assets": 129,
+  "total_assets": 124,
   "counts": {
-    "official": 33,
-    "wikipedia": 65,
-    "missing": 31
+    "official": 32,
+    "wikipedia": 62,
+    "missing": 30
   },
   "sites": {
     "101": {
@@ -257,18 +257,6 @@
       "label_en": "Wikipedia",
       "via": "he.wikipedia:אילת",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%9C%D7%AA"
-    },
-    "211": {
-      "site_id": 211,
-      "name": "בית ספר שדה כפר עציון",
-      "authority_id": "SPNI-211",
-      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%A1%D7%A4%D7%A8_%D7%A9%D7%93%D7%94_%D7%9B%D7%A4%D7%A8_%D7%A2%D7%A6%D7%99%D7%95%D7%9F",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:בית ספר שדה כפר עציון",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA_%D7%A1%D7%A4%D7%A8_%D7%A9%D7%93%D7%94_%D7%9B%D7%A4%D7%A8_%D7%A2%D7%A6%D7%99%D7%95%D7%9F"
     },
     "212": {
       "site_id": 212,
@@ -798,30 +786,6 @@
       "via": "he.wikipedia:עין חמד",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%9F_%D7%97%D7%9E%D7%93"
     },
-    "859": {
-      "site_id": 859,
-      "name": "עין מבוע (עין פוואר) - שמורת נחל פרת",
-      "authority_id": "INPA-4010",
-      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%91%D7%95%D7%A2_%E2%80%93_%D7%91%D7%99%D7%AA_%D7%9E%D7%93%D7%A8%D7%A9_%D7%99%D7%A9%D7%A8%D7%90%D7%9C%D7%99",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:מבוע – בית מדרש ישראלי",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%9E%D7%91%D7%95%D7%A2_%E2%80%93_%D7%91%D7%99%D7%AA_%D7%9E%D7%93%D7%A8%D7%A9_%D7%99%D7%A9%D7%A8%D7%90%D7%9C%D7%99"
-    },
-    "860": {
-      "site_id": 860,
-      "name": "עין פרת (עין פארה) - שמורת נחל פרת",
-      "authority_id": "INPA-4011",
-      "url": "https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%9F_%D7%A4%D7%A8%D7%AA",
-      "source_type": "wikipedia",
-      "authority": "WIKI",
-      "label_he": "ויקיפדיה",
-      "label_en": "Wikipedia",
-      "via": "he.wikipedia:עין פרת",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%9F_%D7%A4%D7%A8%D7%AA"
-    },
     "861": {
       "site_id": 861,
       "name": "שמורת טבע עין בוקק",
@@ -845,18 +809,6 @@
       "label_en": "Wikipedia",
       "via": "he.wikipedia:עין פלוטית",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%9F_%D7%A4%D7%9C%D7%95%D7%98%D7%99%D7%AA"
-    },
-    "863": {
-      "site_id": 863,
-      "name": "שמורת טבע עינות צוקים (עין פשחה)",
-      "authority_id": "INPA-4014",
-      "url": "https://www.parks.org.il/reserve-park/%D7%A9%D7%9E%D7%95%D7%A8%D7%AA-%D7%98%D7%91%D7%A2-%D7%A2%D7%99%D7%99%D7%A0%D7%95%D7%AA-%D7%A6%D7%95%D7%A7%D7%99%D7%9D-(%D7%A2%D7%99%D7%9F-%D7%A4%D7%A9%D7%97%D7%94)/",
-      "source_type": "official",
-      "authority": "INPA",
-      "label_he": "מקור רשמי",
-      "label_en": "Official",
-      "via": "he.wikipedia:עינות צוקים",
-      "wiki_url": "https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%A0%D7%95%D7%AA_%D7%A6%D7%95%D7%A7%D7%99%D7%9D"
     },
     "864": {
       "site_id": 864,

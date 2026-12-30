@@ -495,17 +495,17 @@ await runTest('Edge Case 27: Contextual What-If tailored to selected sites', asy
   assert.ok(whatIfNorth.label.includes(topNorth.name) || whatIfNorth.value.includes(topNorth.name), 
     `What-If label/value should mention the proposed site name "${topNorth.name}", got: ${whatIfNorth.label}`);
 
-  // 2. Verify What-If simulation for Masada (heat hazard -> Kfar Etzion Safe Haven)
+  // 2. Verify What-If simulation for Masada (heat hazard -> Green-Line Safe Haven)
   const heatRes = await AgentBotService.processUserMessage('מה אם יש חום 44 מעלות בגן לאומי מצדה?');
   assert.ok(heatRes.text.includes('מצדה'), 'Response should mention Masada');
   assert.ok(heatRes.proposals.length > 0, 'Should return Safe Haven proposal');
-  assert.ok([211, 502].includes(heatRes.proposals[0].id), `Should route Masada heat to a valid Safe Haven (got ${heatRes.proposals[0].id})`);
+  assert.ok([105, 208, 502].includes(heatRes.proposals[0].id), `Should route Masada heat to a valid Safe Haven (got ${heatRes.proposals[0].id})`);
 
-  // 3. Verify What-If simulation for Ein Gedi (flood hazard -> Beit Guvrin Safe Haven)
+  // 3. Verify What-If simulation for Ein Gedi (flood hazard -> Green-Line Safe Haven)
   const floodRes = await AgentBotService.processUserMessage('מה אם יש שיטפון פתאומי בשמורת טבע עין גדי?');
   assert.ok(floodRes.text.includes('עין גדי'), 'Response should mention Ein Gedi');
   assert.ok(floodRes.proposals.length > 0, 'Should return Safe Haven proposal');
-  assert.ok([105, 211].includes(floodRes.proposals[0].id), `Should route Ein Gedi flood to Safe Haven 105 or 211 (got ${floodRes.proposals[0].id})`);
+  assert.ok([105, 208, 502].includes(floodRes.proposals[0].id), `Should route Ein Gedi flood to Safe Haven 105, 208 or 502 (got ${floodRes.proposals[0].id})`);
 
   // 4. Verify What-If for Nahal Taninim routes to nearby Ramat HaNadiv (3.9 km) or Ma'agan Michael (1.2 km) and NOT Zippori (42 km)
   const taninimRes = await AgentBotService.processUserMessage('מה אם יש שיטפון פתאומי בשמורת טבע נחל תנינים?');
@@ -976,8 +976,8 @@ await runTest('Edge Case 65: What-If Weather & Safety Verification (Multi-Site &
   assert.ok(singleCheck.text.includes('אין צורך באתר חלופי'), 'Single check should state no alternative is needed');
   assert.strictEqual(singleCheck.proposals.length, 3, 'Single check must preserve all 3 proposals');
 
-  // 4. Safe Haven check on an existing Safe Haven (e.g. Kfar Etzion)
-  const safeHavenCheck = await AgentBotService.processUserMessage('מה אם יש מזג אוויר סוער בבית ספר שדה כפר עציון?');
+  // 4. Safe Haven check on an existing Green-Line Safe Haven (e.g. Beit Guvrin #105)
+  const safeHavenCheck = await AgentBotService.processUserMessage('מה אם יש מזג אוויר סוער בגן לאומי בית גוברין?');
   assert.ok(safeHavenCheck.text.includes('מקלט בטוח מאומת') || safeHavenCheck.text.includes('Safe Haven'), 'Should confirm it is already a safe haven');
   assert.ok(safeHavenCheck.text.includes('אין צורך בפינוי') || safeHavenCheck.text.includes('אין צורך באתר חלופי'), 'Should confirm no evacuation is needed');
 });

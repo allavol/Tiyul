@@ -611,41 +611,6 @@
     "description_en": "Eilat Field School & Bird Sanctuary (SPNI) in Negev Desert & Dead Sea: Family-friendly desert canyon, verified Safe Haven, stroller-accessible (0+). Free public entry."
   },
   {
-    "id": 211,
-    "name": "בית ספר שדה כפר עציון",
-    "name_en": "Kfar Etzion Field School (SPNI)",
-    "org": "החברה להגנת הטבע",
-    "region": "הרי יהודה וגוש עציון",
-    "region_group": "jerusalem",
-    "lat": 31.6495,
-    "lng": 35.116,
-    "type": [
-      "החברה להגנת הטבע",
-      "הרים",
-      "מורשת",
-      "מקלט בטוח"
-    ],
-    "type_en": [
-      "Mountains",
-      "Heritage",
-      "Safe Haven"
-    ],
-    "vulnerabilities": [
-      "Safe Haven",
-      "מקלט בטוח"
-    ],
-    "vulnerabilities_en": [
-      "Safe Haven"
-    ],
-    "category": "safe_haven",
-    "min_age": 0,
-    "age_group": "0+ עגלות",
-    "stroller_accessible": true,
-    "authority_id": "SPNI-211",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/he/thumb/3/3a/Bet_moreset_1.jpg/960px-Bet_moreset_1.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "description_en": "Kfar Etzion Field School (SPNI) in Jerusalem & Judean Hills: Family-friendly verified Safe Haven, stroller-accessible (0+). Free public entry."
-  },
-  {
     "id": 212,
     "name": "התחנה לחקר ציפורי ירושלים",
     "name_en": "Jerusalem Bird Observatory (SPNI)",
@@ -2797,39 +2762,6 @@
     "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Bayt_Itab_natural_park_-_panoramio.jpg/960px-Bayt_Itab_natural_park_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
-    "authority_id": "OSM-REL-1307935",
-    "name": "שביל עין כפירה ונחל יתלה (סימון ירוק)",
-    "name_en": "Ein Kfira Spring & Yitla Stream Trail",
-    "org": "הוועדה לשבילי ישראל וקק״ל (OSM)",
-    "region": "הרי ירושלים ומבוא חורון",
-    "region_group": "jerusalem",
-    "lat": 31.8289,
-    "lng": 35.0853,
-    "category": "water",
-    "type": [
-      "מעיין הררי",
-      "בריכת מים",
-      "קניון סלעי",
-      "בוסתנים"
-    ],
-    "type_en": [
-      "Mountain Spring",
-      "Water Pool",
-      "Rocky Canyon",
-      "Terraces"
-    ],
-    "min_age": 4,
-    "stroller_accessible": false,
-    "vulnerabilities": [
-      "מים עמוקים בבריכה"
-    ],
-    "description": "שביל מסומן היורד לערוץ נחל יתלה ומגיע לבריכת מעיין עמוקה ומרשימה הנאגרת בתוך מבנה אבן קדום ומוצל בעצי תאנה.",
-    "id": 915,
-    "age_group": "4+",
-    "description_en": "Ein Kfira Spring & Yitla Stream Trail in Jerusalem & Judean Hills: Family-friendly natural spring, water & streams, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Kfira_river.jpg/960px-Kfira_river.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
-  },
-  {
     "authority_id": "OSM-REL-1281869",
     "name": "שביל נחל כסלון ויער הקדושים (סימון אדום)",
     "name_en": "Nahal Kesalon & Martyrs Forest Trail",
@@ -3659,83 +3591,6 @@
     "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Ein-Chemed-143.jpg/960px-Ein-Chemed-143.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
-    "id": 859,
-    "name": "עין מבוע (עין פוואר) - שמורת נחל פרת",
-    "name_en": "Ein Mabua Spring - Prat Stream",
-    "region": "מדבר יהודה וים המלח",
-    "region_group": "jerusalem",
-    "lat": 31.8385,
-    "lng": 35.349,
-    "type": [
-      "מים",
-      "מעיין פועם",
-      "נחל",
-      "מדבר"
-    ],
-    "type_en": [
-      "Water",
-      "Spring",
-      "Desert"
-    ],
-    "vulnerabilities": [
-      "שיטפונות בזק",
-      "עומס חום קיצוני"
-    ],
-    "vulnerabilities_en": [
-      "Flash Floods",
-      "Extreme Heat"
-    ],
-    "category": "water",
-    "min_age": 4,
-    "age_group": "4+",
-    "stroller_accessible": false,
-    "authority_id": "INPA-4010",
-    "trail_length_km": 1,
-    "difficulty": "קל",
-    "entry_fee": "חינם",
-    "description": "מעיין פועם ייחודי המתמלא ומתרוקן בקצב קבוע בתוך בריכה עגולה מרוצפת פסיפס ביזנטי.",
-    "description_en": "Ein Mabua Spring - Prat Stream in Jerusalem & Judean Hills: Easy water & streams, natural spring, scenic stream (~1 km), stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Karaites-searching-for-aviv-barley-at-ain-mabua-israel-2019-03-21.jpg/960px-Karaites-searching-for-aviv-barley-at-ain-mabua-israel-2019-03-21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-  },
-  {
-    "id": 860,
-    "name": "עין פרת (עין פארה) - שמורת נחל פרת",
-    "name_en": "Ein Prat Nature Reserve",
-    "region": "מדבר יהודה וים המלח",
-    "region_group": "jerusalem",
-    "lat": 31.8315,
-    "lng": 35.3015,
-    "type": [
-      "מים",
-      "קניון",
-      "מנזר פארן",
-      "מדבר"
-    ],
-    "type_en": [
-      "Water",
-      "Canyon",
-      "Monastery",
-      "Desert"
-    ],
-    "vulnerabilities": [
-      "שיטפונות בזק"
-    ],
-    "vulnerabilities_en": [
-      "Flash Floods"
-    ],
-    "category": "water",
-    "min_age": 4,
-    "age_group": "4+",
-    "stroller_accessible": false,
-    "authority_id": "INPA-4011",
-    "trail_length_km": 3.5,
-    "difficulty": "קל עד בינוני",
-    "entry_fee": "בתשלום (מנוי מטמון)",
-    "description": "נאת מדבר מרהיבה עם קניון סלעים עמוק, בריכות מים טבעיות ומנזר חריטון התלוי על המצוק.",
-    "description_en": "Ein Prat Nature Reserve in Jerusalem & Judean Hills: Family-friendly water & streams, desert canyon (~3.5 km), suitable for ages 4+. Paid INPA admission (Matmon pass eligible).",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Nahal_prat2.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
-  },
-  {
     "id": 861,
     "name": "שמורת טבע עין בוקק",
     "name_en": "Ein Bokek Nature Reserve",
@@ -3810,46 +3665,6 @@
     "description": "בריכת מים מתוקים צלולים וקסומים בצל דקלים ועצי אשל בכיכר סדום, פינת חמד מוצלת ושקטה.",
     "description_en": "Ein Plotit Spring (Spring of Love) in Negev Desert & Dead Sea: Easy water & streams, natural spring, desert canyon (~0.3 km), stroller-accessible (0+). Free public entry.",
     "photo_url": null
-  },
-  {
-    "id": 863,
-    "name": "שמורת טבע עינות צוקים (עין פשחה)",
-    "name_en": "Einot Tzukim Nature Reserve (Ein Feshkha)",
-    "region": "ים המלח ומדבר יהודה",
-    "region_group": "jerusalem",
-    "lat": 31.7145,
-    "lng": 35.457,
-    "type": [
-      "מים",
-      "נווה מדבר",
-      "שמורה חבויה",
-      "בריכות"
-    ],
-    "type_en": [
-      "Water",
-      "Oasis",
-      "Pools",
-      "Nature"
-    ],
-    "vulnerabilities": [
-      "שיטפונות בזק",
-      "עומס חום קיצוני"
-    ],
-    "vulnerabilities_en": [
-      "Flash Floods",
-      "Extreme Heat"
-    ],
-    "category": "water",
-    "min_age": 0,
-    "age_group": "0+",
-    "stroller_accessible": true,
-    "authority_id": "INPA-4014",
-    "trail_length_km": 1.5,
-    "difficulty": "קל",
-    "entry_fee": "בתשלום (מנוי מטמון)",
-    "description": "נווה המדבר הנמוך בעולם עם בריכות שכשוך מרווחות לילדים, צמחיית ג'ונגל עשירה וסיורים בשמורה החבויה.",
-    "description_en": "Einot Tzukim Nature Reserve (Ein Feshkha) in Jerusalem & Judean Hills: Easy water & streams, desert canyon (~1.5 km), stroller-accessible (0+). Paid INPA admission (Matmon pass eligible).",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Einot-tzukim-reserve-badeteich.JPG/960px-Einot-tzukim-reserve-badeteich.JPG?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
     "id": 864,
