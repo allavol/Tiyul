@@ -23,6 +23,8 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BASE_URL = "http://localhost:5173"
 ROOT_DIR = Path(__file__).resolve().parent.parent
+TOTAL_SITES = len(json.loads((ROOT_DIR / "assets_db.json").read_text(encoding="utf-8")))
+TOTAL_SITES_LABEL = f"{TOTAL_SITES} אתרים"
 LOGS_DIR = ROOT_DIR / "logs"
 SHOTS_DIR = LOGS_DIR / "webapp_deep_screenshots"
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -176,8 +178,8 @@ def run_deep_audit():
         record_module(
             "M03",
             "Top Command Bar Filters, Capsule Toggles & Reset",
-            ("129 אתרים" in initial_count_text) and ("129 אתרים" not in north_count_text) and ("129 אתרים" in reset_count_text),
-            f"filteredChanged={'129 אתרים' not in north_count_text}, resetRestored129={'129 אתרים' in reset_count_text}",
+            (TOTAL_SITES_LABEL in initial_count_text) and (TOTAL_SITES_LABEL not in north_count_text) and (TOTAL_SITES_LABEL in reset_count_text),
+            f"filteredChanged={TOTAL_SITES_LABEL not in north_count_text}, resetRestored={TOTAL_SITES_LABEL in reset_count_text}",
             time.time() - t0,
         )
 

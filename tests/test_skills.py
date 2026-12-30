@@ -46,9 +46,9 @@ class TestBaalSkills(unittest.TestCase):
         self.assertEqual(result["risk_level"], "SAFE")
 
     def test_find_safe_alternative_from_ein_gedi(self):
-        # Ein Gedi is in Judean Desert -> Closest safe haven is Ein Gedi Field School (208), Kfar Etzion (211) or Beit Guvrin (105)
+        # Ein Gedi is in Judean Desert -> Closest Green-Line safe haven is Ein Gedi Field School (208), Yatir (502) or Beit Guvrin (105)
         alt = find_safe_alternative(current_lat=31.4655, current_lng=35.3884, db_path=self.db_path)
-        self.assertIn(alt["fallback_asset_id"], [105, 208, 211])
+        self.assertIn(alt["fallback_asset_id"], [105, 208, 502])
         self.assertGreater(alt["distance_km"], 0)
 
     def test_find_safe_alternative_from_north(self):
@@ -79,7 +79,7 @@ class TestBaalSkills(unittest.TestCase):
 
         # 3. Find Safe Haven
         fallback = find_safe_alternative(current_lat=ein_gedi_lat, current_lng=ein_gedi_lng, db_path=self.db_path)
-        self.assertIn(fallback["fallback_asset_id"], [105, 208, 211])
+        self.assertIn(fallback["fallback_asset_id"], [105, 208, 502])
 
         # 4. Update C4I Dashboard
         c4i_res = update_c4i_dashboard(

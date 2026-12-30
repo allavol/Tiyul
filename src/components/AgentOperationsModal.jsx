@@ -41,13 +41,13 @@ export default function AgentOperationsModal({
   const dataSources = isEn
     ? [
         { icon: '📡', name: 'Open-Meteo & Tomorrow.io', desc: 'Micro-climate live forecasts ($0)' },
-        { icon: '🏞️', name: 'INPA & KKL-JNF', desc: '129 verified reserves & 20 safe havens' },
+        { icon: '🏞️', name: 'INPA & KKL-JNF', desc: '124 verified reserves & safe havens' },
         { icon: '🌊', name: 'Water Authority & MoH', desc: 'Stream water quality & flash-flood alerts' },
         { icon: '🏛️', name: 'IAA & Israel Trails', desc: 'Marked trails & heritage sites' },
       ]
     : [
         { icon: '📡', name: 'Open-Meteo & Tomorrow.io', desc: 'תחזית מיקרו-אקלים חיה ($0)' },
-        { icon: '🏞️', name: 'רט"ג וקק"ל', desc: '129 שמורות מאומתות ו-20 מקלטים בטוחים' },
+        { icon: '🏞️', name: 'רט"ג וקק"ל', desc: '124 שמורות ואתרים מאומתים בקו הירוק' },
         { icon: '🌊', name: 'רשות המים ומשרד הבריאות', desc: 'איכות מים והתרעות שיטפונות' },
         { icon: '🏛️', name: 'רשות העתיקות ושבילי ישראל', desc: 'שבילים מסומנים ואתרי מורשת' },
       ];

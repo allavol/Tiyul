@@ -346,16 +346,16 @@ export function handleWhatIfScenario(message, sessionState, assetsData, fallback
   // Fallbacks if no haven found
   if (!nearestHaven) {
     if (hazardType === 'heat') {
-      nearestHaven = assetsData.find((a) => a.id === 211) || {
-        name: 'בית ספר שדה כפר עציון',
-        id: 211,
-        lat: 31.6495,
-        lng: 35.116,
-        authority_id: 'SPNI-211',
-        region: 'הרי יהודה',
+      nearestHaven = assetsData.find((a) => a.id === 502) || assetsData.find((a) => a.id === 105) || {
+        name: 'חניון לילה שקף - יער יתיר (קק״ל)',
+        id: 502,
+        lat: 31.348,
+        lng: 35.064,
+        authority_id: 'KKL-502',
+        region: 'דרום הר חברון ויער יתיר',
         min_age: 0,
       };
-      minDistanceKm = 35;
+      minDistanceKm = 28.2;
     } else {
       nearestHaven = assetsData.find((a) => a.id === 105) || {
         name: 'גן לאומי בית גוברין',
