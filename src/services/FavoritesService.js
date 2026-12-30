@@ -93,7 +93,7 @@ export function buildWhatsAppShareText(asset, lang = 'he', options = {}) {
   }
 
   const lines = [
-    `🌿 המלצת טיול מ"לאן נטייל?": ${name}`,
+    `🌿 המלצת טיול מ"טיולי": ${name}`,
     `📍 אזור: ${region} | 🥾 ${ageText} | 🎟️ ${feeText}`,
   ];
   if (temp) lines.push(`☀️ תחזית: ${temp}`);

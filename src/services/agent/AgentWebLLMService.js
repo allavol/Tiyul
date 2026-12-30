@@ -179,7 +179,7 @@ class AgentWebLLMServiceClass {
 
     const systemPrompt = lang === 'en'
       ? 'You are Tiyuli, a warm family hiking guide for Israel. Write 2 concise sentences in English introducing ONLY the verified trails listed below. Never invent other trails, never claim a paid park is free, and keep it friendly and clear.'
-      : 'אתה סוכן הטיולים של "לאן נטייל?". כתוב 2 משפטים קצרים, חמים וברורים בעברית המציגים אך ורק את המסלולים המאומתים שברשימה. לעולם אל תמציא אתרים נוספים ואל תטען שאתר בתשלום הוא חינם.';
+      : 'אתה סוכן הטיולים של "טיולי". כתוב 2 משפטים קצרים, חמים וברורים בעברית המציגים אך ורק את המסלולים המאומתים שברשימה. לעולם אל תמציא אתרים נוספים ואל תטען שאתר בתשלום הוא חינם.';
 
     const userPrompt = `User request: "${userQuery.slice(0, 140)}". Verified trails: ${facts}.`;
 
