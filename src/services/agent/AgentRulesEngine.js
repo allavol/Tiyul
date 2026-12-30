@@ -60,6 +60,14 @@ export function computeSiteReasons(site, state = {}, rawText = '') {
   // 4. Semantic Concept / Theme boosts
   if (state.concept === 'stargazing' || state.isNightOrEvening || raw.includes('כוכב')) {
     reasons.push(types.includes('חניון לילה') ? '🏕️ חניון לילה מוסדר' : '🌌 תצפית כוכבים');
+  }
+
+  // Seasonal bat-cave closure note (e.g., #912 Twins Cave closed Nov–Mar)
+  if (Array.isArray(site.closed_months) && site.closed_months.length > 0) {
+    const tripMonth = state.targetMonth || (new Date().getMonth() + 1);
+    if (site.closed_months.includes(tripMonth)) {
+      reasons.push('🦇 המערה סגורה בחורף (שביל חיצוני פתוח)');
+    }
   } else if ((state.concept === 'cool_haven' || raw.includes('קריר') || raw.includes('מערה')) && (types.includes('מער') || site.name.includes('גוברין') || site.category === 'safe_haven')) {
     reasons.push('❄️ מערה קרירה');
   } else if ((state.concept === 'history' || raw.includes('עתיקות') || raw.includes('ארכיאולוגיה') || raw.includes('מצוד') || raw.includes('מבצר') || raw.includes('תל')) && (types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('מצוד') || types.includes('תל') || types.includes('מורשת') || types.includes('עיר'))) {

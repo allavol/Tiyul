@@ -1383,7 +1383,7 @@
       "Panoramic View",
       "Oak Forest"
     ],
-    "min_age": 4,
+    "min_age": 7,
     "age_group": "4+",
     "stroller_accessible": false,
     "vulnerabilities": [
@@ -1851,7 +1851,8 @@
     ],
     "description": "שמורת טבע פורחת ברכס הכורכר של השרון. אגם יקום הקסום, צבי מים, פריחת אירוס הארגמן בחורף ושבילים מונגשים לעגלות ופעוטות.",
     "photo_url": null,
-    "description_en": "Poleg Gate & Yakum Lake Nature Reserve in Central Israel & Sharon: Family-friendly water & streams, stroller-accessible path, stroller-accessible (0+). Free public entry."
+    "description_en": "Poleg Gate & Yakum Lake Nature Reserve in Central Israel & Sharon: Family-friendly water & streams, stroller-accessible path, stroller-accessible (0+). Free public entry.",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 702,
@@ -1919,7 +1920,8 @@
     ],
     "description": "שריד נדיר של נוף צמחי החמרה והביצות של השרון. שבילי הליכה נוחים בין פריחת צבעונים, סחלבים ובריכת חורף טבעית.",
     "description_en": "Harutzim & Bnei Zion Nature Reserve in Central Israel & Sharon: Family-friendly verified Israeli nature trail, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/BnejCijon032.jpg/960px-BnejCijon032.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/BnejCijon032.jpg/960px-BnejCijon032.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 705,
@@ -1952,7 +1954,8 @@
     ],
     "description": "אתר הדגל של הר הנגב המערבי (30 ק\"מ מערבית לרמון). 17 בורות מים מימי שלמה המלך, שביל פריחת צבעונים וריבס, ואוויר פסגות צלול בגובה 950 מ'.",
     "description_en": "Borot Lotz Ancient Cisterns Nature Reserve in Negev Desert & Dead Sea: Family-friendly water & streams, desert canyon, scenic lookout, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/The_Large_cistern_at_Lotz_Cisterns_site%2C_2013.jpg/960px-The_Large_cistern_at_Lotz_Cisterns_site%2C_2013.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/The_Large_cistern_at_Lotz_Cisterns_site%2C_2013.jpg/960px-The_Large_cistern_at_Lotz_Cisterns_site%2C_2013.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 706,
@@ -1980,11 +1983,13 @@
     "age_group": "0+ עגלות",
     "stroller_accessible": true,
     "vulnerabilities": [
-      "רוחות עזות בפסגה"
+      "רוחות עזות בפסגה",
+      "עומס חום"
     ],
     "description": "הפסגה הגבוהה ביותר בנגב (1,037 מ') על שפת המצוק המערבי של מכתש רמון. תצפית פנורמית עוצרת נשימה עד סיני עם שביל מוסדר ונוח.",
     "description_en": "Mount Ramon Summit & Karnei Ramon Overlook in Negev Desert & Dead Sea: Family-friendly panoramic viewpoints, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Ramon2004b.jpg/960px-Ramon2004b.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Ramon2004b.jpg/960px-Ramon2004b.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 707,
@@ -2008,7 +2013,7 @@
       "Sandstone Cliffs",
       "Rock Pools"
     ],
-    "min_age": 4,
+    "min_age": 7,
     "age_group": "4+",
     "stroller_accessible": false,
     "vulnerabilities": [
@@ -2017,7 +2022,8 @@
     ],
     "description": "קניון מבודד ופראי החורץ את דרום-מערב הרמון, עם מצוקי אבן חול אדומה, מפל ערוד וגבי מים חורפיים. מיועד לגילאי 7+.",
     "description_en": "Nahal Arod Canyon & Falls in Negev Desert & Dead Sea: Family-friendly desert canyon, water & streams, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/IHM_%D7%94%D7%A8_%D7%A2%D7%99%D7%93%D7%95_1.jpeg/960px-IHM_%D7%94%D7%A8_%D7%A2%D7%99%D7%93%D7%95_1.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/IHM_%D7%94%D7%A8_%D7%A2%D7%99%D7%93%D7%95_1.jpeg/960px-IHM_%D7%94%D7%A8_%D7%A2%D7%99%D7%93%D7%95_1.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 708,
@@ -2052,7 +2058,8 @@
     ],
     "description": "עיר ביזנטית-נבטית שמורה להפליא בלב המדבר, אתר מורשת עולמי של אונסק\"ו. רחובות קדומים מרוצפים ומונגשים לעגלות ולמשפחות.",
     "description_en": "Shivta National Park (Ancient Incense Route) in Negev Desert & Dead Sea: Family-friendly ancient ruins, archaeology & heritage, stroller-accessible path, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Ruins_of_a_church_in_Shivta_in_the_Negev.jpg/960px-Ruins_of_a_church_in_Shivta_in_the_Negev.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Ruins_of_a_church_in_Shivta_in_the_Negev.jpg/960px-Ruins_of_a_church_in_Shivta_in_the_Negev.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם (גן לאומי פתוח — נסגר בשקיעה)"
   },
   {
     "id": 709,
@@ -2076,15 +2083,16 @@
       "Sand Dunes",
       "Tranquil Walks"
     ],
-    "min_age": 0,
+    "min_age": 4,
     "age_group": "0+ עגלות",
-    "stroller_accessible": true,
+    "stroller_accessible": false,
     "vulnerabilities": [
       "עומס חום בקיץ"
     ],
     "description": "נווה מדבר קסום ומבודד בגבול המערבי עם עצי אשל עתיקים, בארות מים מימי המנדט ודיונות חול נעימות למשחקי ילדים.",
     "description_en": "Ezuz Sands & Be'erotayim Oasis in Negev Desert & Dead Sea: Family-friendly desert canyon, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Tel_Nitzana_12.JPG/960px-Tel_Nitzana_12.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Tel_Nitzana_12.JPG/960px-Tel_Nitzana_12.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 704,
@@ -2119,7 +2127,8 @@
     ],
     "description": "פנינת טבע משוקמת עם אגמון ענק, מסתורי צפרות מעוצבים, גשרי עץ צפים ושבילים רחבים מונגשים לעגלות ופעוטות.",
     "description_en": "Emek Hefer Bird Sanctuary & Agamon in Central Israel & Sharon: Family-friendly scenic stream, stroller-accessible path, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Agamon_Hefer_2021-09-28_IZE-046w.jpg/960px-Agamon_Hefer_2021-09-28_IZE-046w.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Agamon_Hefer_2021-09-28_IZE-046w.jpg/960px-Agamon_Hefer_2021-09-28_IZE-046w.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 801,
@@ -2148,15 +2157,16 @@
       "Lookout",
       "Family Trail"
     ],
-    "min_age": 0,
+    "min_age": 4,
     "age_group": "0+ עגלות",
-    "stroller_accessible": true,
+    "stroller_accessible": false,
     "vulnerabilities": [
       "עומס חום קיצוני בקיץ"
     ],
     "description": "שמורה מרהיבה בעין יהב עם שבילי חול רכים, עצי שיזף עתיקים ומצפור נוף מרהיב הצופה אל הרי אדום וגבול ירדן. מושלם לילדים ולעגלות.",
     "description_en": "Shezaf Reserve & Peace Vista - Ein Yahav in Negev Desert & Dead Sea: Family-friendly water & streams, desert canyon, panoramic viewpoints, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Israel_IMG_3193.JPG/960px-Israel_IMG_3193.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Israel_IMG_3193.JPG/960px-Israel_IMG_3193.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 802,
@@ -2234,7 +2244,8 @@
     ],
     "description": "אתר חובה במכתש רמון עם גשר עץ מונגש הצף מעל 'המנסרה' (תופעה גיאולוגית נדירה של עמודי פריזמה מאבן חול) ותצוגת חולות בשלל צבעים.",
     "description_en": "Ramon Crater Colors Park & The Carpentry in Negev Desert & Dead Sea: Family-friendly stroller-accessible path, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/MakhteshRamonMar262022_01.jpg/960px-MakhteshRamonMar262022_01.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/MakhteshRamonMar262022_01.jpg/960px-MakhteshRamonMar262022_01.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 804,
@@ -2261,15 +2272,16 @@
       "Kids Sand Art",
       "Short Walk"
     ],
-    "min_age": 0,
+    "min_age": 4,
     "age_group": "0+ עגלות",
-    "stroller_accessible": true,
+    "stroller_accessible": false,
     "vulnerabilities": [
       "עומס חום בקיץ"
     ],
     "description": "האטרקציה האהובה ביותר על ילדים במכתשים! דיונות אבן חול בצבעי אדום, צהוב, סגול ולבן. מתאים להפליא לילדים בני 5 למילוי בקבוקים ומשחקי חול.",
     "description_en": "Colored Sands - Great Crater in Negev Desert & Dead Sea: Family-friendly desert canyon, stroller-accessible (0+). Free public entry.",
-    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Makhtesh_gadol.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Makhtesh_gadol.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "entry_fee": "כניסה חינם"
   },
   {
     "id": 805,
@@ -2306,7 +2318,8 @@
     ],
     "description": "חאן שיירות נבטי קדום ומעיין מדברי עונתי בלב מכתש רמון, עם תצפיות אל קניון נחל נקרות. שביל קצר ומרתק לילדים סקרנים.",
     "description_en": "Saharonim Fort & Spring - Ramon Crater in Negev Desert & Dead Sea: Family-friendly natural spring, desert canyon, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Mount-saharonim-weg.jpg/960px-Mount-saharonim-weg.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Mount-saharonim-weg.jpg/960px-Mount-saharonim-weg.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-568661",
@@ -2705,7 +2718,16 @@
     "id": 912,
     "age_group": "4+",
     "description_en": "Nahal HaMeara & Twins Cave Trail (Red Mark) in Judean Lowlands (Shephelah): Family-friendly scenic stream, Mediterranean woodland, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Entrance_of_the_%22Twins_cave%22_%2C_Israel.jpg/960px-Entrance_of_the_%22Twins_cave%22_%2C_Israel.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Entrance_of_the_%22Twins_cave%22_%2C_Israel.jpg/960px-Entrance_of_the_%22Twins_cave%22_%2C_Israel.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "closed_months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "seasonal_closure_note": "מערת התאומים סגורה מנובמבר עד מרץ להגנת תרדמת העטלפים (שביל הנחל החיצוני פתוח)",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-1302132",
@@ -2729,7 +2751,7 @@
       "Judean Pyramid",
       "Ruins"
     ],
-    "min_age": 4,
+    "min_age": 7,
     "stroller_accessible": false,
     "vulnerabilities": [
       "מחייב פנסים לזחילה במערה"
@@ -2738,7 +2760,8 @@
     "id": 913,
     "age_group": "4+",
     "description_en": "Hurvat Madras & Hiding Caves Trail in Judean Lowlands (Shephelah): Family-friendly ancient ruins, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg/960px-Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg/960px-Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-1300400",
@@ -2861,9 +2884,10 @@
       "Acacia Tree",
       "Desert Canyon"
     ],
-    "min_age": 4,
+    "min_age": 7,
     "stroller_accessible": false,
     "vulnerabilities": [
+      "שיטפונות בזק",
       "עומס חום קיצוני בקיץ",
       "אין צל למעט עצי השיטה"
     ],
@@ -2871,7 +2895,8 @@
     "id": 917,
     "age_group": "4+",
     "description_en": "Nahal Ardon Canyon Trail (Ramon Crater) in Negev Desert & Dead Sea: Family-friendly desert canyon, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ardon_Creek%2C_Ramon_Makhtesh%2C_Negev%2C_Israel_%D7%A0%D7%97%D7%9C_%D7%90%D7%A8%D7%93%D7%95%D7%9F%2C_%D7%9E%D7%9B%D7%AA%D7%A9_%D7%A8%D7%9E%D7%95%D7%9F%2C_%D7%94%D7%A8_%D7%94%D7%A0%D7%92%D7%91_-_panoramio_%282%29.jpg/960px-Ardon_Creek%2C_Ramon_Makhtesh%2C_Negev%2C_Israel_%D7%A0%D7%97%D7%9C_%D7%90%D7%A8%D7%93%D7%95%D7%9F%2C_%D7%9E%D7%9B%D7%AA%D7%A9_%D7%A8%D7%9E%D7%95%D7%9F%2C_%D7%94%D7%A8_%D7%94%D7%A0%D7%92%D7%91_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ardon_Creek%2C_Ramon_Makhtesh%2C_Negev%2C_Israel_%D7%A0%D7%97%D7%9C_%D7%90%D7%A8%D7%93%D7%95%D7%9F%2C_%D7%9E%D7%9B%D7%AA%D7%A9_%D7%A8%D7%9E%D7%95%D7%9F%2C_%D7%94%D7%A8_%D7%94%D7%A0%D7%92%D7%91_-_panoramio_%282%29.jpg/960px-Ardon_Creek%2C_Ramon_Makhtesh%2C_Negev%2C_Israel_%D7%A0%D7%97%D7%9C_%D7%90%D7%A8%D7%93%D7%95%D7%9F%2C_%D7%9E%D7%9B%D7%AA%D7%A9_%D7%A8%D7%9E%D7%95%D7%9F%2C_%D7%94%D7%A8_%D7%94%D7%A0%D7%92%D7%91_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-1373447",
@@ -2899,7 +2924,8 @@
     "stroller_accessible": false,
     "vulnerabilities": [
       "עלייה תלולה בסלעים שחורים",
-      "רוח בפסגה"
+      "רוח בפסגה",
+      "עומס חום"
     ],
     "description": "שביל העולה אל גבעת חרוט – גבעה וולקנית מחודדת ובולטת במזרח מכתש רמון. מהפסגה נשקף מראה מרהיב של כל קרקעית המכתש.",
     "id": 918,
@@ -2963,17 +2989,19 @@
       "Water Pools",
       "Adventure Hike"
     ],
-    "min_age": 4,
+    "min_age": 10,
     "stroller_accessible": false,
     "vulnerabilities": [
       "שיטפונות בזק בחורף",
-      "סולמות גבוהים"
+      "סולמות גבוהים",
+      "עומס חום"
     ],
     "description": "קניון מעוק מדברי לבן ומרהיב בערבה, הכולל טיפוס בסולמות ברזל קבועים ומעבר גבי מים צלולים אחרי גשמים. למשפחות הרפתקניות (10+).",
     "id": 920,
     "age_group": "4+",
     "description_en": "Nahal Barak Ladders Canyon (Central Arava) in Negev Desert & Dead Sea: Family-friendly water & streams, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Paran-baraq-canyon-b.jpg/960px-Paran-baraq-canyon-b.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Paran-baraq-canyon-b.jpg/960px-Paran-baraq-canyon-b.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-1534214",
@@ -2997,16 +3025,18 @@
       "Circular Trail",
       "Limestone Cliffs"
     ],
-    "min_age": 4,
+    "min_age": 7,
     "stroller_accessible": false,
     "vulnerabilities": [
+      "שיטפונות בזק",
       "עומס חום בקיץ"
     ],
     "description": "המסלול הקלאסי והמומלץ ביותר לילדים במכתש רמון! סיבוב מעגלי בקניון לבן ומצוקי ובו חלוקי נחל, מערות קטנות ועצי שיטה.",
     "id": 921,
     "age_group": "4+",
     "description_en": "Nekarot Horseshoe Trail & Desert Spring in Negev Desert & Dead Sea: Family-friendly natural spring, desert canyon, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Mount-saharonim-weg.jpg/960px-Mount-saharonim-weg.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Mount-saharonim-weg.jpg/960px-Mount-saharonim-weg.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם"
   },
   {
     "authority_id": "OSM-REL-2164248",
@@ -3034,7 +3064,8 @@
     "stroller_accessible": false,
     "vulnerabilities": [
       "שביל מצוקי",
-      "רוחות חזקות"
+      "רוחות חזקות",
+      "עומס חום"
     ],
     "description": "שביל מסומן היורד מרכס חתירה אל המכתש הגדול, עם אנדרטת הפלמ״ח והצנחנים ותצפית פנורמית על כל חולות וקירות המכתש.",
     "id": 922,
@@ -3657,7 +3688,7 @@
     "category": "water",
     "min_age": 4,
     "age_group": "4+",
-    "stroller_accessible": true,
+    "stroller_accessible": false,
     "authority_id": "INPA-4010",
     "trail_length_km": 1,
     "difficulty": "קל",
@@ -4371,7 +4402,7 @@
       "Steep Stairs"
     ],
     "category": "water",
-    "min_age": 4,
+    "min_age": 7,
     "age_group": "4+",
     "stroller_accessible": false,
     "authority_id": "OSM-NODE-4030",
