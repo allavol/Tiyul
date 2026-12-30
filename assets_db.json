@@ -2731,40 +2731,6 @@
     "entry_fee": "כניסה חינם"
   },
   {
-    "authority_id": "OSM-REL-1302132",
-    "name": "שביל חורבת מדרס ומערות המסתור (פארק עדולם)",
-    "name_en": "Hurvat Madras & Hiding Caves Trail",
-    "org": "רשות הטבע והגנים וקק״ל (OSM)",
-    "region": "שפלת יהודה ופארק בריטניה",
-    "region_group": "shephelah",
-    "lat": 31.6504,
-    "lng": 34.9401,
-    "category": "nature",
-    "type": [
-      "מערות מסתור",
-      "זחילה במחילות",
-      "פירמידה יהודית",
-      "עתיקות"
-    ],
-    "type_en": [
-      "Bar Kokhba Caves",
-      "Tunnel Crawl",
-      "Judean Pyramid",
-      "Ruins"
-    ],
-    "min_age": 7,
-    "stroller_accessible": false,
-    "vulnerabilities": [
-      "מחייב פנסים לזחילה במערה"
-    ],
-    "description": "המסלול האהוב ביותר על ילדים בשפלה! כולל מערכת מחילות מסתור מימי מרד בר כוכבא לזחילה חווייתית, מערת קולומבריום ענקית ופירמידת קבורה נדירה.",
-    "id": 913,
-    "age_group": "4+",
-    "description_en": "Hurvat Madras & Hiding Caves Trail in Judean Lowlands (Shephelah): Family-friendly ancient ruins, suitable for ages 4+. Free public entry.",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg/960px-Tombstone_in_the_Midras_Ruins_%28Israel%29.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "entry_fee": "כניסה חינם"
-  },
-  {
     "authority_id": "OSM-REL-1300400",
     "name": "שביל חורבת עתאב ועין עתאב (סימון כחול)",
     "name_en": "Hurvat Itab Fortress & Spring Trail (Blue Mark)",
@@ -4326,5 +4292,1043 @@
     "description": "שמורת טבע חינמית בעמק החולה עם בריכה טבעית ונופרים צהובים בשבילי עפר לא מונגשים לעגלות; הרחצה בבריכת השמורה אסורה לחלוטין (בית גידול מוגן).",
     "description_en": "Ein Teo Nature Reserve in Northern Israel (Galilee & Golan): Easy water & streams (~1 km), stroller-accessible (0+). Free public entry.",
     "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Tel_Teo_view_of_the_spring.jpg/960px-Tel_Teo_view_of_the_spring.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  {
+    "id": 951,
+    "name": "נחל השופט (פארק רמות מנשה)",
+    "name_en": "Nahal HaShofet (Ramat Menashe Park)",
+    "authority_id": "KKL-951",
+    "region": "רמות מנשה וחוף הכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.6092,
+    "lng": 35.0939,
+    "type": [
+      "נחל זורם",
+      "מפלון",
+      "שביל עגלות מונגש",
+      "יער וצל"
+    ],
+    "type_en": [
+      "Flowing Stream",
+      "Small Waterfall",
+      "Accessible Trail",
+      "Shaded Forest"
+    ],
+    "vulnerabilities": [
+      "איסור רחצה וטבילה בבריכות הרגישות ובקטעי השיקום האקולוגי (לפי השילוט בשטח)",
+      "שיטפונות והצפות בגשם כבד",
+      "איסור פיקניק, הדלקת אש וקמפינג לאורך השביל הנגיש",
+      "עומסי מבקרים כבדים בסופי שבוע וחגים"
+    ],
+    "vulnerabilities_en": [
+      "No Swimming in Protected Pools",
+      "Winter Flooding",
+      "Weekend Crowds"
+    ],
+    "category": "water",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/PikiWiki_Israel_17976_Geography_of_Israel.jpg/330px-PikiWiki_Israel_17976_Geography_of_Israel.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "מסלול מעגלי משוקם ומוצל באורך כ-1.6 ק״מ לאורך פלגי המים והמפלון של נחל השופט, שנפתח מחדש ב-2024 עם שבילי בטון וגשרים המותאמים לעגלות ילדים ולכיסאות גלגלים. הכניסה חינם ללא רישום מראש, אך לאורך השביל הנגיש חלים איסורי רחצה בבריכות רגישות ואיסור פיקניק והדלקת אש.",
+    "description_en": "Renovated and reopened by KKL-JNF in 2024, this shaded 1.6 km paved loop follows flowing springs and small waterfalls in Ramat Menashe Park, fully accessible for strollers and wheelchairs. Free entry; swimming in protected pools and picnicking are prohibited along the accessible trail."
+  },
+  {
+    "id": 952,
+    "name": "פארק נשר - הגשרים התלויים",
+    "name_en": "Nesher Park - Suspension Bridges",
+    "authority_id": "MUNI-952",
+    "region": "פארק הכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.7669,
+    "lng": 35.0261,
+    "type": [
+      "פארק יער",
+      "גשרים תלויים",
+      "חורש כרמל",
+      "מסלול מעגלי"
+    ],
+    "type_en": [
+      "Forest Park",
+      "Suspension Bridges",
+      "Carmel Woodland",
+      "Loop Trail"
+    ],
+    "vulnerabilities": [
+      "גשרים תלויים גבוהים ומתנדנדים (פחד גבהים — נדרשת השגחה צמודה על ילדים)",
+      "מדרגות וירידה לערוץ נחל קטיע (הגשרים והמסלול המלא אינם נגישים לעגלות)",
+      "סכנת שריפות חורש ועומס חום בקיץ"
+    ],
+    "vulnerabilities_en": [
+      "High Swaying Suspension Bridges",
+      "Stairs (No Strollers)",
+      "Summer Fire Risk"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Nesher_262.jpg/330px-Nesher_262.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם (חניה בתשלום בחניון הפארק ברחוב החרוב; חניה חינם ברחובות סמוכים)",
+    "description": "פארק יערני מוצל במורדות הכרמל הכולל שני גשרי כבלים תלויים באורך כ-70 מטרים מעל ערוץ נחל קטיע, בכניסה חינם. המסלול המעגלי (כ-2 ק״מ) עובר במדרגות ועל גשרים מתנדנדים ולכן אינו מתאים לעגלות ומומלץ מגיל 4 ומעלה בהשגחת מבוגר.",
+    "description_en": "A shaded Carmel woodland park featuring two 70-meter steel suspension bridges spanning Nahal Katia, with free admission. Because the 2 km loop includes stairs and swaying bridges unsuitable for strollers, it is recommended for ages 4+ with adult supervision."
+  },
+  {
+    "id": 953,
+    "name": "גן לאומי בית שערים",
+    "name_en": "Beit She'arim National Park",
+    "authority_id": "INPA-953",
+    "region": "גבעות אלונים והכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.7033,
+    "lng": 35.1292,
+    "type": [
+      "גן לאומי",
+      "עתיקות וארכיאולוגיה",
+      "מערות קרירות",
+      "מורשת אונסק״ו",
+      "מקלט בטוח"
+    ],
+    "type_en": [
+      "National Park",
+      "Archaeology",
+      "Cool Catacombs",
+      "UNESCO Heritage",
+      "Safe Haven"
+    ],
+    "vulnerabilities": [
+      "Safe Haven",
+      "מערות קבורה משניות כוללות מדרגות (מערת הארונות ורחבת המנורה נגישות לעגלות)",
+      "גן לאומי מגודר (נסגר 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "תאורה מעומעמת ורצפת אבן לחה בחלק ממערות הקבורה"
+    ],
+    "vulnerabilities_en": [
+      "Safe Haven",
+      "Gated Park Hours",
+      "Dim Lighting in Caves"
+    ],
+    "category": "safe_haven",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Cave_of_coffins.jpg/330px-Cave_of_coffins.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "אתר מורשת עולמית של אונסק״ו המציג עיר קבורה תת-קרקעית קרירה מתקופת המשנה והתלמוד, המשמשת מפלט מצוין מימי שרב ועומס חום. בלב הגן שבילי בטון מונגשים לעגלות אל רחבת מערות המנורה ופנים מערת הארונות, בעוד שבמערות המשניות קיימות מדרגות (בתשלום רט״ג, כלול במטמון).",
+    "description_en": "A UNESCO World Heritage Site featuring cool underground Jewish catacombs from the Mishnaic and Talmudic periods, serving as an ideal Safe Haven during extreme summer heat. Paved main paths provide stroller access to the Menorah Caves plaza and Sarcophagi Cave; paid INPA admission (Matmon eligible)."
+  },
+  {
+    "id": 954,
+    "name": "שמורת טבע נחל מערות",
+    "name_en": "Nahal Me'arot Nature Reserve",
+    "authority_id": "INPA-954",
+    "region": "חוף הכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.6708,
+    "lng": 34.9661,
+    "type": [
+      "שמורת טבע",
+      "מערות האדם הקדמון",
+      "מורשת אונסק״ו",
+      "ארכיאולוגיה"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Prehistoric Caves",
+      "UNESCO Heritage",
+      "Archaeology"
+    ],
+    "vulnerabilities": [
+      "טיפוס במדרגות אל מערת התנור ומערת הגמל (לא מתאים לעגלות — מומלץ מנשא)",
+      "שמורה מגודרת (נסגרת 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "עומס חום וסכנת שריפות חורש בקיץ במסלול המצוק"
+    ],
+    "vulnerabilities_en": [
+      "Stairs to Caves (No Strollers)",
+      "Gated Reserve Hours",
+      "Summer Heat"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/%D7%A0%D7%97%D7%9C_%D7%9E%D7%A2%D7%A8%D7%95%D7%AA_%D7%9E%D7%9E%D7%A2%D7%95%D7%A3_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8.jpg/330px-%D7%A0%D7%97%D7%9C_%D7%9E%D7%A2%D7%A8%D7%95%D7%AA_%D7%9E%D7%9E%D7%A2%D7%95%D7%A3_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "אתר מורשת עולמית של אונסק״ו במורדות המערביים של הכרמל, שבו מערות האדם הקדמון ומיצג אור-קולי מרשים בתוך מערת הנחל. מסלול המערות המרכזי מטפס במדרגות אל מערות התנור והגמל ולכן אינו מותאם לעגלות ומתאים מגיל 4 ומעלה (בתשלום רט״ג, כלול במטמון).",
+    "description_en": "A UNESCO World Heritage Site on Mount Carmel featuring prehistoric human caves and an audio-visual presentation inside HaNahal Cave. The main cave trail climbs stairs to Tabun and Jamal caves (not stroller-accessible; ages 4+); paid INPA entry (Matmon eligible)."
+  },
+  {
+    "id": 955,
+    "name": "שמורת טבע חוף דור-הבונים",
+    "name_en": "Dor-Habonim Beach Nature Reserve",
+    "authority_id": "INPA-955",
+    "region": "חוף הכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.6419,
+    "lng": 34.9242,
+    "type": [
+      "שמורת טבע",
+      "חוף ים",
+      "מפרצי צדפים",
+      "המערה הכחולה",
+      "תצפית נוף"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Wild Coastline",
+      "Shell Coves",
+      "Blue Cave",
+      "Scenic Trail"
+    ],
+    "vulnerabilities": [
+      "אין שירותי הצלה — חוף פראי ובלתי מוכרז לרחצה (סכנת טביעה)",
+      "טבלאות גידוד וסלעי כורכר חדים וחלקלקים",
+      "חשיפה מלאה לשמש ועומס חום בקיץ ללא צל",
+      "חול וסלעי חוף (לא נגיש לעגלות); איסור לינה וקמפינג בשמורה",
+      "שמורה מגודרת בשעות פעילות (סגירה 16:00–17:00)"
+    ],
+    "vulnerabilities_en": [
+      "No Lifeguards (Hazardous Swimming)",
+      "Sharp Coastal Rocks",
+      "Full Sun Exposure"
+    ],
+    "category": "coast",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/6.10.17_-%D7%94%D7%9E%D7%A4%D7%A8%D7%A6%D7%99%D7%9D.jpg/330px-6.10.17_-%D7%94%D7%9E%D7%A4%D7%A8%D7%A6%D7%99%D7%9D.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "רצועת החוף המפורצת ביותר בישראל עם מפרצי צדפים, המערה הכחולה וטבלאות גידוד טבעיות, במסלול חופי חולי וסלעי שאינו מתאים לעגלות ומומלץ מגיל 4 ומעלה. בשמורה אין שירותי הצלה והרחצה מסוכנת ואינה מוכרזת; הכניסה בתשלום רט״ג (כלול במנוי מטמון).",
+    "description_en": "Israel’s most indented wild coastline, offering shell coves, the Blue Cave, and natural sandstone ledges along a sandy, rocky trail unsuitable for strollers (ages 4+). There are no lifeguards and swimming is hazardous; paid INPA admission (Matmon eligible)."
+  },
+  {
+    "id": 956,
+    "name": "שמורת טבע חי-בר כרמל",
+    "name_en": "Hai-Bar Carmel Nature Reserve",
+    "authority_id": "INPA-956",
+    "region": "פארק הכרמל",
+    "region_group": "haifa_carmel",
+    "lat": 32.7531,
+    "lng": 35.0131,
+    "type": [
+      "שמורת טבע",
+      "חיות בר",
+      "יחמורים ונשרים",
+      "שביל עגלות מונגש"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Wildlife Sanctuary",
+      "Deer & Vultures",
+      "Stroller Accessible"
+    ],
+    "vulnerabilities": [
+      "פתוח לקהל הרחב בשבתות ובחגים בלבד (חובת הזמנת מקום מראש באתר רט״ג)",
+      "שמורה מגודרת (שבתות: סגירה 16:00 בחורף / 17:00 בקיץ; כניסה אחרונה שעה לפני הסגירה)",
+      "סכנת שריפות חורש ועומס חום בקיץ; הכנסת כלבים אסורה"
+    ],
+    "vulnerabilities_en": [
+      "Open Saturdays & Holidays Only (Booking Required)",
+      "Gated Reserve Hours",
+      "No Dogs"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Carmel_Hai-Bar_%284%29.JPG/330px-Carmel_Hai-Bar_%284%29.JPG?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון; פתוח לקהל בשבתות וחגים בלבד בתיאום מראש)",
+    "description": "גרעין רבייה והשבה לטבע של חיות בר בסכנת הכחדה בלב הכרמל, כולל יחמורים פרסיים, איילי כרמל ונשרים, עם שבילים מונגשים לעגלות ילדים ולכיסאות גלגלים. השמורה פתוחה למבקרים עצמאיים בשבתות ובחגים בלבד בתיאום מראש באתר רט״ג (בתשלום, כלול במנוי מטמון).",
+    "description_en": "A Carmel wildlife breeding and reintroduction reserve housing Persian fallow deer, roe deer, and Griffon vultures along stroller- and wheelchair-accessible paths. Open to individual visitors on Saturdays and holidays only with advance INPA booking (Matmon eligible)."
+  },
+  {
+    "id": 957,
+    "name": "שמורת טבע מערת הנטיפים (מערת שורק / אבשלום)",
+    "name_en": "Soreq (Avshalom) Stalactite Cave Nature Reserve",
+    "authority_id": "INPA-957",
+    "region": "הרי ירושלים ונס הרים",
+    "region_group": "jerusalem",
+    "lat": 31.7558,
+    "lng": 35.0233,
+    "type": [
+      "שמורת טבע",
+      "מערת נטיפים",
+      "קריר כל השנה",
+      "גאולוגיה"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Stalactite Cave",
+      "Cool Year-Round",
+      "Geology"
+    ],
+    "vulnerabilities": [
+      "אין כניסה לעגלות תינוק למערה (כ-150 מדרגות בירידה ובעלייה — מומלץ מנשא לפעוטות)",
+      "חובת הזמנת מקום מראש לסיור מתוזמן באתר רט״ג (גם למנויי מטמון)",
+      "לחות גבוהה מאוד ורצפה מעט חלקלקה בתוך המערה",
+      "שמורה מגודרת (נסגרת 16:00–17:00; להגיע כחצי שעה לפני שעת הסיור)"
+    ],
+    "vulnerabilities_en": [
+      "No Strollers (~150 Stairs)",
+      "Mandatory Advance Booking",
+      "High Humidity & Slippery Floor"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Soreq_Cave.jpg/330px-Soreq_Cave.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון; חובה להזמין מקום מראש באתר רט״ג)",
+    "description": "מערת נטיפים קרסטית מרהיבה וקרירה כל ימות השנה בהרי יהודה, שבה סיורים מתוזמנים ואיסור נגיעה בנטיפים לשימור הטבע. הכניסה למערה כרוכה בכ-150 מדרגות ואינה מאפשרת הכנסת עגלות תינוק (מומלץ מגיל 4+ או במנשא), ומחייבת הזמנת מקום מראש באתר רט״ג (בתשלום, כלול במטמון).",
+    "description_en": "A stunning, year-round cool karst stalactite cave in the Judean Hills with timed entries and mandatory advance INPA booking (Matmon eligible). Strollers are not permitted due to ~150 access stairs (ages 4+ or carrier; dedicated wheelchair lift available by prior coordination)."
+  },
+  {
+    "id": 958,
+    "name": "הסטף - מעיינות וטרסות הרי ירושלים",
+    "name_en": "Sataf Springs & Terraces",
+    "authority_id": "KKL-958",
+    "region": "הרי ירושלים",
+    "region_group": "jerusalem",
+    "lat": 31.7692,
+    "lng": 35.1272,
+    "type": [
+      "מעיינות שכבה",
+      "טרסות אבן",
+      "חקלאות קדומה",
+      "תצפית נוף"
+    ],
+    "type_en": [
+      "Hillside Springs",
+      "Stone Terraces",
+      "Ancient Agriculture",
+      "Scenic View"
+    ],
+    "vulnerabilities": [
+      "מדרגות אבן רבות ותוואי הררי מדורג (לא מתאים לעגלות ילדים)",
+      "רחצה וטבילה בבריכות המעיינות אסורות/אינן מומלצות לשימור האקולוגיה ואיכות המים",
+      "סכנת שריפות יער וחשיפה לשמש בקיץ (האזור בתהליכי שיקום מאז שריפת 2021)",
+      "אבנים חלקלקות סביב תעלות המים והנקבות (להביא פנס)"
+    ],
+    "vulnerabilities_en": [
+      "Stone Stairs (No Strollers)",
+      "No Swimming in Conservation Pools",
+      "Summer Fire & Sun Risk"
+    ],
+    "category": "water",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/SatafNov062022_04.jpg/330px-SatafNov062022_04.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "אתר חקלאות הר קדומה של קק״ל בהרי ירושלים הכולל טרסות אבן, בוסתנים ושני מעיינות שכבה (עין סטף ועין ביכורה) בכניסה חינם, שמתחדשים בהדרגה מאז שריפת 2021. השבילים הרריים וכוללים מדרגות אבן רבות ולכן אינם נגישים לעגלות ומתאימים מגיל 4 ומעלה, כאשר הבריכות מיועדות לצפייה ולהולכת מים ולא לרחצה.",
+    "description_en": "A free-entry KKL-JNF ancient mountain agriculture site in the Jerusalem Hills featuring stone terraces, orchards, and the Ein Sataf and Ein Bikura springs recovering since the 2021 wildfire. Steep stone stairs make trails unsuitable for strollers (ages 4+), and pools are for viewing rather than swimming."
+  },
+  {
+    "id": 959,
+    "name": "גן לאומי הקסטל (אתר לאומי)",
+    "name_en": "Castel National Site",
+    "authority_id": "INPA-959",
+    "region": "הרי ירושלים",
+    "region_group": "jerusalem",
+    "lat": 31.7969,
+    "lng": 35.1442,
+    "type": [
+      "אתר לאומי",
+      "מורשת קרב",
+      "תעלות קשר",
+      "תצפית נוף"
+    ],
+    "type_en": [
+      "National Heritage Site",
+      "Historic Trenches",
+      "Panoramic Viewpoint"
+    ],
+    "vulnerabilities": [
+      "עלייה הררית, מדרגות ומעבר בתעלות קשר ובונקרים (המסלול המלא אינו נגיש לעגלות)",
+      "חשיפה לרוחות חזקות בחורף ולשמש ישירה ועומס חום בקיץ בפסגה",
+      "אתר מגודר (נסגר 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)"
+    ],
+    "vulnerabilities_en": [
+      "Stairs & Trenches (No Strollers)",
+      "Exposed Hilltop Wind/Sun",
+      "Gated Hours"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Castel_fortress_jerusalem.JPG/330px-Castel_fortress_jerusalem.JPG?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "אתר מורשת היסטורי בראש גבעה החולשת על הדרך לירושלים, הכולל תעלות קשר, בונקרים, תחנות חווייתיות ממלחמת העצמאות ותצפית פנורמית (בתשלום רט״ג, כלול במנוי מטמון). בעוד שמתחם המבואה וסרטון המבוא נגישים, המסלול המלא אל הפסגה והתעלות כולל שיפועים ומדרגות ומומלץ מגיל 4 ומעלה.",
+    "description_en": "A historic War of Independence hilltop national site overlooking the highway to Jerusalem, featuring communication trenches, bunkers, and interactive heritage stations (paid INPA entry, Matmon eligible). While the entrance plaza is accessible, the summit and trenches involve slopes and stairs (ages 4+)."
+  },
+  {
+    "id": 960,
+    "name": "פארק בריטניה ותל עזקה (קק״ל)",
+    "name_en": "Britannia Park & Tel Azeka",
+    "authority_id": "KKL-960",
+    "region": "שפלת יהודה ופארק בריטניה",
+    "region_group": "shephelah",
+    "lat": 31.7003,
+    "lng": 34.9358,
+    "type": [
+      "פארק יער קק״ל",
+      "תל מקראי",
+      "עתיקות",
+      "תצפית נוף",
+      "פיקניק"
+    ],
+    "type_en": [
+      "KKL Forest Park",
+      "Biblical Tel",
+      "Antiquities",
+      "Scenic Overlook",
+      "Picnic"
+    ],
+    "vulnerabilities": [
+      "העלייה לתל עזקה (כ-300 מ׳) תלולה עם מדרגות אבן טבעיות (אינה נגישה לעגלות)",
+      "עומס חום וסכנת שריפות יער בקיץ",
+      "בורות מים ושרידים ארכיאולוגיים חשופים (אין לסטות מהשבילים המסומנים)"
+    ],
+    "vulnerabilities_en": [
+      "Steep Stone Steps to Tel Summit",
+      "Summer Heat & Fire Risk",
+      "Ancient Cisterns Off-Trail"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/End.of.summer.%288074969880%29.jpg/330px-End.of.summer.%288074969880%29.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "פארק יער רחב-ידיים של קק״ל בשפלת יהודה הכולל דרך נוף עבירה לרכב פרטי, חניוני פיקניק מוצלים ואת תל עזקה המקראי המשקיף על עמק האלה בכניסה חינם. העלייה לפסגת תל עזקה קצרה אך תלולה וכוללת מדרגות אבן טבעיות, ולכן אינה מתאימה לעגלות ומומלצת מגיל 4 ומעלה.",
+    "description_en": "A sprawling KKL-JNF forest park in the Judean Shephelah with a car-accessible scenic drive, shaded picnic groves, and biblical Tel Azeka overlooking the Elah Valley with free admission. The short climb to Tel Azeka summit uses natural stone steps unsuitable for strollers (ages 4+)."
+  },
+  {
+    "id": 961,
+    "name": "יער חולדה ובית הרצל (קק״ל)",
+    "name_en": "Hulda Forest & Herzl House",
+    "authority_id": "KKL-961",
+    "region": "שפלת יהודה",
+    "region_group": "shephelah",
+    "lat": 31.8231,
+    "lng": 34.8933,
+    "type": [
+      "יער קק״ל",
+      "מורשת והיסטוריה",
+      "שביל עגלות",
+      "צל ופיקניק"
+    ],
+    "type_en": [
+      "KKL Forest",
+      "Heritage Landmark",
+      "Stroller Accessible",
+      "Shaded Picnic"
+    ],
+    "vulnerabilities": [
+      "התראת קק״ל: ייתכנו סגירות זמניות לעבודות שדרוג ופיתוח — חובה לבדוק פתיחה באתר קק״ל לפני הגעה",
+      "סכנת שריפות יער ועומס חום בקיץ"
+    ],
+    "vulnerabilities_en": [
+      "Verify KKL Reopening Status (Upgrade Works)",
+      "Summer Fire & Heat Risk"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/he/thumb/2/2d/Huldaforest1.jpg/330px-Huldaforest1.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "היער הנטוע הראשון של קק״ל בשפלת יהודה, הכולל את בית הרצל ההיסטורי מ-1909, חורשות מוצלות ושבילים נוחים המותאמים למשפחות ולעגלות ילדים בכניסה חינם. שימו לב: קק״ל מבצעת באתר עבודות שדרוג ופיתוח — חובה לוודא פתיחה באתר קק״ל או בקו ליער לפני היציאה.",
+    "description_en": "KKL-JNF’s first planted forest in the Shephelah, featuring the historic 1909 Herzl House, shaded groves, and gentle stroller-friendly paths with free entry. Verify current reopening status on kkl.org.il before visiting due to ongoing KKL upgrade works."
+  },
+  {
+    "id": 962,
+    "name": "שמורת טבע פורה",
+    "name_en": "Pura Nature Reserve",
+    "authority_id": "INPA-962",
+    "region": "שפלת יהודה וצפון הנגב",
+    "region_group": "shephelah",
+    "lat": 31.4967,
+    "lng": 34.7739,
+    "type": [
+      "שמורת טבע",
+      "פריחה עונתית",
+      "כלניות",
+      "אגם חורף עונתי"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Spring Blooms",
+      "Red Anemones",
+      "Seasonal Winter Lake"
+    ],
+    "vulnerabilities": [
+      "בוץ חורפי כבד ומחליק לאחר גשמים (שבילי עפר וכורכר — לא מתאים לעגלות)",
+      "חשיפה מלאה לשמש ועומס חום כבד בקיץ (ללא צל; מומלץ בעיקר בחורף ובאביב)",
+      "איסור רחצה במאגר המים העונתי"
+    ],
+    "vulnerabilities_en": [
+      "Heavy Winter Mud (No Strollers)",
+      "Full Sun & Summer Heat",
+      "No Swimming in Reservoir"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/%D7%A9%D7%9E%D7%95%D7%A8%D7%AA_%D7%A4%D7%95%D7%A8%D7%94._%D7%A6%D7%99%D7%9C%D7%95%D7%9D_%D7%9E%D7%93%D7%A8%D7%95%D7%9D.jpg/330px-%D7%A9%D7%9E%D7%95%D7%A8%D7%AA_%D7%A4%D7%95%D7%A8%D7%94._%D7%A6%D7%99%D7%9C%D7%95%D7%9D_%D7%9E%D7%93%D7%A8%D7%95%D7%9D.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "שמורת טבע פתוחה של רט״ג סמוך לכביש 40 בכניסה חינם, המתמלאת בחורף ובאביב במרבדי כלניות אדומות ובאגם עונתי באפיק נחל פורה. המסלולים עוברים על שבילי עפר וכורכר ההופכים בוציים מאוד לאחר גשם, ולכן אינם מותאמים לעגלות ילדים ומתאימים מגיל 4 ומעלה.",
+    "description_en": "A free, open INPA nature reserve along Route 40 celebrated for winter-spring red anemone blooms and a seasonal rainwater lake along Nahal Pura. Unpaved dirt trails turn muddy after rains and are unsuitable for strollers (ages 4+)."
+  },
+  {
+    "id": 963,
+    "name": "שמורת טבע נחל חרמון (הבניאס והגשר התלוי)",
+    "name_en": "Hermon Stream (Banias) Nature Reserve & Suspended Bridge",
+    "authority_id": "INPA-963",
+    "region": "צפון רמת הגולן והחרמון",
+    "region_group": "north",
+    "lat": 33.2455,
+    "lng": 35.6889,
+    "type": [
+      "שמורת טבע",
+      "מפל מים",
+      "גשר תלוי",
+      "נחל זורם",
+      "עתיקות"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Waterfall",
+      "Suspended Bridge",
+      "Flowing Stream",
+      "Antiquities"
+    ],
+    "vulnerabilities": [
+      "הרחצה והכניסה למים אסורות לחלוטין",
+      "זרימת מים חזקה ועמוקה",
+      "שמורה מגודרת (נסגרת 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "מדרגות רבות במסלול המפל והשביל התלוי (לא נגיש לעגלות)"
+    ],
+    "vulnerabilities_en": [
+      "Swimming Strictly Prohibited",
+      "Strong Stream Current",
+      "Stairs (No Strollers)",
+      "Gated Hours"
+    ],
+    "category": "water",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%D7%A0%D7%97%D7%9C_%D7%97%D7%A8%D7%9E%D7%95%D7%9F_%D7%91%D7%A0%D7%99%D7%90%D7%A1_006.jpg/330px-%D7%A0%D7%97%D7%9C_%D7%97%D7%A8%D7%9E%D7%95%D7%9F_%D7%91%D7%A0%D7%99%D7%90%D7%A1_006.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "שמורת טבע של רט״ג במורדות החרמון הכוללת את מפל הבניאס העוצמתי, השביל התלוי מעל הקניון הבזלתי ומתחם המעיינות ומקדש פאן. הרחצה והכניסה למים אסורות לחלוטין בכל שטחי השמורה, ומסלול המפל והגשר התלוי כולל מדרגות רבות ואינו נגיש לעגלות (מתחם המעיינות בלבד כולל שבילים מונגשים).",
+    "description_en": "An INPA nature reserve at the foot of Mount Hermon featuring Israel’s most powerful waterfall, a suspended walkway over the basalt canyon, and the ancient springs and Pan sanctuary. Swimming is strictly prohibited, and the waterfall/bridge trail has stairs unsuitable for strollers."
+  },
+  {
+    "id": 964,
+    "name": "אגמון החולה (קק״ל)",
+    "name_en": "Agamon Hula Park (KKL-JNF)",
+    "authority_id": "KKL-964",
+    "region": "עמק החולה וגליל עליון",
+    "region_group": "north",
+    "lat": 33.1069,
+    "lng": 35.5582,
+    "type": [
+      "צפרות",
+      "אגם",
+      "שביל עגלות מונגש",
+      "אופניים ומשפחות"
+    ],
+    "type_en": [
+      "Birdwatching",
+      "Wetland Lake",
+      "Stroller Accessible",
+      "Family Cycling"
+    ],
+    "vulnerabilities": [
+      "פארק מגודר (נסגר 16:00–17:00)",
+      "חשיפה לשמש ועומס חום בקיץ לאורך המסלול ההיקפי",
+      "הרחצה באגם אסורה",
+      "מסלול היקפי ארוך (כ-8.5 ק״מ) ומשותף לאופניים ורכבים חשמליים"
+    ],
+    "vulnerabilities_en": [
+      "Gated Park Hours",
+      "Summer Sun Exposure",
+      "No Swimming",
+      "Shared Bike Path"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%D7%90%D7%92%D7%9E%D7%95%D7%9F_%D7%94%D7%97%D7%95%D7%9C%D7%94_004.jpg/330px-%D7%90%D7%92%D7%9E%D7%95%D7%9F_%D7%94%D7%97%D7%95%D7%9C%D7%94_004.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (לא כלול במטמון; השכרת אופניים ורכב חשמלי בתוספת תשלום)",
+    "description": "פארק הצפרות והטבע של קק״ל בלב עמק החולה המציע מסלול היקפי שטוח וסלול באספלט באורך כ-8.5 ק״מ המתאים במלואו לעגלות ולכיסאות גלגלים. הכניסה הרגלית כרוכה בתשלום (אינו כלול במנוי מטמון; פעוטות וחניה ללא תשלום), וניתן לשכור אופניים, רכב חשמלי או סיור בעגלת מסתור.",
+    "description_en": "KKL-JNF’s premier birdwatching and wetland park in the Hula Valley featuring a flat, paved 8.5 km loop ideal for strollers and wheelchairs. Paid pedestrian entry (not covered by Matmon; free under age 5), with optional bike and electric cart rentals."
+  },
+  {
+    "id": 965,
+    "name": "שמורת טבע עין אפק",
+    "name_en": "Ein Afek Nature Reserve",
+    "authority_id": "INPA-965",
+    "region": "עמק זבולון וגליל מערבי",
+    "region_group": "north",
+    "lat": 32.8461,
+    "lng": 35.112,
+    "type": [
+      "שמורת טבע",
+      "גשר עץ צף",
+      "ביצות וצפרות",
+      "טחנת קמח עתיקה",
+      "שביל עגלות"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Floating Boardwalk",
+      "Wetlands & Birds",
+      "Crusader Mill",
+      "Stroller Accessible"
+    ],
+    "vulnerabilities": [
+      "הרחצה במקווי המים אסורה לחלוטין",
+      "הגשר הצף מעל הביצה ללא מעקה צד (נדרשת השגחה צמודה עם ילדים ועגלות)",
+      "שמורה מגודרת (נסגרת 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "הכנסת כלבים אסורה"
+    ],
+    "vulnerabilities_en": [
+      "No Swimming",
+      "Unrailed Floating Boardwalk",
+      "Gated Reserve Hours",
+      "No Dogs"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Afek242.jpg/330px-Afek242.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "שמורת טבע של רט״ג בעמק עכו המשמרת את ביצות מקורות נחל נעמן, עדר תאואים (ג׳מוסים) וטחנת קמח צלבנית עתיקה. השמורה כוללת שבילי בטון מונגשים לעגלות וגשר עץ צף מעל המים (ללא מעקה צד — נדרשת השגחה על ילדים), והרחצה במקווי המים אסורה לחלוטין.",
+    "description_en": "An INPA wetland reserve in the Akko Valley preserving the historic springs of Nahal Na’aman, water buffalo, and a Crusader flour mill. Paved paths and a floating boardwalk suit strollers (supervise children on the unrailed boardwalk); swimming is strictly forbidden."
+  },
+  {
+    "id": 966,
+    "name": "פארק אדמית ומערת קשת",
+    "name_en": "Adamit Park & Keshet Cave",
+    "authority_id": "KKL-966",
+    "region": "גליל מערבי",
+    "region_group": "north",
+    "lat": 33.0765,
+    "lng": 35.195,
+    "type": [
+      "תצפית נוף",
+      "קשת סלע",
+      "שביל עגלות מונגש",
+      "פארק קק״ל"
+    ],
+    "type_en": [
+      "Scenic Viewpoint",
+      "Natural Rock Arch",
+      "Accessible Paved Path",
+      "KKL Park"
+    ],
+    "vulnerabilities": [
+      "סכנת נפילה ממצוקים תלולים בשולי הקשת (השגחה הדוקה על ילדים והישארות על השביל המסומן)",
+      "שבילים צדדיים וירידות לנחלים אינם מונגשים לעגלות",
+      "רוחות חזקות וחשיפה לשמש ברחבת התצפית"
+    ],
+    "vulnerabilities_en": [
+      "Sheer Cliff Drop (Supervise Kids)",
+      "Strong Winds",
+      "Full Sun Exposure"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/%D7%9E%D7%A2%D7%A8%D7%AA_%D7%A7%D7%A9%D7%AA.jpg/330px-%D7%9E%D7%A2%D7%A8%D7%AA_%D7%A7%D7%A9%D7%AA.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "פארק נוף של קק״ל בגליל המערבי המוביל בשביל סלול ומונגש לעגלות (כ-10–15 דקות הליכה מהחניון) אל מערת קשת — קשת סלע קרסטית אדירה הצופה אל נחל בצת והים התיכון. הכניסה חינם, ויש לשמור מרחק בטוח משפת המצוק התלול ולהישאר על השביל המסומן.",
+    "description_en": "A free-entry KKL-JNF scenic park in the Western Galilee with a flat, paved stroller-accessible path (10–15 minutes from parking) leading to the dramatic natural stone arch of Keshet Cave overlooking Nahal Betzet and the Mediterranean. Keep a safe distance from the sheer cliff edge."
+  },
+  {
+    "id": 967,
+    "name": "אתר התיירות ראש הנקרה",
+    "name_en": "Rosh HaNikra Grottoes & Cable Car",
+    "authority_id": "MUNI-967",
+    "region": "גליל מערבי וחוף הים",
+    "region_group": "north",
+    "lat": 33.0892,
+    "lng": 35.1029,
+    "type": [
+      "נקרות ים",
+      "רכבל",
+      "גאולוגיה",
+      "חוף הים",
+      "תצפית נוף"
+    ],
+    "type_en": [
+      "Sea Grottoes",
+      "Cable Car",
+      "Coastal Geology",
+      "Scenic Landmark"
+    ],
+    "vulnerabilities": [
+      "אתר מגודר בתשלום (אינו כלול במטמון; נסגר אחר הצהריים — לבדוק שעות פתיחה באתר הרשמי)",
+      "נגישות חלקית בלבד לעגלות (הנקרות הפנימיות כוללות מדרגות ומעברים צרים — מומלץ מנשא)",
+      "רצפות רטובות וחלקלקות בתוך הנקרות",
+      "הרכבל עלול להיסגר ברוחות חזקות או תנאי ים סוער"
+    ],
+    "vulnerabilities_en": [
+      "Paid Tourism Site (Not Matmon)",
+      "Stairs Inside Grottoes (No Strollers)",
+      "Slippery Wet Floors",
+      "Cable Car Wind Closures"
+    ],
+    "category": "coast",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Mediterranean_Sea_from_Rosh_HaNikra.jpg/330px-Mediterranean_Sea_from_Rosh_HaNikra.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (כולל רכבל ונקרות — לא כלול במטמון)",
+    "description": "אתר התיירות והגאולוגיה בנקודה הצפון-מערבית של ישראל המשלב ירידה ברכבל תלול אל נקרות ים לבנות חצובות בסלע הקירטון ומנהרות הרכבת ההיסטוריות. זהו אתר תיירות בתשלום (לא כלול במטמון), ומסלול הנקרות הפנימי כולל מעברים צרים ומדרגות רטובות ולכן מומלץ מגיל 4+ או עם מנשא.",
+    "description_en": "Israel’s northwestern coastal landmark featuring a steep cable car descent into white chalk sea grottoes and historic railway tunnels. Paid tourism admission (not covered by Matmon); the interior grotto loop has narrow passages and wet stairs (recommended ages 4+ or carrier)."
+  },
+  {
+    "id": 968,
+    "name": "גן לאומי מבצר נמרוד (קלעת נמרוד)",
+    "name_en": "Nimrod Fortress National Park",
+    "authority_id": "INPA-968",
+    "region": "צפון רמת הגולן והחרמון",
+    "region_group": "north",
+    "lat": 33.2528,
+    "lng": 35.7147,
+    "type": [
+      "גן לאומי",
+      "מבצר עתיק",
+      "עתיקות וארכיאולוגיה",
+      "תצפית נוף"
+    ],
+    "type_en": [
+      "National Park",
+      "Medieval Fortress",
+      "Archaeology",
+      "Panoramic View"
+    ],
+    "vulnerabilities": [
+      "גן לאומי מגודר (נסגר 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "מדרגות אבן רבות, מעברים צרים ושרידים עתיקים לא אחידים (לא נגיש לעגלות)",
+      "שוליים גבוהים וחשופים על חומות ומדרונות המבצר",
+      "רוחות חזקות וחשיפה לשמש בגובה כ-760 מ׳"
+    ],
+    "vulnerabilities_en": [
+      "Gated Park Hours",
+      "Uneven Stone Stairs (No Strollers)",
+      "High Exposed Walls",
+      "Highland Winds"
+    ],
+    "category": "nature",
+    "stroller_accessible": false,
+    "min_age": 4,
+    "age_group": "4+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/%D7%9E%D7%91%D7%A6%D7%A8_%D7%A0%D7%9E%D7%A8%D7%95%D7%93%2C_%D7%A4%D7%91%D7%A8%D7%95%D7%90%D7%A8_2025.jpg/330px-%D7%9E%D7%91%D7%A6%D7%A8_%D7%A0%D7%9E%D7%A8%D7%95%D7%93%2C_%D7%A4%D7%91%D7%A8%D7%95%D7%90%D7%A8_2025.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "גן לאומי של רט״ג במורדות החרמון המציג את המבצר הגדול והשמור ביותר בישראל מימי הביניים, הכולל מגדל עוז, מעברי סתרים ותצפית פנורמית לעמק החולה. הסיור בתוך שרידי המבצר כולל מדרגות אבן רבות ותוואי הררי ואינו נגיש לעגלות (בתשלום רט״ג, כלול במטמון).",
+    "description_en": "An INPA national park on the slopes of Mount Hermon showcasing Israel’s largest preserved medieval fortress with a central keep, secret passages, and sweeping Hula Valley views. Exploring the hilltop ruins involves many uneven stone stairs (unsuitable for strollers; ages 4+)."
+  },
+  {
+    "id": 969,
+    "name": "גן לאומי בית שאן (סקיתופוליס)",
+    "name_en": "Beit She'an National Park (Scythopolis)",
+    "authority_id": "INPA-969",
+    "region": "עמק המעיינות",
+    "region_group": "north",
+    "lat": 32.5042,
+    "lng": 35.5059,
+    "type": [
+      "גן לאומי",
+      "עתיקות וארכיאולוגיה",
+      "תיאטרון רומי",
+      "שביל עגלות"
+    ],
+    "type_en": [
+      "National Park",
+      "Roman Antiquities",
+      "Roman Theater",
+      "Stroller Accessible"
+    ],
+    "vulnerabilities": [
+      "עומס חום קיצוני בקיץ ושטח עתיקות חשוף לשמש",
+      "גן לאומי מגודר (נסגר 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)",
+      "העלייה אל תל בית שאן המקראי אינה מונגשת לעגלות"
+    ],
+    "vulnerabilities_en": [
+      "Extreme Summer Heat",
+      "Gated Park Hours",
+      "Tel Climb Not Accessible"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/BetShe%27an_-_view_of_archeological_park_from_entry.jpg/330px-BetShe%27an_-_view_of_archeological_park_from_entry.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "גן לאומי של רט״ג החושף את עיר העמודים הרומית-ביזנטית המפוארת סקיתופוליס, כולל התיאטרון הרומי, בתי המרחץ ורחוב פלאדיוס (הקארדו). רחובות העיר העתיקה והתיאטרון מונגשים לעגלות ילדים (למעט העלייה לתל המקראי), ובעונת הקיץ שורר באתר עומס חום קיצוני בשטח חשוף לשמש.",
+    "description_en": "An INPA national park preserving the monumental Roman-Byzantine city of Scythopolis, including its colonnaded Cardo, Roman theater, and bathhouses. Main ancient streets and the theater are stroller-accessible (excluding the tel climb); plan for extreme summer heat."
+  },
+  {
+    "id": 970,
+    "name": "שמורת טבע נחל עמוד עליון",
+    "name_en": "Upper Nahal Amud Nature Reserve",
+    "authority_id": "INPA-970",
+    "region": "גליל עליון",
+    "region_group": "north",
+    "lat": 32.9735,
+    "lng": 35.4606,
+    "type": [
+      "שמורת טבע",
+      "נחל ומים",
+      "בריכות שכשוך",
+      "בוסתנים וצל",
+      "מסלול מעגלי"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Stream & Wading Pools",
+      "Shaded Orchards",
+      "Loop Trail"
+    ],
+    "vulnerabilities": [
+      "שמורה מגודרת (נסגרת 16:00–17:00; כניסה למסלול עד שעתיים לפני הסגירה)",
+      "ירידה ועלייה ממושכת ותלולה חזרה לחניון (לא נגיש לעגלות)",
+      "אבנים חלקלקות סביב בריכות שכווי (חובה נעלי הליכה סגורות)",
+      "אסור לשתות ממי הנחל (להצטייד במים ולהתעדכן בשילוט הכניסה)"
+    ],
+    "vulnerabilities_en": [
+      "Gated Reserve Hours",
+      "Sustained Steep Climb (No Strollers)",
+      "Slippery Rocks"
+    ],
+    "category": "water",
+    "stroller_accessible": false,
+    "min_age": 7,
+    "age_group": "7+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/IHM_%D7%94%D7%A2%D7%9E%D7%95%D7%93_%D7%A9%D7%9C_%D7%A0%D7%97%D7%9C_%D7%A2%D7%9E%D7%95%D7%93_1.jpeg/330px-IHM_%D7%94%D7%A2%D7%9E%D7%95%D7%93_%D7%A9%D7%9C_%D7%A0%D7%97%D7%9C_%D7%A2%D7%9E%D7%95%D7%93_1.jpeg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "שמורת טבע של רט״ג בגליל העליון המציעה מסלול מעגלי ירוק ומוצל באורך כ-4–5 ק״מ בין מעיין עין יקים, טחנות קמח עתיקות, בוסתנים ובריכות שכווי המותרות לשכשוך. המסלול אינו נגיש לעגלות וכולל ירידה ועלייה ממושכת במדרגות אבן ושבילים סלעיים המתאימה למשפחות מיטיבות לכת מגיל 7 ומעלה.",
+    "description_en": "An INPA nature reserve in the Upper Galilee featuring a shaded 4–5 km loop past Ein Yakim spring, historic flour mills, orchards, and shallow Sikhwi wading pools. The rocky canyon requires a steep descent and uphill return, best for active families aged 7+."
+  },
+  {
+    "id": 971,
+    "name": "פארק תמנע",
+    "name_en": "Timna Park",
+    "authority_id": "KKL-971",
+    "region": "אילת והערבה",
+    "region_group": "south",
+    "lat": 29.7878,
+    "lng": 34.9889,
+    "type": [
+      "פארק מדברי",
+      "עמודי שלמה",
+      "אגם מדברי",
+      "גאולוגיה",
+      "עתיקות"
+    ],
+    "type_en": [
+      "Desert Park",
+      "Solomon's Pillars",
+      "Desert Lake",
+      "Geology",
+      "Ancient Mines"
+    ],
+    "vulnerabilities": [
+      "עומס חום קיצוני",
+      "שיטפונות בזק",
+      "הרחצה באגם תמנע אסורה (שייט סירות פדלים בלבד)",
+      "אתר מגודר (כניסה 08:00–16:00, שהייה עד השקיעה)"
+    ],
+    "vulnerabilities_en": [
+      "Extreme Heat",
+      "Flash Floods",
+      "No Swimming in Lake",
+      "Gated Hours"
+    ],
+    "category": "desert",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mushroom_in_Timna_Park_in_summer_2011_%281%29.JPG/330px-Mushroom_in_Timna_Park_in_summer_2011_%281%29.JPG?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (פארק פרטי/עירוני — לא כלול במטמון)",
+    "description": "פארק מדברי רחב ידיים בבקעת תמנע, הכולל נסיעה ברכב בין תצורות אבן חול אדומה מרשימות כעמודי שלמה והפטרייה, שרידי מכרות נחושת קדומים ואגם תמנע. מרכז המבקרים, מתחם האגם (שייט פדלים בלבד — הרחצה אסורה) ונקודות התצפית המרכזיות נגישים לעגלות, ובקיץ נדרשת זהירות מעומס חום קיצוני.",
+    "description_en": "Expansive desert park in the Timna Valley featuring a scenic drive between dramatic red sandstone formations like Solomon’s Pillars and the Mushroom, ancient copper mines, and Timna Lake. Accessible viewpoints and lakefront (no swimming) suit strollers and all ages; plan for extreme summer heat."
+  },
+  {
+    "id": 972,
+    "name": "הקניון האדום (הרי אילת)",
+    "name_en": "Red Canyon (Eilat Mountains)",
+    "authority_id": "INPA-972",
+    "region": "אילת והערבה",
+    "region_group": "south",
+    "lat": 29.6804,
+    "lng": 34.8825,
+    "type": [
+      "קניון מדברי",
+      "סולמות ויתדות",
+      "אבן חול אדומה",
+      "מסלול מעגלי"
+    ],
+    "type_en": [
+      "Desert Slot Canyon",
+      "Ladders & Iron Rungs",
+      "Red Sandstone",
+      "Loop Trail"
+    ],
+    "vulnerabilities": [
+      "שיטפונות בזק",
+      "עומס חום קיצוני",
+      "סולמות, מעקות ויתדות מתכת במפלים יבשים",
+      "אין מקורות מים באתר — יש לבדוק פתיחת מסלולים באתר רט״ג"
+    ],
+    "vulnerabilities_en": [
+      "Flash Floods",
+      "Extreme Heat",
+      "Metal Ladders & Rungs",
+      "No Water On-Site"
+    ],
+    "category": "desert",
+    "stroller_accessible": false,
+    "min_age": 8,
+    "age_group": "8+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Israel_Red_Canyon_5.jpg/330px-Israel_Red_Canyon_5.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "כניסה חינם",
+    "description": "נקיק צר ומרשים באבן חול נובית אדומה בערוץ נחל שני שבשמורת טבע הרי אילת, בכניסה חינם. המסלול המעגלי הקצר כולל ירידה במפלים יבשים בעזרת סולמות, מעקות ויתדות מתכת (אינו נגיש לעגלות), וסגור מיידית בחשש לשיטפונות או בעומס חום קיצוני.",
+    "description_en": "A dramatic narrow red Nubian sandstone slot canyon in Nahal Shani within the free-entry Eilat Mountains Nature Reserve. The loop descends dry waterfalls via fixed iron rungs, handrails, and ladders (ages 8+, no strollers), with strict flash-flood and heat precautions."
+  },
+  {
+    "id": 973,
+    "name": "גן לאומי פארק אשכול (נחל הבשור)",
+    "name_en": "Eshkol National Park (Nahal HaBesor)",
+    "authority_id": "INPA-973",
+    "region": "הנגב המערבי ונחל הבשור",
+    "region_group": "south",
+    "lat": 31.3081,
+    "lng": 34.4895,
+    "type": [
+      "גן לאומי",
+      "בריכות שכשוך",
+      "מעיין ומדשאות",
+      "שביל עגלות",
+      "פיקניק"
+    ],
+    "type_en": [
+      "National Park",
+      "Wading Pools",
+      "Oasis Lawns",
+      "Stroller Accessible",
+      "Picnic"
+    ],
+    "vulnerabilities": [
+      "עומס חום",
+      "יתושים בסביבת המים בקיץ ובבין הערביים",
+      "שכשוך בבריכות המוסדרות בלבד (ללא מציל)",
+      "גן לאומי מגודר (נסגר 16:00–17:00; נדרש תיאום ביקור באתר רט״ג)"
+    ],
+    "vulnerabilities_en": [
+      "Summer Heat",
+      "Mosquitoes Near Water",
+      "Unguarded Wading Pools",
+      "Gated Hours"
+    ],
+    "category": "water",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/62-0246-001_moran_pirani.jpg/330px-62-0246-001_moran_pirani.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "נווה מדבר ירוק על גדות נחל הבשור בנגב המערבי, עם מדשאות רחבות, עצי צל ובריכות שכשוך רדודות הניזונות ממי מעיין עין הבשור. השבילים המרכזיים, אזורי הפיקניק והמבואה נגישים לעגלות ומתאימים לכל גיל, ומומלץ להצטייד בדוחה יתושים בקיץ ולהיערך לעומסי חום.",
+    "description_en": "A lush Western Negev oasis along Nahal HaBesor featuring shaded lawns, picnic groves, and shallow wading pools fed by Ein HaBesor spring. Accessible main paths suit strollers and all ages; plan for summer heat and mosquitoes."
+  },
+  {
+    "id": 974,
+    "name": "גן לאומי אשקלון",
+    "name_en": "Ashkelon National Park",
+    "authority_id": "INPA-974",
+    "region": "מישור החוף הדרומי והשפלה",
+    "region_group": "shephelah",
+    "lat": 31.6617,
+    "lng": 34.5497,
+    "type": [
+      "גן לאומי",
+      "חוף ים",
+      "עתיקות וארכיאולוגיה",
+      "שביל עגלות",
+      "פיקניק"
+    ],
+    "type_en": [
+      "National Park",
+      "Beach",
+      "Archaeology",
+      "Stroller Accessible",
+      "Picnic"
+    ],
+    "vulnerabilities": [
+      "עומס חום",
+      "סכנת רחצה בים ללא מציל (שירותי הצלה פועלים בעונת הרחצה אפריל–אוקטובר בלבד)",
+      "גן לאומי מגודר (שעות פתיחה עונתיות: 08:00–16:00 בחורף, עד 20:00 בקיץ)"
+    ],
+    "vulnerabilities_en": [
+      "Summer Heat",
+      "Seasonal Lifeguards (Apr–Oct Only)",
+      "Gated Park Hours"
+    ],
+    "category": "coast",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Ashkelon-8999.jpg/330px-Ashkelon-8999.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "הגן הלאומי הראשון בישראל, המשלב רצועת חוף ים תיכונית, מדשאות פיקניק ושרידי עיר עתיקה הכוללים את השער הכנעני המקושת הקדום בעולם ובזיליקה רומית מרשימה. שבילי האספלט והבטון המרכזיים ומרפסת התצפית לים נגישים לעגלות, והרחצה בים מותרת בעונת ההצלה בלבד ובפיקוח מציל.",
+    "description_en": "Israel’s first national park combines a Mediterranean beach and picnic lawns with ancient Tel Ashkelon highlights including the world’s oldest arched Canaanite gate and a Roman basilica. Paved central paths are stroller-accessible; swimming only during lifeguard season (Apr–Oct)."
+  },
+  {
+    "id": 975,
+    "name": "שמורת טבע חי-בר יטבתה",
+    "name_en": "Hai-Bar Yotvata Nature Reserve",
+    "authority_id": "INPA-975",
+    "region": "אילת והערבה",
+    "region_group": "south",
+    "lat": 29.8583,
+    "lng": 35.0372,
+    "type": [
+      "שמורת טבע",
+      "ספארי מדברי",
+      "חיות בר",
+      "שביל עגלות"
+    ],
+    "type_en": [
+      "Nature Reserve",
+      "Desert Safari",
+      "Wildlife Sanctuary",
+      "Stroller Accessible"
+    ],
+    "vulnerabilities": [
+      "עומס חום קיצוני",
+      "איסור יציאה מהרכב במסלול הספארי (נדרש רכב ממוזג ומים)",
+      "שמורה מגודרת (נסגרת 16:00–17:00; כניסה אחרונה שעה לפני הסגירה)"
+    ],
+    "vulnerabilities_en": [
+      "Extreme Heat",
+      "Stay Inside Vehicle During Safari",
+      "Gated Reserve Hours"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/PikiWiki_Israel_9609_Yotveta_Hai-Bar.jpg/330px-PikiWiki_Israel_9609_Yotveta_Hai-Bar.jpg?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "שמורת טבע ומרכז רבייה להשבת חיות בר מדבריות לטבע בערבה הדרומית, המציעה ספארי רכוב ברכב פרטי בין ראמים לבנים, פראים, צבאים ויענים לצד מרכז מבקרים ומתחם טורפים. מבואת האתר ומרכז המבקרים נגישים לעגלות ומתאימים לכל גיל, ויש להקפיד על רכב ממוזג ואיסור יציאה מהרכב בשטח הספארי.",
+    "description_en": "A Southern Arava wildlife breeding reserve featuring a self-drive desert safari among white oryx, wild asses, gazelles, and ostriches alongside an accessible visitor center. Suitable for all ages and strollers at the visitor hub; remain inside an air-conditioned vehicle during the safari."
   }
 ]

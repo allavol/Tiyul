@@ -56,7 +56,7 @@ class TestCellularCoverage(unittest.TestCase):
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data.get("schema_version"), 1)
         self.assertGreater(data["stats"]["outdoor_antennas_used"], 1000)
-        self.assertGreaterEqual(len(data["sites"]), 115)
+        self.assertGreaterEqual(len(data["sites"]), 140)
         for site_id, info in data["sites"].items():
             self.assertIn(info["level"], ("good", "partial", "weak", "unknown"))
 

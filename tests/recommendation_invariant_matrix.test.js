@@ -18,7 +18,7 @@ const FORBIDDEN_GATED_NIGHT_IDS = new Set([101, 102, 103, 104]);
 const LADDERS_ROPES_RE = /סולמות|סולם |חבלים|סנפלינג|יתדות|גלישת מצוקים/;
 const SAND_DUNE_UNSUITABLE_IDS = new Set([709, 801, 804, 920]);
 const FORBIDDEN_AREA_C_IDS = new Set([113, 211, 859, 860, 863, 915]);
-const FORBIDDEN_PHANTOM_IDS = new Set([205, 602, 604, 874, 877, 878, 883]);
+const FORBIDDEN_PHANTOM_IDS = new Set([205, 602, 604, 874, 877, 878, 883, 913]);
 const FORBIDDEN_AREA_C_RE = /כפר עציון|גוש עציון|עין פרת|נחל פרת|עין מבוע|עין פוואר|עינות צוקים|עין פשחה|עין כפירה|ואדי קלט|בית הקשתות|מבוא חורון/i;
 
 function resolveFullAsset(proposal) {
