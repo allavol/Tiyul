@@ -790,7 +790,7 @@ export class AgentBotService {
           const details = [
             `📍 ${proposal.name}`,
             `🗺️ אזור: ${proposal.region}`,
-            `👶 גיל מינימלי: ${proposal.min_age}+`,
+            `${proposal.min_age === 0 ? '👶' : proposal.min_age <= 4 ? '🧒' : '🥾'} מתאים מגיל: ${proposal.min_age}+`,
             propAcc.verified
               ? `♿ ${propAcc.badgeLabel} (${propAcc.wheelchairEvidence || 'OpenStreetMap'})`
               : (proposal.stroller_accessible ? '✓ נגיש לעגלות (נגישות לכיסא גלגלים: לא מאומת)' : ''),
@@ -946,6 +946,32 @@ export class AgentBotService {
         if (!currentState.region) {
           currentState.region = matchedByEntity.region_group;
           currentState.regionLabel = matchedByEntity.region;
+        }
+        // Conversational gratitude / site-choice confirmation (e.g. "תודה, נחל ברק נשמע מצויין")
+        const isSiteChoiceApproval = (
+          /(?:תודה|נשמע\s+(?:מצוין|מצויין|מעולה|טוב|נהדר|מדהים|אחלה|מושלם)|נלך\s+על|בחרנו|בחרתי|סגור\s+על|מעולה[,!\s])/.test(text) &&
+          !text.includes('?') &&
+          !isWhatIfOrCrisisQuery &&
+          !/(?:מזג|גשם|תחזית|מחיר|עולה|כמה|קליטה|סלולר|שעות|פתוח|האם|שנה|אחר|במקום|עוד\s+אפשרויות)/.test(text)
+        );
+        if (isSiteChoiceApproval) {
+          const siteProposal = {
+            ...matchedByEntity,
+            matchRationale: `${matchedByEntity.name} — הבחירה שלכם לטיול`,
+          };
+          return {
+            text: `איזה יופי, בחירה מצוינת! 🌿 **${matchedByEntity.name}** (${matchedByEntity.region}) מחכה לכם.\n\nלחצו על הכרטיסייה למטה לפתיחת המסלול על המפה, ניווט ישיר ב-Waze או בדיקת תחזית ו-What-If לפני היציאה. טיול בטוח ומהנה! 🥾`,
+            state: {
+              ...currentState,
+              lastProposals: [siteProposal],
+            },
+            options: [
+              { label: `🛡️ בדיקת What-If ל${matchedByEntity.name.split(' - ')[0].slice(0, 24)}`, value: `מה אם יש מזג אוויר קיצוני ב${matchedByEntity.name}` },
+              { label: '🗺️ תכנון טיול נוסף', value: 'רוצה לתכנן טיול חדש' },
+            ],
+            proposals: [siteProposal],
+            toolActivity: `✅ אושרה בחירת יעד: ${matchedByEntity.name}`,
+          };
         }
       } else {
         const matchesCity = KNOWN_ORIGIN_CITIES.some((c) => c.names.some((n) => text.includes(n)));
@@ -1180,13 +1206,13 @@ export class AgentBotService {
           const accLine = siteAcc.verified
             ? `♿ ${siteAcc.badgeLabel} (${siteAcc.wheelchairEvidence || 'OpenStreetMap'})\n`
             : (matchedSite.stroller_accessible ? '✓ נגיש לעגלות (כיסא גלגלים: לא מאומת)\n' : '');
-          responseText = `כן! ${matchedSite.name} ממוקמת ב${matchedSite.region} (המשויך ל${groupLabel}) 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
+          responseText = `כן! ${matchedSite.name} ממוקמת ב${matchedSite.region} (המשויך ל${groupLabel}) 🌿:\n\n📍 אזור: ${matchedSite.region}\n${matchedSite.min_age === 0 ? '👶' : matchedSite.min_age <= 4 ? '🧒' : '🥾'} מתאים מגיל: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         } else {
           const siteAcc = evaluateSiteAccessibility(matchedSite, accessibilityData, { lang: 'he' });
           const accLine = siteAcc.verified
             ? `♿ ${siteAcc.badgeLabel} (${siteAcc.wheelchairEvidence || 'OpenStreetMap'})\n`
             : (matchedSite.stroller_accessible ? '✓ נגיש לעגלות (כיסא גלגלים: לא מאומת)\n' : '');
-          responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n👶 גיל מינימלי: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
+          responseText = `הנה מידע על ${matchedSite.name} 🌿:\n\n📍 אזור: ${matchedSite.region}\n${matchedSite.min_age === 0 ? '👶' : matchedSite.min_age <= 4 ? '🧒' : '🥾'} מתאים מגיל: ${matchedSite.min_age}+\n${accLine}🏷️ סוג: ${(matchedSite.type || []).join(', ')}\n\nלחצו על הכרטיסייה למטה להצגה על המפה, או תכננו טיול לאתר הזה!`;
         }
 
         const updatedSeenIds = Array.from(new Set([...(currentState.seenSiteIds || []), proposal.id]));

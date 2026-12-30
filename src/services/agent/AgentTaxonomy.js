@@ -276,8 +276,24 @@ export function resolveTargetEntity(text, assets = []) {
   // Exact or high-confidence substring match on asset names:
   for (const asset of assets) {
     const aName = asset.name.toLowerCase();
-    // Exclude single generic words
     if (lower.includes(aName)) return asset;
+  }
+
+  // Core 2-word named-landmark match across all catalog assets (e.g. "נחל ברק", "פארק תמנע", "מערת הנטיפים", "נחל השופט")
+  const CORE_PREFIXES = '(?:נחל|עין|מעיין|פארק|יער|מערת|מבצר|קניון|חוף|אגמון|תל|הר|חורבת|חאן|בורות|שמורת|גן לאומי)';
+  const coreRe = new RegExp(`${CORE_PREFIXES}\\s+[\\u0590-\\u05FF"״'-]{2,}`, 'g');
+  const GENERIC_CORE_TAILS = new Set(['טבע', 'לאומי', 'מים', 'זורם', 'גדול', 'קטן', 'קצר', 'ארוך', 'מוצל', 'בטוח', 'יפה', 'טוב']);
+  for (const asset of assets) {
+    const aName = asset.name.toLowerCase();
+    const matches = aName.match(coreRe) || [];
+    for (const phrase of matches) {
+      const words = phrase.trim().split(/\s+/);
+      const lastWord = words[words.length - 1];
+      if (GENERIC_CORE_TAILS.has(lastWord)) continue;
+      if (phrase.length >= 6 && lower.includes(phrase)) {
+        return asset;
+      }
+    }
   }
 
   return null;

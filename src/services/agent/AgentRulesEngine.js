@@ -447,7 +447,10 @@ export function generateClarificationResponse(targetField, state, allMissing) {
   const knownParts = [];
   if (state.timingLabel) knownParts.push(`📅 **מועד:** ${state.timingLabel}`);
   if (state.regionLabel) knownParts.push(`📍 **אזור:** ${state.regionLabel}`);
-  if (state.minAgeLabel) knownParts.push(`👶 **גיל צעיר:** ${state.minAgeLabel}`);
+  if (state.minAgeLabel) {
+    const ageIcon = state.isSenior ? '🧓' : state.minAge === 0 ? '👶' : state.minAge <= 4 ? '🧒' : '🥾';
+    knownParts.push(`${ageIcon} **גילאים:** ${state.minAgeLabel}`);
+  }
   if (state.featureLabel) knownParts.push(`💧 **סגנון:** ${state.featureLabel}`);
 
   const summaryPrefix = knownParts.length > 0 
