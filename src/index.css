@@ -165,28 +165,17 @@
   }
 }
 
-/* ─── Unified Single-Cypress Trail Blaze Logo Mark ─────────── */
+/* ─── Tiyuli Original Stepped Trail-Blaze Logo Mark (Limestone / Teal / Ochre on Deep Cypress) ─── */
 .trail-blaze-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background-color: var(--accent);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #1F5E4B 0%, #143D31 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-.trail-blaze-mark::before {
-  content: "";
-  width: 14px;
-  height: 12px;
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    #FFFFFF 0 30%,
-    var(--accent) 30% 70%,
-    #FFFFFF 70% 100%
-  );
 }
 
 /* ─── Leaflet Container & Muted Limestone Cartography ──────── */

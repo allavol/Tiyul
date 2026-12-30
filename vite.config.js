@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'לאן נטייל? — Tiyuli AI Hiking Advisor',
-        short_name: 'לאן נטייל?',
-        description: 'מדריך טיולים חכם מבוסס בינה מלאכותית, מזג אוויר ובטיחות שטח בזמן אמת',
+        name: 'טיולי — לאן יוצאים היום? | Tiyuli',
+        short_name: 'טיולי',
+        description: 'טיולי — מדריך טיולים חכם בישראל עם 140 מסלולים מאומתים, תחזית חיה, עגלות ובטיחות שטח',
         theme_color: '#1F5E4B',
         background_color: '#F6F7F5',
         display: 'standalone',

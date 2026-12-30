@@ -63,15 +63,26 @@ export default function LuxeTopBar({
       {/* Limestone & Single Deep Cypress — Single-Row Header */}
       <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-1.5 w-full">
 
-        {/* 1. Brand Identity (Quiet Limestone + Single Deep Cypress Mark) */}
+        {/* 1. Brand Identity — Tiyuli Original Stepped Trail-Blaze Logo */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="trail-blaze-mark" aria-hidden="true" />
+          <div className="trail-blaze-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="12" width="6" height="16" rx="2" fill="#F5F0E6" />
+              <rect x="13" y="8" width="6" height="16" rx="2" fill="#38A3A5" />
+              <rect x="22" y="4" width="6" height="16" rx="2" fill="#E09F5A" />
+            </svg>
+          </div>
           <div className="flex items-center gap-1.5">
             <h1 className={`m-0 text-base sm:text-[17px] font-extrabold tracking-tight leading-none whitespace-nowrap font-display ${
               isLightMode ? 'text-[#181D1A]' : 'text-[#ECEFEA]'
             }`}>
               {t(lang, 'brandTitle')}
             </h1>
+            <span className={`hidden sm:inline text-xs font-medium whitespace-nowrap ${
+              isLightMode ? 'text-[#535E58]' : 'text-[#95A19A]'
+            }`}>
+              — {t(lang, 'brandSubtitle')}
+            </span>
             <span className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-semibold whitespace-nowrap tabular-nums ${
               isLightMode
                 ? 'bg-[#F1F3F0] text-[#535E58] border border-[#D8DFD9]'

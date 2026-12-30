@@ -10,7 +10,8 @@ export const LANG_STORAGE_KEY = 'tiyuli_lang';
 
 export const TRANSLATIONS = {
   he: {
-    brandTitle: 'לאן נטייל?',
+    brandTitle: 'טיולי',
+    brandSubtitle: 'לאן יוצאים היום?',
     sitesCountSuffix: 'אתרים',
     langToggleLabel: 'EN',
     langToggleTitle: 'Switch interface to English (LTR)',
@@ -87,12 +88,13 @@ export const TRANSLATIONS = {
     obCta: 'בוא נמצא טיול 🧭',
     obDismiss: 'כבר יודע, תראה לי את המפה',
     // Analytics consent pill (F06)
-    consentText: 'עזרו לשפר את "לאן נטייל?" באמצעות סטטיסטיקת שימוש אנונימית (GA4, ללא מידע אישי).',
+    consentText: 'עזרו לשפר את "טיולי" באמצעות סטטיסטיקת שימוש אנונימית (GA4, ללא מידע אישי).',
     consentAccept: 'אישור',
     consentDecline: 'לא תודה',
   },
   en: {
-    brandTitle: 'Tiyuli — Where to Hike?',
+    brandTitle: 'Tiyuli',
+    brandSubtitle: 'Where to hike today?',
     sitesCountSuffix: 'sites',
     langToggleLabel: 'עב',
     langToggleTitle: 'החלף ממשק לעברית (RTL)',
