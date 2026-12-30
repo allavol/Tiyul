@@ -895,7 +895,7 @@ export default function FloatingMapCard({
       {/* ── 4. Active Tab Content (fixed compact footprint = zero scroll) ── */}
       <div className="px-3.5">
         {activeTab === 'overview' ? (
-          <div className="min-h-[112px] flex flex-col justify-between gap-2.5" data-testid="panel-overview">
+          <div className="flex flex-col justify-between gap-2.5" data-testid="panel-overview">
             {/* Water Advisory (only when active) */}
             {waterAdvisory && (
               <div className={`px-2.5 py-1.5 rounded-lg text-[10.5px] flex items-center gap-1.5 border ${
