@@ -165,6 +165,47 @@
   }
 }
 
+/* ─── Desktop Comfort Scale (~110% readability on >=1024px, zero impact on Mobile 390×844 & zero Leaflet zoom distortion) ─── */
+@media (min-width: 1024px) {
+  html {
+    font-size: 17.5px;
+  }
+
+  /* Harmonically scale arbitrary px text utilities by ~10% on desktop */
+  .text-\[10px\] { font-size: 11px !important; }
+  .text-\[10\.5px\] { font-size: 11.5px !important; }
+  .text-\[11px\] { font-size: 12.25px !important; }
+  .text-\[11\.5px\] { font-size: 12.75px !important; }
+  .text-\[12px\] { font-size: 13.25px !important; }
+  .text-\[12\.5px\] { font-size: 13.75px !important; }
+  .text-\[13px\] { font-size: 14.5px !important; }
+  .text-\[13\.5px\] { font-size: 15px !important; }
+  .text-\[14px\] { font-size: 15.5px !important; }
+  .text-\[15px\] { font-size: 16.5px !important; }
+  .text-\[15\.5px\] { font-size: 17px !important; }
+  .text-\[17px\] { font-size: 18.5px !important; }
+
+  .teal-chip,
+  .reason-chip {
+    font-size: 12px;
+  }
+
+  .tiyuli-pin-label {
+    font-size: 12.5px;
+    max-width: 195px;
+    padding: 3.5px 10px;
+  }
+
+  .tiyuli-cluster-pill {
+    font-size: 13.5px;
+    padding: 7px 14px;
+  }
+
+  .tiyuli-cluster-count {
+    font-size: 12px;
+  }
+}
+
 /* ─── Tiyuli Original Stepped Trail-Blaze Logo Mark (Limestone / Teal / Ochre on Deep Cypress) ─── */
 .trail-blaze-mark {
   width: 32px;

@@ -187,7 +187,7 @@
         "file": "src/components/TacticalMap.jsx",
         "mustContain": [
           "const mustShowIds = [selectedAssetId, activeRoute?.from, activeRoute?.to]",
-          "paddingTopLeft: [390, 95]",
+          "paddingTopLeft: [420, 95]",
           "if (activeRoute && activeRoute.from && activeRoute.to) return;"
         ]
       }

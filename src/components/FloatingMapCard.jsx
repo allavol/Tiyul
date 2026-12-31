@@ -363,7 +363,7 @@ export default function FloatingMapCard({
     <div
       data-testid="floating-map-card"
       data-peek-mode={isPeekMode ? 'true' : 'false'}
-      className={`fixed left-3 right-3 sm:absolute sm:top-14 sm:left-4 sm:right-auto sm:bottom-auto sm:w-[372px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-118px)] sm:max-h-[calc(100vh-76px)] overflow-y-auto no-scrollbar transition-all duration-200 tabular-nums ${
+      className={`fixed left-3 right-3 sm:absolute sm:top-14 sm:left-4 sm:right-auto sm:bottom-auto sm:w-[372px] lg:w-[392px] z-[1300] backdrop-blur-xl rounded-2xl border animate-floating-card font-body select-none pointer-events-auto max-h-[calc(100vh-118px)] sm:max-h-[calc(100vh-76px)] overflow-y-auto no-scrollbar transition-all duration-200 tabular-nums ${
         isPeekMode ? 'bottom-3 top-auto' : 'top-[106px] sm:top-14'
       } ${theme.cardBg}`}
       style={{ direction: isEn ? 'ltr' : 'rtl' }}

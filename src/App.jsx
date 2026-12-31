@@ -603,7 +603,7 @@ export default function App() {
       <div className="flex-1 flex overflow-hidden min-h-0">
 
         {/* ── AI Panel: visible on desktop (md+), hidden on mobile ── */}
-        <aside className={`hidden md:flex md:w-[390px] lg:w-[420px] flex-shrink-0 flex-col border-l overflow-hidden z-[1000] relative ${
+        <aside className={`hidden md:flex md:w-[400px] lg:w-[440px] xl:w-[460px] flex-shrink-0 flex-col border-l overflow-hidden z-[1000] relative ${
           isLightMode
             ? 'border-[#D8DFD9] shadow-[-4px_0_16px_rgba(24,29,26,0.05)] bg-white'
             : 'border-[#2B352F] shadow-[-10px_0_28px_rgba(0,0,0,0.45)] bg-[#171C19]'
