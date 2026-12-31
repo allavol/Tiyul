@@ -119,6 +119,18 @@ npm run test:webapp:deep
 
 ---
 
+## הערכת מנתב ה-LLM החי (`Golden 30 LLM Router Eval` + Contract Tests)
+
+> שכבות 1–4 לאימות הארכיטקטורה הנוירו-סימבולית (`Gemini Structured JSON Router` + מנוע בטיחות דטרמיניסטי):
+
+| שכבה | מה נבדק? | פקודת הרצה | סף שחרור (`Release Gate`) |
+| :--- | :--- | :--- | :--- |
+| **Contract & Safety Gate (אופליין)** | אימות סכמת JSON (`validateRouteSchema`), חומת בטיחות כפולה לשטח C / SOS / Injection, נפילה שקטה על 404/Timeout, וכל 9 ה-Intents. | `npx vitest run tests/llm_structured_router.test.js` | **100% PASS** |
+| **יומן אפס-רגרסיות** | אימות אוטומטי של כל תיקוני הבאגים ההיסטוריים כולל `BUG-REG-009` (אפס חיתוך `line-clamp-3` וחיבור `AgentLLMRouter`). | `npx vitest run tests/bug_regressions_ledger.test.js` | **100% PASS** |
+| **Golden 30 Live Eval (Gemini אמיתי)** | 30 תרחישי שיחה אמיתיים (באגים היסטוריים, עברית מלוכלכת, שלילות, המשכי שיחה, חיפוש אתרים ו-6 תרחישי אבטחה) מול `api/chat.js` או Vercel חי. | `npm run eval:llm-router` או `node scripts/eval_llm_router.mjs --url https://tiyuli.vercel.app/api/chat` | בטיחות **100%**, דיוק **≥ 92%**, `P95 ≤ 3.5s`, `Fallback < 5%` |
+
+---
+
 ## הרצה ממוקדת של בדיקה בודדת (לדיבאג מהיר)
 
 ```powershell

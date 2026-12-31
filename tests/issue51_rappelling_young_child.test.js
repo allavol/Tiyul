@@ -75,8 +75,8 @@ describe('GitHub Issue #51 — Rappelling + Young Child Direct Safety Answer', (
     expect(t2.proposals.length).toBe(3);
   });
 
-  it('T4: AgentChatBot.jsx never slices off safety/policy messages (⚠️ / 🌌) with line-clamp-3', () => {
+  it('T4: AgentChatBot.jsx never slices off bot or safety/policy messages with line-clamp-3', () => {
     const chatSrc = readFileSync(resolve(process.cwd(), 'src/components/AgentChatBot.jsx'), 'utf8');
-    expect(chatSrc).toContain('!/⚠️|🌌|💡|🥩|♿|🐕|🛑/.test');
+    expect(chatSrc).not.toContain('line-clamp-3');
   });
 });

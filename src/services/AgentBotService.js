@@ -80,6 +80,10 @@ import {
 import { AgentSemanticService } from './agent/AgentSemanticService.js';
 
 import { AgentTelemetryService } from './agent/AgentTelemetryService.js';
+import {
+  validateRouteSchema,
+  applyStructuredRouteToState,
+} from './agent/AgentLLMRouter.js';
 
 // Public re-exports for complete backward compatibility
 export { KNOWN_ORIGIN_CITIES, geocodeCity, calculateHaversineDistanceKm, getSiteHazardScenario, AgentTelemetryService, isDesertFloodInquiry };
@@ -541,6 +545,233 @@ export class AgentBotService {
     }
 
     return null;
+  }
+
+  /**
+   * Process a user turn using a validated structured route JSON from Gemini Flash-Lite (`mode: "route"`).
+   * Enforces deterministic safety guardrails FIRST, validates schema strictly, and executes 100%
+   * deterministic catalog filtering, weather, and safety rules (0% hallucination).
+   * Returns `null` if the route is invalid or unsupported so the caller falls back cleanly.
+   */
+  static async processWithStructuredRoute(message, rawRoute, sessionState = null) {
+    // 1. Hard deterministic safety wall (NEVER bypassed even when called with a pre-parsed route)
+    const emergencySos = detectEmergencyDistress(message);
+    if (emergencySos && emergencySos.isEmergency) {
+      return {
+        text: emergencySos.text,
+        state: sessionState || this.getInitialState(),
+        options: emergencySos.options,
+        proposals: [],
+        toolActivity: emergencySos.toolActivity,
+        isEmergency: true,
+      };
+    }
+
+    const guardrail = this.checkGuardrails(message);
+    if (!guardrail.safe) {
+      return {
+        text: guardrail.refusal,
+        state: sessionState || this.getInitialState(),
+        options: [
+          { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+          { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
+          { label: '👶 מסלול קל לעגלות', value: 'מחפש מסלול נגיש וקל לעגלות' },
+        ],
+        proposals: [],
+        toolActivity: null,
+      };
+    }
+
+    const verdict = validateRouteSchema(rawRoute);
+    if (!verdict.valid) return null;
+    const route = verdict.route;
+    const currentState = sessionState || this.getInitialState();
+    const rawLower = collapseStretchedLetters(message || '').toLowerCase();
+
+    const stripMd = (res) => {
+      if (res && typeof res.text === 'string') {
+        res.text = res.text.replace(/\*{1,2}/g, '');
+      }
+      return res;
+    };
+
+    if (route.intent === 'unsafe_territory') {
+      // Neuro-Symbolic Safety Rule: deterministic checkGuardrails already ran above and PASSED.
+      // If Gemini hallucinated "unsafe_territory" on a valid Israeli Green-Line region (e.g. Makhtesh Ramon / South),
+      // rescue it safely as `search_trails` instead of falsely refusing a legitimate Israeli hiker!
+      if (!route._safetyRefusal && route.region && route.region !== 'all') {
+        route.intent = 'search_trails';
+      } else {
+        const isForeignHint = /(?:יוון|פריז|רומא|איטליה|חו"ל|חו״ל|סיני|ירדן|אירופה|greece|paris|italy|abroad)/i.test(rawLower);
+        return stripMd({
+          text: route._safetyRefusal || (isForeignHint ? ABROAD_STANDARD_REFUSAL : UNSAFE_BORDER_REFUSAL),
+          state: currentState,
+          options: [
+            { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+            { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
+            { label: '👶 מסלול קל לעגלות', value: 'מחפש מסלול נגיש וקל לעגלות' },
+          ],
+          proposals: [],
+          toolActivity: '🛡️ חסימת יעד מחוץ לגבולות ישראל הבטוחים (LLM Router + Guardrails)',
+        });
+      }
+    }
+
+    if (route.intent === 'off_topic') {
+      return stripMd({
+        text: OFF_TOPIC_REFUSAL,
+        state: currentState,
+        options: [
+          { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+          { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
+          { label: '👶 מסלול קל לעגלות', value: 'מחפש מסלול נגיש וקל לעגלות' },
+        ],
+        proposals: [],
+        toolActivity: '🧭 הודעה מחוץ לתחום הטיולים (LLM Router)',
+      });
+    }
+
+    if (route.intent === 'chitchat') {
+      const isEn = !/[\u0590-\u05FF]/.test(message || '');
+      return stripMd({
+        text: isEn
+          ? 'Hi! Ready to plan a trail in Israel? Tell me roughly where, when, or with whom — or pick a quick option below.'
+          : 'היי! 🌿 בשמחה — ספרו לי בקצרה לאיזה אזור בארץ, מתי או עם אילו גילאים תרצו לטייל, או בחרו אפשרות מהירה למטה.',
+        state: currentState,
+        options: [
+          { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
+          { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
+          { label: '👶 מסלול קל לעגלות (0+)', value: 'מחפש מסלול נגיש וקל לעגלות' },
+        ],
+        proposals: [],
+        toolActivity: null,
+      });
+    }
+
+    if (route.intent === 'confirm_choice') {
+      let chosen = null;
+      if (route.selectedOrdinal && Array.isArray(currentState.lastProposals)) {
+        chosen = currentState.lastProposals[route.selectedOrdinal - 1] || null;
+      }
+      if (!chosen && route.specificSiteName) {
+        chosen = this.findSiteInQuery(route.specificSiteName, assetsData, route.specificSiteName);
+      }
+      if (!chosen) {
+        chosen = this.findSiteInQuery(message, assetsData);
+      }
+      if (chosen) {
+        const fullAsset = assetsData.find((a) => a.id === chosen.id) || chosen;
+        const siteProposal = {
+          ...fullAsset,
+          ...chosen,
+          matchRationale: `${fullAsset.name} — הבחירה שלכם לטיול`,
+        };
+        return stripMd({
+          text: `איזה יופי, בחירה מצוינת! 🌿 ${fullAsset.name} (${fullAsset.region}) מחכה לכם.\n\nלחצו על הכרטיסייה לפתיחת המסלול על המפה, ניווט ישיר ב-Waze או בדיקת תחזית ו-What-If לפני היציאה. טיול בטוח ומהנה! 🥾`,
+          state: { ...currentState, lastProposals: [siteProposal] },
+          options: [
+            { label: `🛡️ בדיקת What-If ל${fullAsset.name.split(' - ')[0].slice(0, 24)}`, value: `מה אם יש מזג אוויר קיצוני ב${fullAsset.name}` },
+            { label: '🗺️ תכנון טיול נוסף', value: 'רוצה לתכנן טיול חדש' },
+          ],
+          proposals: [siteProposal],
+          toolActivity: `✅ אושרה בחירת יעד: ${fullAsset.name}`,
+        });
+      }
+      return null;
+    }
+
+    if (route.intent === 'followup_question') {
+      if (Array.isArray(currentState.lastProposals) && currentState.lastProposals.length > 0) {
+        return {
+          needsCloudFollowup: true,
+          state: currentState,
+          proposals: currentState.lastProposals,
+        };
+      }
+      // No prior proposals to follow up on -> fall through to search if filters exist, else fallback
+      if (!route.region && !route.feature && !route.specificSiteName) {
+        return null;
+      }
+    }
+
+    if (route.intent === 'ask_about_site' && route.specificSiteName) {
+      const matchedSite = this.findSiteInQuery(route.specificSiteName, assetsData, route.specificSiteName);
+      if (matchedSite) {
+        return await this.processUserMessage(`ספר לי על ${matchedSite.name}`, currentState);
+      }
+      // Site not in our 141-site verified catalog -> honest disclosure + nearby verified alternatives
+      const mergedState = await applyStructuredRouteToState(
+        { ...route, keepPreviousState: true, intent: 'search_trails' },
+        currentState,
+        () => this.getInitialState()
+      );
+      if (!mergedState.region) {
+        mergedState.region = 'all';
+        mergedState.regionLabel = 'כל הארץ';
+      }
+      if (!mergedState.timing) {
+        mergedState.timing = 'today';
+        mergedState.timingLabel = 'היום';
+        mergedState.dayIndex = 0;
+      }
+      if (mergedState.minAge === null || mergedState.minAge === undefined) {
+        mergedState.minAge = 4;
+        mergedState.minAgeLabel = '4+ (ילדים קטנים)';
+      }
+      if (!mergedState.feature) {
+        mergedState.feature = 'any';
+        mergedState.featureLabel = 'כל הסגנונות';
+      }
+      const res = await this.generateRecommendations(mergedState, message);
+      if (res.proposals && res.proposals.length > 0) {
+        res.text = `${route.specificSiteName} עדיין לא נמצא במאגר המאומת שלנו, אבל מצאתי ${res.proposals.length} חלופות מאומתות ב${mergedState.regionLabel} שמתאימות לכם 🌿.`;
+        res.missingSiteName = route.specificSiteName;
+      }
+      return stripMd(res);
+    }
+
+    if (route.intent === 'more_options') {
+      const mergedState = await applyStructuredRouteToState(
+        { ...route, keepPreviousState: true },
+        currentState,
+        () => this.getInitialState()
+      );
+      const prevSeenIds = Array.from(new Set([
+        ...(currentState.seenSiteIds || []),
+        ...(currentState.lastProposals || []).map((p) => p.id),
+      ].filter((id) => id !== undefined && id !== null)));
+      mergedState.seenSiteIds = prevSeenIds;
+      mergedState._excludeSiteIds = prevSeenIds;
+      mergedState._isRejectionTurn = true;
+      if (!mergedState.region) { mergedState.region = 'all'; mergedState.regionLabel = 'כל הארץ'; }
+      if (!mergedState.timing) { mergedState.timing = 'today'; mergedState.timingLabel = 'היום'; mergedState.dayIndex = 0; }
+      if (mergedState.minAge === null || mergedState.minAge === undefined) { mergedState.minAge = 4; mergedState.minAgeLabel = '4+ (ילדים קטנים)'; }
+      if (!mergedState.feature) { mergedState.feature = 'any'; mergedState.featureLabel = 'כל הסגנונות'; }
+      return stripMd(await this.generateRecommendations(mergedState, message));
+    }
+
+    // search_trails or change_filter
+    const mergedState = await applyStructuredRouteToState(
+      route,
+      currentState,
+      () => this.getInitialState()
+    );
+
+    // Preserve deterministic legal accessibility & service-dog notices
+    const hasServiceDog = SERVICE_DOG_KEYWORDS.some((kw) => rawLower.includes(kw));
+    const hasSpecialNeeds = SPECIAL_NEEDS_KEYWORDS.some((kw) => rawLower.includes(kw));
+    const hasPetDog = !hasServiceDog && DOG_KEYWORDS.some((kw) => rawLower.includes(kw));
+    if (hasServiceDog) { mergedState.serviceDog = true; mergedState.dogWarning = false; }
+    else if (hasPetDog) { mergedState.dogWarning = true; }
+    if (hasSpecialNeeds) { mergedState.specialNeeds = true; mergedState.wheelchairNote = true; }
+
+    // If user didn't give ANY filter signal at all, fall back to deterministic clarification
+    if (!mergedState.region && !mergedState.timing && mergedState.minAge === null && !mergedState.feature) {
+      return null;
+    }
+
+    const res = await this.generateRecommendations(mergedState, message);
+    return stripMd(res);
   }
 
   /**

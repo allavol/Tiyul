@@ -148,6 +148,29 @@
         "mustNotIncludeText": ["מחוץ לגבולות ישראל"],
         "minProposals": 3
       }
+    },
+    {
+      "id": "BUG-REG-009",
+      "date": "2026-12-31",
+      "title": "תשובות Gemini בצ׳אט נחתכו באמצע מילה ('מערות פעמו...') והממליץ נשען על Regex שביר במקום Structured Router",
+      "root_cause": "ב-AgentChatBot.jsx הופעל CSS class `line-clamp-3` על בועות תשובת הבוט כשיש הצעות, שחתך משפטים בעברית באמצע המילה; בנוסף `AgentNLUParser` (2,682 שורות Regex) פירש עברית חופשית לפני Gemini במקום ש-Gemini יחזיר JSON כוונות מובנה עם ולידציית סכמה קשיחה.",
+      "fix_summary": "הסרת `line-clamp-3` מתשובות הבוט, הוספת `mode: \"route\"` ב-api/chat.js עם זיכרון 4 תורות, ובניית AgentLLMRouter עם validateRouteSchema וחומת בטיחות דטרמיניסטית כפולה.",
+      "files": [
+        "api/chat.js",
+        "src/services/agent/AgentLLMRouter.js",
+        "src/services/AgentBotService.js",
+        "src/components/AgentChatBot.jsx"
+      ],
+      "source_check": {
+        "file": "src/components/AgentChatBot.jsx",
+        "mustContain": [
+          "AgentLLMRouter.routeUserMessage",
+          "AgentBotService.processWithStructuredRoute"
+        ],
+        "mustNotContain": [
+          "line-clamp-3"
+        ]
+      }
     }
   ]
 }
