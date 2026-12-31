@@ -36,6 +36,7 @@
     "explore:user": "node scripts/real_user_explorer.mjs",
     "explore:guide": "node scripts/real_user_explorer.mjs",
     "eval:scorecard": "node scripts/generate_eval_scorecard.mjs",
+    "eval:llm-router": "node scripts/eval_llm_router.mjs",
     "discover:sites": "python scripts/sayari_discovery_agent.py --max-batch 15 --enrich-existing",
     "discover:dry-run": "python scripts/sayari_discovery_agent.py --max-batch 15 --dry-run",
     "eval:judge": "python scripts/eval_xai_judge.py",

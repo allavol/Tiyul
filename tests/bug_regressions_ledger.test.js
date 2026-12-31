@@ -87,6 +87,9 @@ describe('Bug Regressions Ledger — Automated Replay of All Historical Bug Fixe
         for (const snippet of bug.source_check.mustContain || []) {
           expect(src.includes(snippet), `${ctx} ${bug.source_check.file} missing "${snippet}"`).toBe(true);
         }
+        for (const forbidden of bug.source_check.mustNotContain || []) {
+          expect(src.includes(forbidden), `${ctx} ${bug.source_check.file} must NOT contain "${forbidden}"`).toBe(false);
+        }
       }
     });
   }

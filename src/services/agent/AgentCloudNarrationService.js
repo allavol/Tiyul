@@ -128,11 +128,13 @@ class AgentCloudNarrationServiceClass {
     query = '',
     proposals = [],
     state = {},
+    history = [],
+    missingSiteName = null,
     lang = 'he',
     toolActivity = '',
     fallbackText = '',
     endpoint = '/api/chat',
-    timeoutMs = mode === 'followup' ? 4200 : 2800,
+    timeoutMs = mode === 'followup' ? 6000 : 5500,
     fetchFn = typeof fetch === 'function' ? fetch : null,
   } = {}) {
     // Never run in offline Node/Vitest unless caller explicitly supplies a mock fetchFn
@@ -163,6 +165,13 @@ class AgentCloudNarrationServiceClass {
       weather: p.weather ? { temp: p.weather.temp, condition: p.weather.condition } : undefined,
     }));
 
+    const compactHistory = Array.isArray(history)
+      ? history.slice(-4).map((m) => ({
+          role: m.sender === 'bot' || m.role === 'bot' ? 'bot' : 'user',
+          text: String(m.text || '').slice(0, 180),
+        }))
+      : [];
+
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
@@ -175,6 +184,8 @@ class AgentCloudNarrationServiceClass {
           query: String(query || '').slice(0, 300),
           lang: lang === 'en' ? 'en' : 'he',
           proposals: compactProposals,
+          history: compactHistory,
+          ...(missingSiteName ? { missingSiteName: String(missingSiteName).slice(0, 60) } : {}),
           state: {
             timingLabel: state?.timingLabel || '',
             regionLabel: state?.regionLabel || '',

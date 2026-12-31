@@ -45,7 +45,7 @@ export function verifyGroundedNarration(candidateText, { proposals = [], lang = 
     return { valid: false, reason: 'empty' };
   }
   const trimmed = candidateText.trim();
-  if (trimmed.length < 24 || trimmed.length > 420) {
+  if (trimmed.length < 24 || trimmed.length > 520) {
     return { valid: false, reason: 'length_out_of_bounds' };
   }
   if (trimmed.includes('```') || trimmed.startsWith('{') || trimmed.startsWith('[')) {

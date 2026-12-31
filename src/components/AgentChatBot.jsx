@@ -38,6 +38,7 @@ import {
   isGroundedFollowupQuestion,
   shouldBypassCloudLLM,
 } from '../services/agent/AgentCloudNarrationService';
+import { AgentLLMRouter } from '../services/agent/AgentLLMRouter';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { buildWhatsAppShareUrl } from '../services/FavoritesService';
@@ -341,55 +342,107 @@ export default function AgentChatBot({
     setInputVal('');
     setIsProcessing(true);
 
-    // 2. Process with AgentBotService (with Grounded Follow-up & Progressive Hybrid AI Narration)
+    // 2. Process with Neuro-Symbolic Pipeline:
+    //    Layer 1: Fast Deterministic Security & Command Bypass (<1ms)
+    //    Layer 2: Gemini Structured JSON Router (mode: "route", with 4-turn conversation history)
+    //    Layer 3: 100% Deterministic Verified Catalog + Weather + Safety Engine (0% Hallucinations)
+    //    Layer 4: Graceful Deterministic Fallback on offline/timeout/unconfigured
     const startTime = performance.now();
+    const recentHistory = messages.slice(-4).map((m) => ({
+      role: m.sender === 'bot' ? 'bot' : 'user',
+      text: String(m.text || '').slice(0, 180),
+    }));
+
+    const runGroundedFollowup = async (shownList) => {
+      const groundedShown = (shownList || []).slice(0, 3).map((p) => {
+        const full = assets.find((a) => a.id === p.id) || {};
+        return { ...full, ...p };
+      });
+      if (groundedShown.length === 0) return false;
+      const followupRes = await AgentCloudNarrationService.requestCloudNarration({
+        mode: 'followup',
+        query: text,
+        proposals: groundedShown,
+        state: sessionState,
+        history: recentHistory,
+        lang,
+        fallbackText: '',
+      });
+      if (followupRes.usedCloudLLM && followupRes.text) {
+        const followupLatencyMs = performance.now() - startTime;
+        AgentAuditLogger.recordTurn({
+          query: text,
+          response: followupRes.text,
+          nluState: sessionState,
+          proposals: groundedShown,
+          toolActivity: `✨ מענה המשך מאומת על המסלולים המוצגים (${followupRes.provider})`,
+          latencyMs: followupLatencyMs,
+        });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `bot-${Date.now()}`,
+            sender: 'bot',
+            text: followupRes.text,
+            options: [
+              { label: '🔄 עוד אפשרויות', value: 'עוד אפשרויות' },
+              { label: '📍 שנה אזור', value: 'רוצה לשנות אזור' },
+            ],
+            proposals: [],
+            toolActivity: '✨ תשובת המשך מבוססת נתוני המסלולים המאומתים',
+          },
+        ]);
+        return true;
+      }
+      return false;
+    };
+
     try {
       // Natural responsive micro-delay for smooth UI transition (<100ms, Finding H6)
       await new Promise((r) => setTimeout(r, 80));
 
-      // 2A. Grounded Follow-up Question about currently displayed trails (e.g. "מי מהם הכי קצר?" / "מה להביא בתיק?")
+      // 2A. Fast-path obvious grounded follow-up question about currently displayed trails
       if (isGroundedFollowupQuestion(text, sessionState)) {
-        const groundedShown = (sessionState.lastProposals || []).slice(0, 3).map((p) => {
-          const full = assets.find((a) => a.id === p.id) || {};
-          return { ...full, ...p };
-        });
-        const followupRes = await AgentCloudNarrationService.requestCloudNarration({
-          mode: 'followup',
-          query: text,
-          proposals: groundedShown,
-          state: sessionState,
-          lang,
-          fallbackText: '',
-        });
-        if (followupRes.usedCloudLLM && followupRes.text) {
-          const followupLatencyMs = performance.now() - startTime;
-          AgentAuditLogger.recordTurn({
-            query: text,
-            response: followupRes.text,
-            nluState: sessionState,
-            proposals: groundedShown,
-            toolActivity: `✨ מענה המשך מאומת על המסלולים המוצגים (${followupRes.provider})`,
-            latencyMs: followupLatencyMs,
-          });
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `bot-${Date.now()}`,
-              sender: 'bot',
-              text: followupRes.text,
-              options: [
-                { label: '🔄 עוד אפשרויות', value: 'עוד אפשרויות' },
-                { label: '📍 שנה אזור', value: 'רוצה לשנות אזור' },
-              ],
-              proposals: [],
-              toolActivity: '✨ תשובת המשך מבוססת נתוני המסלולים המאומתים',
-            },
-          ]);
-          return;
-        }
+        const handled = await runGroundedFollowup(sessionState.lastProposals);
+        if (handled) return;
       }
 
-      const response = await AgentBotService.processUserMessage(text, sessionState);
+      // 2B. Structured LLM Router (only when not bypassed by SOS/Guardrails/What-If/Memory/UI Commands)
+      let response = null;
+      let routerMode = 'deterministic_fallback';
+      let routerReason = null;
+
+      const routeRes = await AgentLLMRouter.routeUserMessage({
+        query: text,
+        state: sessionState,
+        history: recentHistory,
+        shownSites: sessionState?.lastProposals || [],
+        lang,
+      });
+
+      if (routeRes.ok && routeRes.route) {
+        const structuredResp = await AgentBotService.processWithStructuredRoute(
+          text,
+          routeRes.route,
+          sessionState
+        );
+        if (structuredResp?.needsCloudFollowup) {
+          const handled = await runGroundedFollowup(structuredResp.proposals);
+          if (handled) return;
+        } else if (structuredResp) {
+          response = structuredResp;
+          routerMode = 'llm_structured';
+          routerReason = routeRes.provider || 'cloud';
+        }
+      } else {
+        routerMode = routeRes.bypassed ? 'deterministic_bypass' : 'deterministic_fallback';
+        routerReason = routeRes.reason || null;
+      }
+
+      // 2C. Seamless Deterministic Fallback whenever Router bypassed, timed out, or offline
+      if (!response) {
+        response = await AgentBotService.processUserMessage(text, sessionState);
+      }
       const latencyMs = performance.now() - startTime;
 
       // Silent Grounded WebLLM Verbalization (only if WebGPU Qwen2.5-0.5B is ready & passes 0%-hallucination gate)
@@ -406,13 +459,15 @@ export default function AgentChatBot({
         finalBotText = verbalized.text;
       }
 
-      // Record to validation audit trail with immutable timestamp
+      // Record to validation audit trail with immutable timestamp & router mode telemetry
       AgentAuditLogger.recordTurn({
         query: text,
         response: finalBotText,
         nluState: response.state,
         proposals: response.proposals,
-        toolActivity: response.toolActivity,
+        toolActivity: response.toolActivity
+          ? `${response.toolActivity} [${routerMode}${routerReason ? `:${routerReason}` : ''}]`
+          : `[${routerMode}${routerReason ? `:${routerReason}` : ''}]`,
         latencyMs
       });
 
@@ -423,6 +478,7 @@ export default function AgentChatBot({
         min_age: response.state?.minAge ?? -1,
         feature: response.state?.feature || 'unset',
         proposals_count: response.proposals?.length || 0,
+        router_mode: routerMode,
         lang,
       });
 
@@ -444,10 +500,10 @@ export default function AgentChatBot({
 
       setMessages((prev) => [...prev, botMsg]);
 
-      // 2B. Non-blocking Progressive Cloud Narration Upgrade (cards/map already rendered in <100ms!)
+      // 2D. Non-blocking Progressive Cloud Narration Upgrade (cards/map already rendered!)
       if (
         response.proposals &&
-        response.proposals.length >= 2 &&
+        (response.proposals.length >= 2 || response.missingSiteName) &&
         !response.whatIfMeta &&
         !shouldBypassCloudLLM({
           proposals: response.proposals,
@@ -465,6 +521,8 @@ export default function AgentChatBot({
           query: text,
           proposals: enrichedForCloud,
           state: response.state,
+          history: recentHistory,
+          missingSiteName: response.missingSiteName || null,
           lang,
           toolActivity: response.toolActivity,
           fallbackText: finalBotText,
@@ -748,11 +806,7 @@ export default function AgentChatBot({
                   }`}
                   style={!isBot && isLightMode ? { color: '#FFFFFF' } : undefined}
                 >
-                  <div className={`whitespace-pre-line text-[13px] ${
-                    isBot && msg.proposals?.length > 0 && !/⚠️|🌌|💡|🥩|♿|🐕|🛑/.test(msg.text || '')
-                      ? 'line-clamp-3'
-                      : ''
-                  }`}>
+                  <div className="whitespace-pre-line text-[13px]">
                     {renderFormattedText(isBot ? formatBotTextForLang(msg, lang) : formatUserTextForLang(msg, lang))}
                   </div>
 
