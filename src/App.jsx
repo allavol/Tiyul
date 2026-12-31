@@ -56,6 +56,7 @@ export default function App() {
   const [showNationalRadar, setShowNationalRadar] = useState(false);
   const [isAgentModalOpen, setIsAgentModalOpen] = useState(false);
   const [isMemoryModalOpen, setIsMemoryModalOpen] = useState(false);
+  const [manualFilterTick, setManualFilterTick] = useState(0);
   const [isChatBotOpen, setIsChatBotOpen] = useState(false);
   const [recommendedAssetIds, setRecommendedAssetIds] = useState(null); // null when showing all, or array of IDs
   const [chatBotQueryTrigger, setChatBotQueryTrigger] = useState(null);
@@ -149,17 +150,24 @@ export default function App() {
     }
   }, []);
 
-  // UX-02 + UX-10: Sync chat NLU filters -> top bar controls & forecast dayIndex
+  // UX-02 + UX-10 + Single Source of Truth: Sync chat NLU filters -> top bar controls & forecast dayIndex
   const handleChatFiltersSync = useCallback((state) => {
     if (!state) return;
+    const northSubregions = new Set(['north', 'haifa_carmel', 'golan', 'upper_galilee', 'west_galilee', 'carmel']);
     const validRegions = ['north', 'haifa_carmel', 'center', 'jerusalem', 'shephelah', 'south'];
-    setSelectedRegion(validRegions.includes(state.region) ? state.region : 'all');
+    if (northSubregions.has(state.region)) {
+      setSelectedRegion(state.region === 'haifa_carmel' ? 'haifa_carmel' : 'north');
+    } else {
+      setSelectedRegion(validRegions.includes(state.region) ? state.region : 'all');
+    }
 
-    if (state.feature === 'water' || state.concept === 'water') {
+    if (state.feature === 'water' || state.feature === 'spring' || state.concept === 'water') {
       setSelectedCategory('water');
     } else if (state.concept === 'history' || /עתיקות|ארכיאולוג|מבצר|מצוד/.test(state.featureLabel || '')) {
       setSelectedCategory('antiquities');
-    } else if (!state.feature && !state.concept) {
+    } else if (state.feature === 'shade' || state.concept === 'forest') {
+      setSelectedCategory('forest');
+    } else {
       setSelectedCategory('all');
     }
 
@@ -181,6 +189,32 @@ export default function App() {
       setVisitDate(d.toISOString().split('T')[0]);
     }
   }, []);
+
+  // Single Source of Truth ("Last Touch Wins"): changing any Top Bar filter releases the Bot's
+  // 3-proposal map lock immediately so Top Bar filters & map pins are ALWAYS 100% synchronized.
+  const releaseAgentMapLock = useCallback(() => {
+    setRecommendedAssetIds(null);
+    setActiveRoute(null);
+    setWhatIfAlert(null);
+    setSelectedAssetId(null);
+    setAgentStatus((prev) => (prev === 'ALERT_REROUTED' ? 'ONLINE' : prev));
+    setManualFilterTick((n) => n + 1);
+  }, []);
+
+  const handleManualRegionChange = useCallback((region) => {
+    setSelectedRegion(region);
+    releaseAgentMapLock();
+  }, [releaseAgentMapLock]);
+
+  const handleManualCategoryChange = useCallback((category) => {
+    setSelectedCategory(category);
+    releaseAgentMapLock();
+  }, [releaseAgentMapLock]);
+
+  const handleManualAgeChange = useCallback((age) => {
+    setSelectedAgeFilter(age);
+    releaseAgentMapLock();
+  }, [releaseAgentMapLock]);
 
   // ── Onboarding (disabled auto-popup so first-time devices land directly on the clean initial map state) ──
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -237,7 +271,7 @@ export default function App() {
   // Filtered & Sorted Assets Pipeline
   const filteredAssets = useMemo(() => {
     const pinnedVisibleIds = new Set(
-      [selectedAssetId, activeRoute?.from, activeRoute?.to]
+      [selectedAssetId, activeRoute?.from, activeRoute?.to, ...(recommendedAssetIds || [])]
         .filter((id) => id != null)
         .map((id) => String(id))
     );
@@ -496,6 +530,7 @@ export default function App() {
     );
     setActiveRoute(null);
     setWhatIfAlert(null);
+    setRecommendedAssetIds(null);
     setSelectedAssetId(null);
     setShowNationalRadar(false);
     setIsAgentModalOpen(false);
@@ -507,6 +542,7 @@ export default function App() {
     setSelectedAgeFilter('all');
     setActiveScenario('NORMAL');
     setAgentStatus('ONLINE');
+    setManualFilterTick((n) => n + 1);
     setAgentLastDecision(`כל ${initialAssetsData.length} השמורות והמסלולים נסרקו ונמצאו בטוחים לפעילות ללא סיכוני מזג אוויר.`);
   };
 
@@ -533,11 +569,11 @@ export default function App() {
       {/* ── Top Bar (UX 1 Single-Row Command Strip) ── */}
       <LuxeTopBar
         selectedRegion={selectedRegion}
-        onRegionChange={setSelectedRegion}
+        onRegionChange={handleManualRegionChange}
         selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
+        onCategoryChange={handleManualCategoryChange}
         selectedDifficulty={selectedAgeFilter}
-        onDifficultyChange={setSelectedAgeFilter}
+        onDifficultyChange={handleManualAgeChange}
         originCity={originCity}
         onOriginCityChange={handleOriginCityChange}
         visitDate={visitDate}
@@ -673,6 +709,7 @@ export default function App() {
               isLightMode={isLightMode}
               lang={lang}
               recommendedAssetIds={recommendedAssetIds}
+              manualFilterTick={manualFilterTick}
               whatIfAlert={whatIfAlert}
               onReturnFromWhatIf={handleReturnFromWhatIf}
               favoriteIds={favoriteIds}
