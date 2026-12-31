@@ -614,6 +614,7 @@ export default function AgentChatBot({
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
             <button
+              data-testid="chat-header-more-btn"
               onClick={() => setShowHeaderMenu((prev) => !prev)}
               title={isEn ? 'More options and audit log' : 'אפשרויות נוספות ולוג'}
               aria-label={isEn ? 'More options and audit log' : 'אפשרויות נוספות ולוג'}
