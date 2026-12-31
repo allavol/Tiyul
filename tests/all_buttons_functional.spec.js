@@ -243,6 +243,7 @@ test.describe('All-Buttons Functional E2E Suite — 100% UI Control Verification
     // 2. Proposals appear in chat + context filter pills appear
     const proposalRows = page.locator('[data-testid="chat-proposal-row"]');
     await expect(proposalRows.first()).toBeVisible({ timeout: 10000 });
+    await expect(proposalRows.first().locator('[data-testid="proposal-why-picked"]')).toBeVisible({ timeout: 5000 });
     const ctxBar = page.locator('[data-testid="context-filter-bar"]');
     await expect(ctxBar).toBeVisible();
 
