@@ -76,7 +76,7 @@ export const TRANSLATIONS = {
     chatDownloadJson: 'הורד יומן ולידציה (JSON)',
     chatQualityReport: 'דיווח ובקרת איכות',
     chatPlaceholder: 'כתבו בקשה חופשית... (למשל: טיול מים מחר בצפון לגיל 4)',
-    chatFooter: '🌿 נתונים רשמיים מרשות הטבע והגנים (רט״ג) • פרטיות מלאה',
+    chatFooter: '🌿 140 אתרים מאומתים בקו הירוק • נתוני רט״ג וקק״ל • ללא הרשמה',
     chatWelcome:
       'שלום וברוכים הבאים! 🧭 אני סוכן הטיולים החכם שלכם.\n\nספרו לי: לאן תרצו לטייל ומתי? (למשל: "רוצים לטייל מחר בצפון עם ילדים קטנים בני 3, מחפשים מים").',
     // Onboarding
@@ -159,7 +159,7 @@ export const TRANSLATIONS = {
     chatDownloadJson: 'Download Validation Log (JSON)',
     chatQualityReport: 'QA & Safety Report',
     chatPlaceholder: 'Ask in English or Hebrew... (e.g., Water hike in North tomorrow, age 4)',
-    chatFooter: '🌿 Verified Open GIS Data (INPA / KKL / OSM) • $0 Client-Side AI',
+    chatFooter: '🌿 140 Verified Green-Line Sites (INPA / KKL / OSM) • No Sign-Up',
     chatWelcome:
       'Welcome! 🧭 I am Tiyuli — an autonomous $0-cost AI hiking advisor for Israel.\n\nTry a one-tap demo prompt below or ask for a region, kids\' age, and date (Hebrew or English):',
     // Onboarding
