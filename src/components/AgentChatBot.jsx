@@ -33,6 +33,11 @@ import {
 import { AgentBotService, getSiteHazardScenario } from '../services/AgentBotService';
 import { AgentSemanticService } from '../services/agent/AgentSemanticService';
 import { AgentWebLLMService } from '../services/agent/AgentWebLLMService';
+import {
+  AgentCloudNarrationService,
+  isGroundedFollowupQuestion,
+  shouldBypassCloudLLM,
+} from '../services/agent/AgentCloudNarrationService';
 import { AgentAuditLogger } from '../services/AgentAuditLogger';
 import { AnalyticsService } from '../services/AnalyticsService';
 import { buildWhatsAppShareUrl } from '../services/FavoritesService';
@@ -336,11 +341,53 @@ export default function AgentChatBot({
     setInputVal('');
     setIsProcessing(true);
 
-    // 2. Process with AgentBotService
+    // 2. Process with AgentBotService (with Grounded Follow-up & Progressive Hybrid AI Narration)
     const startTime = performance.now();
     try {
       // Natural responsive micro-delay for smooth UI transition (<100ms, Finding H6)
       await new Promise((r) => setTimeout(r, 80));
+
+      // 2A. Grounded Follow-up Question about currently displayed trails (e.g. "מי מהם הכי קצר?" / "מה להביא בתיק?")
+      if (isGroundedFollowupQuestion(text, sessionState)) {
+        const groundedShown = (sessionState.lastProposals || []).slice(0, 3).map((p) => {
+          const full = assets.find((a) => a.id === p.id) || {};
+          return { ...full, ...p };
+        });
+        const followupRes = await AgentCloudNarrationService.requestCloudNarration({
+          mode: 'followup',
+          query: text,
+          proposals: groundedShown,
+          state: sessionState,
+          lang,
+          fallbackText: '',
+        });
+        if (followupRes.usedCloudLLM && followupRes.text) {
+          const followupLatencyMs = performance.now() - startTime;
+          AgentAuditLogger.recordTurn({
+            query: text,
+            response: followupRes.text,
+            nluState: sessionState,
+            proposals: groundedShown,
+            toolActivity: `✨ מענה המשך מאומת על המסלולים המוצגים (${followupRes.provider})`,
+            latencyMs: followupLatencyMs,
+          });
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `bot-${Date.now()}`,
+              sender: 'bot',
+              text: followupRes.text,
+              options: [
+                { label: '🔄 עוד אפשרויות', value: 'עוד אפשרויות' },
+                { label: '📍 שנה אזור', value: 'רוצה לשנות אזור' },
+              ],
+              proposals: [],
+              toolActivity: '✨ תשובת המשך מבוססת נתוני המסלולים המאומתים',
+            },
+          ]);
+          return;
+        }
+      }
 
       const response = await AgentBotService.processUserMessage(text, sessionState);
       const latencyMs = performance.now() - startTime;
@@ -384,8 +431,9 @@ export default function AgentChatBot({
         onFiltersSync(response.state);
       }
 
+      const botMsgId = `bot-${Date.now()}`;
       const botMsg = {
-        id: `bot-${Date.now()}`,
+        id: botMsgId,
         sender: 'bot',
         text: finalBotText,
         options: response.options || [],
@@ -395,6 +443,39 @@ export default function AgentChatBot({
       };
 
       setMessages((prev) => [...prev, botMsg]);
+
+      // 2B. Non-blocking Progressive Cloud Narration Upgrade (cards/map already rendered in <100ms!)
+      if (
+        response.proposals &&
+        response.proposals.length >= 2 &&
+        !response.whatIfMeta &&
+        !shouldBypassCloudLLM({
+          proposals: response.proposals,
+          toolActivity: response.toolActivity,
+          text: finalBotText,
+          mode: 'intro',
+        })
+      ) {
+        const enrichedForCloud = response.proposals.slice(0, 3).map((p) => {
+          const full = assets.find((a) => a.id === p.id) || {};
+          return { ...full, ...p };
+        });
+        AgentCloudNarrationService.requestCloudNarration({
+          mode: 'intro',
+          query: text,
+          proposals: enrichedForCloud,
+          state: response.state,
+          lang,
+          toolActivity: response.toolActivity,
+          fallbackText: finalBotText,
+        }).then((upgraded) => {
+          if (upgraded?.usedCloudLLM && upgraded.text) {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === botMsgId ? { ...m, text: upgraded.text } : m))
+            );
+          }
+        }).catch(() => {});
+      }
 
       // Coordinated What-If Crisis UX (red source pin + dashed reroute vector + safe destination + clear banners)
       if (response.whatIfMeta && onWhatIfResult) {
