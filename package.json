@@ -18,6 +18,7 @@
     "test:adversarial15": "node scripts/adversarial_human_30.mjs",
     "test:human60": "node scripts/human_60_runner.mjs",
     "test:e2e": "npx playwright test --grep-invert \"Human 60 Live Browser E2E\" --workers=1 --reporter=list",
+    "test:buttons": "npx playwright test tests/all_buttons_functional.spec.js --workers=1 --reporter=list",
     "test:e2e:human60": "npx playwright test tests/human_60_web_mobile.spec.js --workers=1 --reporter=list",
     "test:e2e:all": "npx playwright test --workers=1 --reporter=list",
     "test:webapp:deep": "python .agents/skills/webapp-testing/scripts/with_server.py --server \"npm run dev\" --port 5173 -- python scripts/webapp_deep_audit.py",
