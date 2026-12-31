@@ -482,7 +482,7 @@ export default function TacticalMap({
         const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
         map.fitBounds(latlngs, isMobile
           ? { paddingTopLeft: [76, 155], paddingBottomRight: [76, 110], maxZoom: 11 }
-          : { paddingTopLeft: [390, 95], paddingBottomRight: [75, 75], maxZoom: 11 });
+          : { paddingTopLeft: [420, 95], paddingBottomRight: [75, 75], maxZoom: 11 });
       }
     }
   }, [activeRoute, lookupPool, mapReady]);
