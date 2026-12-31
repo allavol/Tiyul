@@ -524,4 +524,49 @@ test.describe('All-Buttons Functional E2E Suite — 100% UI Control Verification
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('BTN-08: Single Source of Truth — Top Bar Manual Filter Releases Agent Proposal Lock & Reset Clears Everything (BUG-REG-011)', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (e) => pageErrors.push(e.message));
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('tiyuli_onboarded', '1');
+        localStorage.setItem('tiyuli_ga_consent_v1', 'denied');
+      } catch {}
+    });
+    await setupFastOfflineRoutes(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.leaflet-container')).toBeVisible({ timeout: 10000 });
+
+    const header = page.locator('[data-testid="ux1-command-header"]');
+    const regionSelect = header.locator('select').nth(1);
+
+    // 1. Trigger Bot recommendations in South -> map locks onto Proposals (3) & Top Bar syncs to South
+    const chatInput = page.locator('aside input[placeholder*="כתבו בקשה"]').first();
+    await expect(chatInput).toBeVisible({ timeout: 8000 });
+    await chatInput.fill('מסלול במכתש רמון למחר גיל 4');
+    await page.locator('aside button[type="submit"]').first().click();
+    await expect(page.locator('[data-testid="chat-proposal-row"]').first()).toBeVisible({ timeout: 10000 });
+
+    const proposalsPill = page.locator('button:has-text("הצעות (")').first();
+    await expect(proposalsPill).toBeVisible({ timeout: 5000 });
+    await expect(regionSelect).toHaveValue('south');
+
+    // 2. Now manually change Top Bar Region to North -> Agent 3-proposal lock MUST release immediately!
+    await regionSelect.selectOption('north');
+
+    // Proposals pill disappears and map shows North pins cleanly (no 0-pin or stale-South trap!)
+    await expect(proposalsPill).toBeHidden({ timeout: 5000 });
+    await page.waitForTimeout(300);
+    const northPinCount = await page.locator('[data-asset-id], [data-cluster-pill="true"]').count();
+    expect(northPinCount).toBeGreaterThan(0);
+
+    // 3. Click Top Bar Reset -> Region resets to 'all' and proposals lock stays cleared
+    await header.locator('button:has-text("איפוס"):visible').first().click();
+    await expect(regionSelect).toHaveValue('all');
+    await expect(proposalsPill).toBeHidden();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

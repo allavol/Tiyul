@@ -191,6 +191,26 @@
           "if (activeRoute && activeRoute.from && activeRoute.to) return;"
         ]
       }
+    },
+    {
+      "id": "BUG-REG-011",
+      "date": "2026-12-31",
+      "title": "התנגשות בין תוצאות הסוכן בצ׳אט לבין הסינון הפשוט בסרגל העליון (נעילת הצעות (3) שלא משתחררת)",
+      "root_cause": "שינוי פילטר בסרגל העליון (אזור/סגנון/גיל) או לחיצה על איפוס לא ניקה את recommendedAssetIds, וב-TacticalMap לא היה ענף else ל-useEffect של recommendedAssetIds ולכן activeFilter נשאר נעול על 'proposals' והראה 0 סיכות או הצעות ישנות; בנוסף תת-אזורים כמו גולן/כרמל לא מופו ל-'north' בסרגל.",
+      "fix_summary": "איחוד למקור אמת אחד ('מי שנגע אחרון קובע'): שינוי כל פילטר בסרגל העליון או איפוס משחרר מיד את נעילת הצעות הסוכן, מחזיר את המפה ל-'all' וממסגר את האתרים התואמים; בחירת סוכן ממפה במדויק תת-אזורים וסגנונות, ומציגה בקפסולה 'הצעות (3)' מול 'הכל (X)'.",
+      "files": [
+        "src/App.jsx",
+        "src/components/TacticalMap.jsx",
+        "tests/all_buttons_functional.spec.js"
+      ],
+      "source_check": {
+        "file": "src/App.jsx",
+        "mustContain": [
+          "releaseAgentMapLock",
+          "handleManualRegionChange",
+          "setRecommendedAssetIds(null);"
+        ]
+      }
     }
   ]
 }
