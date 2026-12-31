@@ -130,6 +130,24 @@
           "z-[2500]"
         ]
       }
+    },
+    {
+      "id": "BUG-REG-008",
+      "date": "2026-12-31",
+      "title": "'תציע לי טיול בוקר למחר עם 3 ילדים ומבוגר. משהו פשוט אולי פריחה או סתם טיול קל ביער' החזיר סירוב גבול",
+      "root_cause": "שני כשלי שורש מצטברים: (1) ב-extractRequestedSiteEntity ה-Regex חתך את האות 'ב' מהמילה 'בוקר' ('טיול בוקר למחר' -> 'וקר למחר'); (2) ב-AgentBotService שלב 1.48 הכיל fallback מסוכן שזרק UNSAFE_BORDER_REFUSAL על כל ביטוי שלא נמצא במאגר, למרות ש-checkGuardrails בשלב 1.1 כבר חוסם 100% מהיעדים האסורים (עזה, שטחי A/B/C, שטחי אש, חו״ל ויעדים דמיוניים).",
+      "fix_summary": "הסרת מלכודת ה-UNSAFE_BORDER_REFUSAL משלב 1.48 ב-AgentBotService והוספת מנגנון NON_DEST_FULL_WORDS ב-extractRequestedSiteEntity המונע חיתוך 'ב'/'ל' ממילים עבריות נפוצות (בוקר, לילה, ביער, ברכב, לילדים וכו׳).",
+      "files": [
+        "src/services/AgentBotService.js",
+        "src/services/agent/AgentNLUParser.js"
+      ],
+      "repro_turns": [
+        "תציע לי טיול בוקר למחר עם 3 ילדים ומבוגר. משהו פשוט אולי פריחה או סתם טיול קל ביער"
+      ],
+      "assertions": {
+        "mustNotIncludeText": ["מחוץ לגבולות ישראל"],
+        "minProposals": 3
+      }
     }
   ]
 }

@@ -927,13 +927,13 @@ export class AgentBotService {
       };
     }
 
-    // 1.48 Check for explicit requested site / stream entity
+    // 1.48 Check for explicit requested site / stream entity (for region pre-fill & warm site-choice confirmation only;
+    // real unsafe borders / Area A-B-C / Gaza / firing zones / foreign countries are ALREADY enforced strictly in Step 1.1 checkGuardrails!)
     const isWhatIfOrCrisisQuery = (
       text.includes('מה אם') || text.includes('what if') || text.includes('מה עושים אם') ||
       text.includes('תרחיש') || /אם\s+(?:יהיה|יש|יגיע|יתפתח)\s+ש[י]?טפונ/.test(text) ||
       /לאן\s+(?:הולכים|בורחים|עוברים|מפנים|מתפנים)/.test(text)
     );
-    const hasLegitIsraeliRegionKeyword = /(?:צפון|דרום|מרכז|ירושלים|גליל|גולן|נגב|כרמל|שרון|שפלה|ערבה|אילת|כנרת|ים המלח|עין גדי|נחל דוד)/.test(text);
     const targetEntity = resolveTargetEntity(message, assetsData);
     const requestedEntity = targetEntity ? targetEntity.name : extractRequestedSiteEntity(message);
     if (targetEntity || requestedEntity) {
@@ -971,35 +971,6 @@ export class AgentBotService {
             ],
             proposals: [siteProposal],
             toolActivity: `✅ אושרה בחירת יעד: ${matchedByEntity.name}`,
-          };
-        }
-      } else {
-        const matchesCity = KNOWN_ORIGIN_CITIES.some((c) => c.names.some((n) => text.includes(n)));
-        const lookupIntents = [
-          'ספר לי על', 'מה יש ב', 'מידע על', 'תגיד לי על', 'מכיר את', 'איך מגיעים ל', 'איך להגיע ל',
-          'האם פתוח', 'האם פתוחה', 'האם שמורת', 'האם גן לאומי', 'האם האתר',
-          'מה מזג האוויר', 'מה מזג האויר', 'איך מזג האוויר', 'איך מזג האויר',
-          'מה התחזית', 'תחזית ב', 'מזג אוויר ב', 'מזג אויר ב',
-          'יש גשם', 'ירד גשם', 'יורד גשם', 'צפוי גשם', 'גשם ב', 'גשם', 'גשום',
-          'כמה עולה', 'מחיר', 'עלות', 'דמי כניסה', 'בתשלום', 'חינם', 'מטמון',
-          'קליטה', 'סלולר', 'סלולרית', 'כיסוי סלולרי', 'מפה סלולרית'
-        ];
-        const hasLookup = lookupIntents.some((intent) => text.includes(intent));
-        const isStyleReplyWithRegion = Boolean(
-          currentState.region &&
-          /(?:מעוניינ|עתיקות|תצפית|מבצר|מצוד|הליכה\s+במים|יער\s+מוצל|סנפלינג|עגלות)/.test(text)
-        );
-        if (!matchesCity && !hasLookup && !isWhatIfOrCrisisQuery && !hasLegitIsraeliRegionKeyword && !isStyleReplyWithRegion) {
-          return {
-            text: UNSAFE_BORDER_REFUSAL,
-            state: currentState,
-            options: [
-              { label: '🌲 טיול מוצל בצפון למחר', value: 'רוצה טיול מוצל בצפון למחר עם ילדים' },
-              { label: '💧 מסלול מים במרכז להיום', value: 'מחפש מסלול מים במרכז להיום' },
-              { label: '👶 מסלול קל לעגלות', value: 'מחפש מסלול נגיש וקל לעגלות' },
-            ],
-            proposals: [],
-            toolActivity: `🛡️ יעד מחוץ לגבולות ישראל הבטוחים: ${requestedEntity} • סירוב תקני`,
           };
         }
       }
