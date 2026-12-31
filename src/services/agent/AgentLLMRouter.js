@@ -105,9 +105,17 @@ export const FEATURE_LABELS = {
 export function formatMinAgeLabel(minAge, isSenior = false) {
   if (isSenior) return 'גיל הזהב / מסלול נוח ומישורי (0+)';
   if (minAge === 0) return 'לכל הגילאים (0+ עגלות)';
-  if (minAge <= 4) return '4+ (ילדים קטנים)';
-  if (minAge <= 7) return '7+ (ילדים ונוער)';
-  return '10+ (נוער ומבוגרים)';
+  if (minAge <= 3) return `גיל ${minAge}+ (פעוטות וילדים)`;
+  if (minAge === 4) return '4+ (ילדים קטנים)';
+  if (minAge < 7) return `גיל ${minAge}+ (ילדים)`;
+  if (minAge < 10) return `גיל ${minAge}+ (ילדים ונוער)`;
+  return `${minAge}+ (נוער ומבוגרים)`;
+}
+
+function computeNextWeekdayOffset(targetDayOfWeek, now = new Date()) {
+  const today = now.getDay(); // 0=Sun .. 6=Sat
+  const diff = (targetDayOfWeek - today + 7) % 7;
+  return diff;
 }
 
 function cleanShortString(val, maxLen = 60) {
@@ -321,10 +329,11 @@ export function shouldBypassLLMRouter(message, currentState = null) {
 /**
  * Merge a validated structured route onto sessionState deterministically.
  */
-export async function applyStructuredRouteToState(route, currentState, initialStateFactory) {
+export async function applyStructuredRouteToState(route, currentState, initialStateFactory, rawMessage = '') {
   const base = route.keepPreviousState && currentState
     ? { ...currentState }
     : (typeof initialStateFactory === 'function' ? initialStateFactory() : { ...currentState });
+  const rawLower = String(rawMessage || '').toLowerCase();
 
   if (route.region) {
     base.region = route.region;
@@ -362,7 +371,22 @@ export async function applyStructuredRouteToState(route, currentState, initialSt
     base.regionLabel = `עד ${base.maxDistanceKm} ק"מ מ${base.originName || base.originCity || 'המוצא'}`;
   }
 
-  if (route.dayOffset !== null && route.dayOffset !== undefined) {
+  // Honor explicit Hebrew weekday mentions ("שבת", "שישי", "סופ\"ש") with exact dynamic dayIndex & clean label
+  if (/(?:^|[\s,?!])(?:ב?שבת|בשבת|לשבת)(?:$|[\s,?!.])/.test(rawLower)) {
+    const satOffset = computeNextWeekdayOffset(6);
+    base.dayIndex = Math.min(6, satOffset);
+    base.timing = 'weekend';
+    base.timingLabel = 'שבת';
+    base.isFarFutureDate = false;
+    base.farFutureConfirmed = false;
+  } else if (/(?:^|[\s,?!])(?:ב?שישי|בשישי|לשישי)(?:$|[\s,?!.])/.test(rawLower)) {
+    const friOffset = computeNextWeekdayOffset(5);
+    base.dayIndex = Math.min(6, friOffset);
+    base.timing = 'weekend';
+    base.timingLabel = 'שישי';
+    base.isFarFutureDate = false;
+    base.farFutureConfirmed = false;
+  } else if (route.dayOffset !== null && route.dayOffset !== undefined) {
     base.dayIndex = route.dayOffset;
     if (route.dayOffset === 0) {
       base.timing = 'today';

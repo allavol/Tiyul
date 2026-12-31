@@ -211,6 +211,26 @@
           "setRecommendedAssetIds(null);"
         ]
       }
+    },
+    {
+      "id": "BUG-REG-012",
+      "date": "2026-12-31",
+      "title": "צ׳יפ הגיל הציג '7+' עבור ילד בן 6, 'שבת' הפכה ל-'מחרתיים', ובקשת 'מים זורמים' החזירה בריכת מעיין (עין מודע) במקום נחלים זורמים",
+      "root_cause": "ב-AgentLLMRouter.formatMinAgeLabel כל גיל <=7 מופה ל-'7+' וב-App.jsx a<=7 מופה ל-'7'; בנוסף 'שבת' לא נשמרה כ-timingLabel דינמי, וב-AgentRulesEngine לא היה בונוס לנחלים זורמים ('מים זורמים') ולא היה בונוס התאמת גיל (4+) לגילאי 5–9.",
+      "fix_summary": "תיקון formatMinAgeLabel להצגת הגיל המדויק ('גיל 6+ (ילדים)'), עיגול בטיחותי כלפי מטה ב-TopBar ('4+' לגיל 6), חישוב דינמי של 'שבת'/'שישי' ותווית מדויקת, ובונוס נחלים זורמים + התאמת גילאי 5–9 ב-AgentRulesEngine.",
+      "files": [
+        "src/services/agent/AgentLLMRouter.js",
+        "src/App.jsx",
+        "src/services/AgentBotService.js",
+        "src/services/agent/AgentRulesEngine.js"
+      ],
+      "repro_turns": [
+        "שבת בצפון עם ילד בן 6. מעדיפים מקומות קרובים למים זורמים"
+      ],
+      "assertions": {
+        "minProposals": 3,
+        "mustNotIncludeText": ["מחוץ לגבולות ישראל"]
+      }
     }
   ]
 }

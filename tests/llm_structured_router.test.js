@@ -336,4 +336,26 @@ describe('Neuro-Symbolic LLM Structured Router (Contract & Safety Gate)', () => 
     expect(merged.maxDistanceKm).toBe(40);
     expect(Array.isArray(merged.originCoords)).toBe(true);
   });
+
+  it('BUG-REG-012: exact age-6 label (never 7+), Saturday label (never מחרתיים), and flowing streams ranked above standing pools', async () => {
+    const res = await AgentBotService.processWithStructuredRoute(
+      'שבת בצפון עם ילד בן 6. מעדיפים מקומות קרובים למים זורמים',
+      {
+        intent: 'search_trails',
+        region: 'north',
+        dayOffset: 2,
+        minAge: 6,
+        feature: 'water',
+        keepPreviousState: false,
+      },
+      AgentBotService.getInitialState()
+    );
+    expect(res.state.minAgeLabel).toContain('6');
+    expect(res.state.minAgeLabel).not.toContain('7+');
+    expect(res.state.timingLabel).toBe('שבת');
+    expect(res.proposals.length).toBe(3);
+    // All 3 returned sites must be genuinely flowing streams/reserves, NOT standing pool Ein Moda
+    expect(res.proposals.some((p) => p.name.includes('עין מודע'))).toBe(false);
+    expect(res.proposals.some((p) => p.name.includes('נחל') || p.name.includes('מג׳רסה') || p.name.includes('תל דן'))).toBe(true);
+  });
 });

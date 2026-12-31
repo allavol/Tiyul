@@ -189,6 +189,40 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
     if (state.feature === 'water' || state.feature === 'spring') {
       if (aTypes.includes('מים') || aTypes.includes('בריכות') || aTypes.includes('מעיין') || aTypes.includes('שניר') || aTypes.includes('דן') || aTypes.includes('דליות') || aTypes.includes('מג׳רסה')) scoreA += 10;
       if (bTypes.includes('מים') || bTypes.includes('בריכות') || bTypes.includes('מעיין') || bTypes.includes('שניר') || bTypes.includes('דן') || bTypes.includes('דליות') || bTypes.includes('מג׳רסה')) scoreB += 10;
+
+      // Flowing stream boost ("מים זורמים" / "נחל זורם" / "מפל"): prioritize actual flowing streams over standing pools
+      const wantsFlowingStream = /(?:מים\s+זורמים|נחל\s+זורם|נחלים\s+זורמים|זרימת\s+מים|מפל|מפלים|פלג|פלגי\s+מים)/.test(rawText);
+      if (wantsFlowingStream) {
+        const isFlowing = (site, types) => (
+          site.name.includes('נחל') ||
+          site.name.includes('תל דן') ||
+          site.name.includes('מג׳רסה') ||
+          site.name.includes('בניאס') ||
+          site.name.includes('שניר') ||
+          site.name.includes('מפל') ||
+          types.includes('נחל') ||
+          types.includes('מפל') ||
+          types.includes('זרימה') ||
+          types.includes('מסלול מים רטוב')
+        );
+        if (isFlowing(a, aTypes)) scoreA += 28;
+        else scoreA -= 14;
+        if (isFlowing(b, bTypes)) scoreB += 28;
+        else scoreB -= 14;
+      }
+    }
+
+    // Age Affinity for school-age kids (5..9, no stroller): surface fun 4+ family trails alongside 0+ icons
+    if (
+      targetAge >= 5 &&
+      targetAge <= 9 &&
+      !state.isSenior &&
+      state.feature !== 'stroller' &&
+      state.difficultyLevel !== 'easy' &&
+      state.concept !== 'easy'
+    ) {
+      if ((a.min_age || 0) === 4) scoreA += 12;
+      if ((b.min_age || 0) === 4) scoreB += 12;
     }
     if (state.feature === 'shade') {
       const isShadeForest = (types) => (

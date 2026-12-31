@@ -703,7 +703,8 @@ export class AgentBotService {
       const mergedState = await applyStructuredRouteToState(
         { ...route, keepPreviousState: true, intent: 'search_trails' },
         currentState,
-        () => this.getInitialState()
+        () => this.getInitialState(),
+        message
       );
       if (!mergedState.region) {
         mergedState.region = 'all';
@@ -734,7 +735,8 @@ export class AgentBotService {
       const mergedState = await applyStructuredRouteToState(
         { ...route, keepPreviousState: true },
         currentState,
-        () => this.getInitialState()
+        () => this.getInitialState(),
+        message
       );
       const prevSeenIds = Array.from(new Set([
         ...(currentState.seenSiteIds || []),
@@ -754,7 +756,8 @@ export class AgentBotService {
     const mergedState = await applyStructuredRouteToState(
       route,
       currentState,
-      () => this.getInitialState()
+      () => this.getInitialState(),
+      message
     );
 
     // Preserve deterministic legal accessibility & service-dog notices
