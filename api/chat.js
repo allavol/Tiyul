@@ -112,7 +112,7 @@ export function buildGroundedPrompts({ mode = 'intro', query = '', lang = 'he', 
 }
 
 async function callGeminiFreeTier({ apiKey, systemPrompt, userPrompt, fetchFn = fetch }) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+  const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetchFn(url, {
     method: 'POST',
