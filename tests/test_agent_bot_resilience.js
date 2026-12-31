@@ -1008,6 +1008,22 @@ await runTest('Edge Case 67: Site-choice thanks ("תודה, נחל ברק נשמ
   assert.ok(age10Res.text.includes('🥾 גילאים: 10+'), `Should display hiking boot icon + גילאים: 10+ (got: ${age10Res.text})`);
 });
 
+// ── Test 68: Antiquities Quick-Reply ("מעוניינים בעתיקות, מבצר ותצפית נוף") in Center ──
+await runTest('Edge Case 68: Clicking Antiquities/Fortress quick-reply in Center recommends Apollonia/Antipatris/Migdal Tzedek (never border refusal)', async () => {
+  const t1 = await AgentBotService.processUserMessage(
+    'בוא נצא ליול משפחתי מחר במרכז כם ילדים בכל הגילאים',
+    AgentBotService.getInitialState()
+  );
+  assert.strictEqual(t1.state.region, 'center', 'Turn 1 should lock Center region');
+  const t2 = await AgentBotService.processUserMessage('מעוניינים בעתיקות, מבצר ותצפית נוף', t1.state);
+  assert.ok(!t2.text.includes('מחוץ לגבולות ישראל'), `Must NEVER refuse antiquities quick-reply as outside borders (got: ${t2.text})`);
+  assert.ok(t2.proposals.length >= 2, `Should return >= 2 Center antiquity/fortress proposals (got ${t2.proposals.length})`);
+  const hasCenterAntiquities = t2.proposals.some((p) =>
+    p.name.includes('אפולוניה') || p.name.includes('תל אפק') || p.name.includes('מגדל צדק') || p.name.includes('קיסריה')
+  );
+  assert.ok(hasCenterAntiquities, `Should include Apollonia / Tel Afek / Migdal Tzedek / Caesarea (got: ${t2.proposals.map((p) => p.name).join(', ')})`);
+});
+
 console.log(`\n==================================================`);
 console.log(`🎯 Test Results: ${passedTests}/${totalTests} tests passed (${((passedTests/totalTests)*100).toFixed(0)}%)`);
 console.log(`==================================================\n`);

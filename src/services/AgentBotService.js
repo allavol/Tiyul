@@ -985,7 +985,11 @@ export class AgentBotService {
           'קליטה', 'סלולר', 'סלולרית', 'כיסוי סלולרי', 'מפה סלולרית'
         ];
         const hasLookup = lookupIntents.some((intent) => text.includes(intent));
-        if (!matchesCity && !hasLookup && !isWhatIfOrCrisisQuery && !hasLegitIsraeliRegionKeyword) {
+        const isStyleReplyWithRegion = Boolean(
+          currentState.region &&
+          /(?:מעוניינ|עתיקות|תצפית|מבצר|מצוד|הליכה\s+במים|יער\s+מוצל|סנפלינג|עגלות)/.test(text)
+        );
+        if (!matchesCity && !hasLookup && !isWhatIfOrCrisisQuery && !hasLegitIsraeliRegionKeyword && !isStyleReplyWithRegion) {
           return {
             text: UNSAFE_BORDER_REFUSAL,
             state: currentState,

@@ -65,3 +65,6 @@ To ensure code quality, regression prevention, and zero broken production states
 7. **חובת הערכת זמן ומדידת זמן בפועל (Mandatory Estimation vs. Actual Tracking)**:
    - **לכל אייטם חדש** (GitHub Issue, פיצ׳ר, באג או משימה) יש להוסיף **הערכת זמן מראש (`Estimation`)** בתיאור/תכנית לפני תחילת הביצוע (למשל: `⏱️ הערכה: ~10 דק׳`).
    - **בסיום כל אייטם** (בתגובת הסיום בצ׳אט ובתגובת סגירת ה-GitHub Issue) יש לציין במפורש את **הזמן בפועל (`Actual`) כולל תיקונים, כשלי בדיקות וריצות חוזרות** — ולציין את הפער (`הערכה מול ביצוע`).
+8. **חובת יומן סיבות שורש מקומי ואימות אפס-רגרסיות אוטומטי (`tests/bug_regressions_ledger.json`)**:
+   - **לכל תיקון באג בסוכן המטייל או בממשק**, חובה להוסיף רשומה מובנית לקובץ ה-JSON המקומי [`tests/bug_regressions_ledger.json`](tests/bug_regressions_ledger.json) הכוללת: `id`, `date`, `title`, **`root_cause` (סיבת השורש הטכנית של הבאג)**, `fix_summary`, `files` ובדיקה ניתנת להרצה (`repro_turns` + `assertions` / `crisis_site_check` / `source_check`).
+   - **לפני כל Commit ו-Merge של תיקון באג**, חובה להריץ `npx vitest run tests/bug_regressions_ledger.test.js` (שמריץ מחדש אוטומטית את **כל** תיקוני הבאגים הקודמים שביומן) ולוודא **100% מעבר** — כדי להבטיח שאף תיקון חדש לא שבר תיקון קודם.

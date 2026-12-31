@@ -5330,5 +5330,49 @@
     "entry_fee": "בתשלום (מנוי מטמון)",
     "description": "שמורת טבע ומרכז רבייה להשבת חיות בר מדבריות לטבע בערבה הדרומית, המציעה ספארי רכוב ברכב פרטי בין ראמים לבנים, פראים, צבאים ויענים לצד מרכז מבקרים ומתחם טורפים. מבואת האתר ומרכז המבקרים נגישים לעגלות ומתאימים לכל גיל, ויש להקפיד על רכב ממוזג ואיסור יציאה מהרכב בשטח הספארי.",
     "description_en": "A Southern Arava wildlife breeding reserve featuring a self-drive desert safari among white oryx, wild asses, gazelles, and ostriches alongside an accessible visitor center. Suitable for all ages and strollers at the visitor hub; remain inside an air-conditioned vehicle during the safari."
+  },
+  {
+    "id": 976,
+    "name": "גן לאומי ירקון - מתחם תל אפק (מבצר אנטיפטרוס)",
+    "name_en": "Yarkon National Park - Tel Afek (Antipatris Fortress)",
+    "authority_id": "INPA-976",
+    "region": "מרכז, שרון וראש העין",
+    "region_group": "center",
+    "lat": 32.1055,
+    "lng": 34.9308,
+    "type": [
+      "גן לאומי",
+      "מבצר עתיק",
+      "עתיקות וארכיאולוגיה",
+      "בריכות שכשוך",
+      "שביל עגלות",
+      "אגם ומדשאות"
+    ],
+    "type_en": [
+      "National Park",
+      "Ottoman Fortress",
+      "Archaeology",
+      "Wading Pools",
+      "Stroller Accessible",
+      "Lake & Lawns"
+    ],
+    "vulnerabilities": [
+      "גן לאומי מגודר (נסגר 16:00–17:00; נדרש תיאום מראש באתר רט״ג)",
+      "בריכות השכשוך רדודות וללא מציל (אסורה הרחצה באגם הנופרים)",
+      "עומס מבקרים בשבתות וחגים"
+    ],
+    "vulnerabilities_en": [
+      "Gated Park Hours (Booking Recommended)",
+      "Unguarded Shallow Wading Pools",
+      "Weekend Crowds"
+    ],
+    "category": "nature",
+    "stroller_accessible": true,
+    "min_age": 0,
+    "age_group": "0+",
+    "entry_fee": "בתשלום (מנוי מטמון)",
+    "description": "גן לאומי ירקון מתחם תל אפק (פארק אפק) משלב את מבצר אנטיפטרוס העות׳מאני, שרידי העיר הרומית, אגם נופרים, מדשאות מוצלות ובריכות שכשוך רדודות לילדים. שבילי הפארק המרכזיים מונגשים לעגלות ולכיסאות גלגלים (כניסה בתשלום רט״ג, כלול במנוי מטמון).",
+    "description_en": "Tel Afek (Antipatris Fortress) in Yarkon National Park pairs an Ottoman citadel and Roman ruins with a water-lily lake, shaded picnic lawns, and shallow kids wading pools. Paved main paths are stroller-accessible; paid INPA entry (Matmon eligible).",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/1%D7%AA%D7%9C_%D7%90%D7%A4%D7%A7.JPG/330px-1%D7%AA%D7%9C_%D7%90%D7%A4%D7%A7.JPG?utm_source=he.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   }
 ]

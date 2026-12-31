@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "description": "Canonical local JSON ledger of every bug fixed in Tiyuli (סוכן הטיולים), recording exact technical root_cause and executable regression checks replayed automatically by tests/bug_regressions_ledger.test.js on every fix.",
+  "bugs": [
+    {
+      "id": "BUG-REG-001",
+      "date": "2026-12-30",
+      "title": "תגובת תודה עם שם אתר (\"תודה, נחל ברק נשמע מצויין\") הוחזרה כסירוב גבול",
+      "root_cause": "extractRequestedSiteEntity תפס 3 מילים ('נחל ברק נשמע') כי המילה 'נשמע' לא הייתה ב-GENERIC_EXCLUSIONS, ו-resolveTargetEntity לא התאים שמות קצרים ('נחל ברק') מול שמות מלאים במאגר — מה שהפיל את ההודעה ל-UNSAFE_BORDER_REFUSAL.",
+      "fix_summary": "הוספת מילות שיחה ואישור ל-GENERIC_EXCLUSIONS, שדרוג resolveTargetEntity להתאמת שמות ליבה מול כל האתרים, ומענה אישור חם לבחירת אתר ב-AgentBotService.",
+      "files": [
+        "src/services/agent/AgentNLUParser.js",
+        "src/services/agent/AgentTaxonomy.js",
+        "src/services/AgentBotService.js"
+      ],
+      "repro_turns": [
+        "תודה, נחל ברק נשמע מצויין"
+      ],
+      "assertions": {
+        "mustNotIncludeText": ["מחוץ לגבולות ישראל"],
+        "minProposals": 1,
+        "mustIncludeAnySiteId": [920]
+      }
+    },
+    {
+      "id": "BUG-REG-002",
+      "date": "2026-12-31",
+      "title": "לחיצה על כפתור 'עתיקות ותצפית' ('מעוניינים בעתיקות, מבצר ותצפית נוף') במרכז החזירה סירוב גבול במקום אפולוניה/תל אפק/מגדל צדק",
+      "root_cause": "extractRequestedSiteEntity תפס 'מבצר ותצפית' כשם אתר לא מוכר כי 'תצפית' ו-'מבצר' היו חסרות מ-GENERIC_EXCLUSIONS, ו-AgentBotService הפיל תשובת בחירת סגנון ל-UNSAFE_BORDER_REFUSAL למרות שכבר היה אזור תקין ('center') ב-sessionState.",
+      "fix_summary": "הוספת שמות סגנון כלליים ('תצפית', 'מבצר', 'מצודה', 'מערה' וכו׳) ל-GENERIC_EXCLUSIONS, חסימת UNSAFE_BORDER_REFUSAL בתשובות סגנון כשיש אזור פעיל, והוספת גן לאומי ירקון - מתחם תל אפק (מבצר אנטיפטרוס #976).",
+      "files": [
+        "src/services/agent/AgentNLUParser.js",
+        "src/services/AgentBotService.js",
+        "assets_db.json"
+      ],
+      "repro_turns": [
+        "בוא נצא ליול משפחתי מחר במרכז כם ילדים בכל הגילאים",
+        "מעוניינים בעתיקות, מבצר ותצפית נוף"
+      ],
+      "assertions": {
+        "expectedRegion": "center",
+        "mustNotIncludeText": ["מחוץ לגבולות ישראל"],
+        "minProposals": 2,
+        "mustIncludeAnySiteId": [622, 114, 976, 104]
+      }
+    },
+    {
+      "id": "BUG-REG-003",
+      "date": "2026-12-30",
+      "title": "תווית מוזרה '👶 גיל צעיר: 10+ (נוער ומבוגרים)' בסיכום הפרמטרים",
+      "root_cause": "AgentRulesEngine.js קודד באופן קשיח את האייקון '👶' ואת התווית 'גיל צעיר:' לכל ערך של minAgeLabel, כולל גילאי נוער/מבוגרים (10+) וגיל הזהב.",
+      "fix_summary": "החלפה ל-'גילאים:' עם אייקון דינמי לפי גיל (👶 ל-0+, 🧒 ל-4+, 🥾 ל-7+/10+, 🧓 לגיל הזהב) ב-AgentRulesEngine וב-AgentBotService.",
+      "files": [
+        "src/services/agent/AgentRulesEngine.js",
+        "src/services/AgentBotService.js"
+      ],
+      "repro_turns": [
+        "רוצה טיול בצפון מחר לגיל 14"
+      ],
+      "assertions": {
+        "mustNotIncludeText": ["גיל צעיר:", "👶 גילאים: 10+"],
+        "mustIncludeText": ["🥾 גילאים: 10+"]
+      }
+    },
+    {
+      "id": "BUG-REG-004",
+      "date": "2026-12-30",
+      "title": "תרחיש What-If לקיסריה זיהה 'חום' במקום 'סערת ים' בגלל תת-מחרוזת 'בתחום'",
+      "root_cause": "ב-AgentCrisisEngine.js הבדיקה sVulns.includes('חום') התאימה לתת-המחרוזת 'חום' בתוך המילה 'בתחום' ('הרחצה בים בתחום הגן אסורה'), והעדיפה תרחיש חום על פני סערת חוף.",
+      "fix_summary": "החלפת includes('חום') ב-Regex מבוסס גבול מילה ב-AgentCrisisEngine.js.",
+      "files": [
+        "src/services/agent/AgentCrisisEngine.js"
+      ],
+      "crisis_site_check": {
+        "siteId": 104,
+        "expectedHazardType": "storm"
+      }
+    },
+    {
+      "id": "BUG-REG-005",
+      "date": "2026-12-29",
+      "title": "Issue #49: תצפית כוכבים ולילה החזירו שמורות מגודרות סגורות בשקיעה",
+      "root_cause": "שמורות מגודרות של רט״ג (תל דן, מצדה, עין גדי, קיסריה) לא סוננו החוצה בשאילתות לילה/תצפית כוכבים.",
+      "fix_summary": "הוספת isAllowedForNightOrStargazing והעדפת שמורת אור הכוכבים מכתש רמון וחניוני לילה מוסדרים בלבד.",
+      "files": [
+        "src/services/AgentBotService.js",
+        "src/services/agent/AgentRulesEngine.js"
+      ],
+      "repro_turns": [
+        "טיול ערב עם ילד בן 7 לתצפית כוכבים"
+      ],
+      "assertions": {
+        "minProposals": 1,
+        "mustNotIncludeSiteIds": [101, 102, 103, 104]
+      }
+    },
+    {
+      "id": "BUG-REG-006",
+      "date": "2026-12-30",
+      "title": "אכיפת קו ירוק קשיחה — חסימת שטח C (עין פרת, עין מבוע, כפר עציון, בית הקשתות)",
+      "root_cause": "אתרי שטח C נכללו בעבר במאגר ולא נחסמו בזמן ריצה במנוע ה-NLU.",
+      "fix_summary": "הסרת כל אתרי שטח C מ-assets_db.json, הוספת שמותיהם ל-UNSAFE_BORDER_KEYWORDS ובדיקת P0 קשיחה ב-validate_site_catalog.mjs.",
+      "files": [
+        "assets_db.json",
+        "src/services/agent/AgentNLUParser.js",
+        "scripts/validate_site_catalog.mjs"
+      ],
+      "repro_turns": [
+        "טיול מים בעין פרת מחר לגיל 6"
+      ],
+      "assertions": {
+        "maxProposals": 0,
+        "mustIncludeText": ["מחוץ לגבולות ישראל"]
+      }
+    },
+    {
+      "id": "BUG-REG-007",
+      "date": "2026-12-31",
+      "title": "כפתור פתיחת באגים ב-GitHub נחסם בדפדפנים / הוסתר מתחת ל-z-index של המפה",
+      "root_cause": "מודאל בקרת האיכות השתמש ב-z-50 (מתחת ל-Leaflet z-400 והסרגל העליון z-1000), וכפתור GitHub השתמש ב-window.open מתוך button onClick שנחסם על ידי חוסם פופאפים בדפדפנים ובמובייל.",
+      "fix_summary": "העלאת המודאל ל-z-[2500] והתפריט ל-z-[1200], והחלפת הכפתור בקישור <a href target=\"_blank\" rel=\"noopener noreferrer\"> טבעי שמעתיק את הלוג ללוח ופותח ישירות את GitHub Issues.",
+      "files": [
+        "src/components/AgentChatBot.jsx"
+      ],
+      "source_check": {
+        "file": "src/components/AgentChatBot.jsx",
+        "mustContain": [
+          "data-testid=\"github-issue-report-link\"",
+          "href={AgentAuditLogger.buildSafeGitHubIssueUrl()}",
+          "z-[2500]"
+        ]
+      }
+    }
+  ]
+}
