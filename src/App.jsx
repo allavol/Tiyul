@@ -236,7 +236,18 @@ export default function App() {
 
   // Filtered & Sorted Assets Pipeline
   const filteredAssets = useMemo(() => {
+    const pinnedVisibleIds = new Set(
+      [selectedAssetId, activeRoute?.from, activeRoute?.to]
+        .filter((id) => id != null)
+        .map((id) => String(id))
+    );
+
     let list = assets.filter((asset) => {
+      // Never hide the actively inspected site or active What-If source / Safe Haven endpoints
+      if (pinnedVisibleIds.has(String(asset.id))) {
+        return true;
+      }
+
       // 1. Smart Search Anchor Filter
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -319,7 +330,7 @@ export default function App() {
     list.sort((a, b) => (a.status === 'CRITICAL' || a.status === 'REROUTED' ? -1 : 1));
 
     return list;
-  }, [assets, searchQuery, selectedRegion, selectedCategory, selectedAgeFilter, recommendedAssetIds]);
+  }, [assets, searchQuery, selectedRegion, selectedCategory, selectedAgeFilter, recommendedAssetIds, selectedAssetId, activeRoute]);
 
   // 1. Simulate Flood Trigger
   const handleSimulateFlood = async () => {

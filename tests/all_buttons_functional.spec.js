@@ -351,12 +351,24 @@ test.describe('All-Buttons Functional E2E Suite — 100% UI Control Verification
     await card.locator('[data-testid="tab-overview"]').click();
     await expect(card.locator('[data-testid="panel-overview"]')).toBeVisible();
 
-    // 4. What-If Trigger -> reroutes cleanly -> Return to original site button restores Masada!
+    // 4. What-If Trigger -> reroutes cleanly -> BOTH Safe Haven pin & source alert pin MUST be visible on map (BUG-REG-010)
     const whatIfBtn = card.locator('[data-testid="what-if-trigger-btn"]');
     await expect(whatIfBtn).toBeVisible();
     await whatIfBtn.click();
     await expect(card.locator('[data-testid="what-if-card-banner"]')).toBeVisible({ timeout: 8000 });
     await expect(page.locator('[data-testid="what-if-map-banner"]')).toBeVisible({ timeout: 8000 });
+    const safeHavenPin = page.locator('[data-pin-state="selected"]').first();
+    const sourceAlertPin = page.locator('[data-pin-state="alert"]').first();
+    await expect(safeHavenPin).toBeVisible({ timeout: 6000 });
+    await expect(sourceAlertPin).toBeVisible({ timeout: 6000 });
+    // Ensure Safe Haven pin is framed in the open map area (not covered behind the floating card on the left!)
+    await page.waitForTimeout(450);
+    const cardBox = await card.boundingBox();
+    const safePinBox = await safeHavenPin.boundingBox();
+    expect(safePinBox).not.toBeNull();
+    if (cardBox && safePinBox) {
+      expect(safePinBox.x + safePinBox.width / 2).toBeGreaterThan(cardBox.x + cardBox.width - 10);
+    }
     await card.locator('[data-testid="what-if-return-btn"]').click();
     await expect(card).toContainText('מצדה', { timeout: 6000 });
 

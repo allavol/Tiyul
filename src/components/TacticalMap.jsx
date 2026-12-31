@@ -49,9 +49,11 @@ export default function TacticalMap({
     }
   }, [recommendedAssetIds]);
 
-  // Filter Assets
+  const lookupPool = allAssets.length > 0 ? allAssets : assets;
+
+  // Filter Assets — ALWAYS keep selectedAssetId and active What-If endpoints (from/to) visible on map
   const filteredAssets = useMemo(() => {
-    return assets.filter((asset) => {
+    const base = assets.filter((asset) => {
       if (activeFilter === 'proposals') {
         return recommendedAssetIds ? recommendedAssetIds.includes(asset.id) : true;
       }
@@ -68,7 +70,24 @@ export default function TacticalMap({
       }
       return true;
     });
-  }, [assets, activeFilter, recommendedAssetIds, favoriteIds]);
+
+    const mustShowIds = [selectedAssetId, activeRoute?.from, activeRoute?.to].filter((id) => id != null);
+    if (mustShowIds.length === 0) return base;
+
+    const existingIds = new Set(base.map((a) => String(a.id)));
+    const extras = [];
+    for (const reqId of mustShowIds) {
+      const key = String(reqId);
+      if (!existingIds.has(key)) {
+        const found = lookupPool.find((a) => String(a.id) === key);
+        if (found) {
+          extras.push(found);
+          existingIds.add(key);
+        }
+      }
+    }
+    return extras.length > 0 ? [...base, ...extras] : base;
+  }, [assets, lookupPool, activeFilter, recommendedAssetIds, favoriteIds, selectedAssetId, activeRoute]);
 
   const [isFallbackTiles, setIsFallbackTiles] = useState(false);
   const fallbackTriggeredRef = useRef(false);
@@ -300,6 +319,9 @@ export default function TacticalMap({
               box-shadow:0 3px 10px rgba(194,48,43,0.35);color:#FFFFFF;
               font-weight:900;font-size:13px;
             ">!</div>
+            <span class="tiyuli-pin-label ${labelDirClass}" style="
+              background:${pinBg};color:#C2302B;border:1.5px solid #C2302B;
+            ">${displayName}</span>
           </div>
         `;
       } else if (isRecommended) {
@@ -354,12 +376,14 @@ export default function TacticalMap({
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !recommendedAssetIds || recommendedAssetIds.length === 0) return;
+    // Never fight the What-If activeRoute fitBounds framing
+    if (activeRoute && activeRoute.from && activeRoute.to) return;
 
     const idsKey = recommendedAssetIds.slice().sort().join(',');
     if (idsKey === prevRecommendedIdsRef.current) return;
     prevRecommendedIdsRef.current = idsKey;
 
-    const sites = assets.filter((a) => recommendedAssetIds.includes(a.id));
+    const sites = lookupPool.filter((a) => recommendedAssetIds.includes(a.id));
     if (sites.length === 1 && typeof sites[0].lat === 'number') {
       map.flyTo([sites[0].lat, sites[0].lng], 12, { duration: 1.0 });
     } else if (sites.length > 1) {
@@ -371,9 +395,7 @@ export default function TacticalMap({
         duration: 0.9,
       });
     }
-  }, [recommendedAssetIds, assets, mapReady]);
-
-  const lookupPool = allAssets.length > 0 ? allAssets : assets;
+  }, [recommendedAssetIds, lookupPool, mapReady, activeRoute]);
 
   // Handle flyTo + zoom-in when a single asset is selected
   useEffect(() => {
@@ -393,7 +415,7 @@ export default function TacticalMap({
     } else if (!selectedAssetId) {
       prevSelectedIdRef.current = null;
     }
-  }, [selectedAssetId, lookupPool, mapReady]);
+  }, [selectedAssetId, lookupPool, mapReady, activeRoute]);
 
   // Teal Routing Line matching Surfline accent
   useEffect(() => {
@@ -427,11 +449,11 @@ export default function TacticalMap({
         polylineRef.current = polyline;
         const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
         map.fitBounds(latlngs, isMobile
-          ? { paddingTopLeft: [76, 155], paddingBottomRight: [76, 110], maxZoom: 10 }
-          : { padding: [80, 80], maxZoom: 10 });
+          ? { paddingTopLeft: [76, 155], paddingBottomRight: [76, 110], maxZoom: 11 }
+          : { paddingTopLeft: [390, 95], paddingBottomRight: [75, 75], maxZoom: 11 });
       }
     }
-  }, [activeRoute, lookupPool]);
+  }, [activeRoute, lookupPool, mapReady]);
 
   const selectedAsset = lookupPool.find((a) => String(a.id) === String(selectedAssetId));
 
