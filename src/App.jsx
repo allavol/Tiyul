@@ -174,8 +174,8 @@ export default function App() {
     if (state.minAge != null) {
       const a = Number(state.minAge);
       if (a <= 0) setSelectedAgeFilter('0');
-      else if (a <= 4) setSelectedAgeFilter('4');
-      else if (a <= 7) setSelectedAgeFilter('7');
+      else if (a < 7) setSelectedAgeFilter('4');
+      else if (a < 10) setSelectedAgeFilter('7');
       else setSelectedAgeFilter('10');
     } else {
       setSelectedAgeFilter('all');
