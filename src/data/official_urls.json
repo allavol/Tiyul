@@ -1385,6 +1385,18 @@
       "label_en": "Official",
       "via": "web-verified:חי-בר יטבתה",
       "wiki_url": "https://he.wikipedia.org/wiki/%D7%97%D7%99-%D7%91%D7%A8_%D7%99%D7%98%D7%91%D7%AA%D7%94"
+    },
+    "976": {
+      "site_id": 976,
+      "name": "גן לאומי ירקון - מתחם תל אפק (מבצר אנטיפטרוס)",
+      "authority_id": "INPA-976",
+      "url": "https://www.parks.org.il/reserve-park/%D7%92%D7%9F-%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%99%D7%A8%D7%A7%D7%95%D7%9F-%D7%9E%D7%AA%D7%97%D7%9D-%D7%AA%D7%9C-%D7%90%D7%A4%D7%A7/",
+      "source_type": "official",
+      "authority": "INPA",
+      "label_he": "מקור רשמי",
+      "label_en": "Official",
+      "via": "web-verified:תל אפק",
+      "wiki_url": "https://he.wikipedia.org/wiki/%D7%AA%D7%9C_%D7%90%D7%A4%D7%A7"
     }
   }
 }

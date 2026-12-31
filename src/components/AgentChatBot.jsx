@@ -628,7 +628,7 @@ export default function AgentChatBot({
 
             {showHeaderMenu && (
               <div
-                className={`absolute left-0 top-10 z-50 w-52 rounded-xl border p-1.5 shadow-xl ${
+                className={`absolute left-0 top-10 z-[1200] w-52 rounded-xl border p-1.5 shadow-xl ${
                   isLightMode
                     ? 'bg-white border-slate-200 text-slate-700'
                     : 'bg-brand-card border-white/10 text-zinc-200'
@@ -1075,10 +1075,10 @@ export default function AgentChatBot({
 
         {/* Audit Log Modal */}
         {showAuditModal && (
-          <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 rounded-3xl animate-fade-in ${
-            isLightMode ? 'bg-slate-900/20 backdrop-blur-[2px]' : 'bg-black/70 backdrop-blur-sm'
-          }`} dir="rtl">
-            <div className={`relative w-full border rounded-2xl shadow-2xl p-4 flex flex-col gap-3 max-h-full overflow-y-auto ${
+          <div className={`fixed inset-0 z-[2500] flex items-center justify-center p-4 animate-fade-in ${
+            isLightMode ? 'bg-slate-900/30 backdrop-blur-[2px]' : 'bg-black/70 backdrop-blur-sm'
+          }`} dir="rtl" onClick={(e) => { if (e.target === e.currentTarget) setShowAuditModal(false); }}>
+            <div className={`relative w-full max-w-md border rounded-2xl shadow-2xl p-4 flex flex-col gap-3 max-h-[90vh] overflow-y-auto ${
               isLightMode
                 ? 'bg-white border-slate-200 text-slate-900 shadow-xl'
                 : 'bg-zinc-900 border-white/10 text-zinc-100'
@@ -1149,13 +1149,22 @@ export default function AgentChatBot({
                   </button>
                 )}
 
-                {/* GitHub Issue with Ultra-Short URL */}
-                <button
+                {/* GitHub Issue with Native Anchor Link (never blocked by browser popup blockers!) */}
+                <a
+                  href={AgentAuditLogger.buildSafeGitHubIssueUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="github-issue-report-link"
                   onClick={() => {
-                    AgentAuditLogger.openGitHubIssueReport();
+                    try {
+                      const fullReport = AgentAuditLogger.generateFullReportMarkdown();
+                      if (navigator?.clipboard?.writeText) {
+                        navigator.clipboard.writeText(fullReport).catch(() => {});
+                      }
+                    } catch (e) {}
                     setShowAuditModal(false);
                   }}
-                  className={`w-full p-3.5 rounded-xl border flex items-center gap-3 transition group text-right ${
+                  className={`w-full p-3.5 rounded-xl border flex items-center gap-3 transition group text-right no-underline ${
                     isLightMode
                       ? 'bg-amber-50/70 hover:bg-amber-100/70 border-amber-200 text-slate-800'
                       : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-white'
@@ -1170,7 +1179,7 @@ export default function AgentChatBot({
                     <div className="text-xs font-bold">פתיחה ב-GitHub Issues</div>
                     <div className={`text-[10px] ${isLightMode ? 'text-slate-500' : 'text-zinc-400'}`}>פתיחת דיווח קצר ונקי (עשו 'הדבק' כדי לצרף את הלוג המלא)</div>
                   </div>
-                </button>
+                </a>
 
                 {/* Download JSON File */}
                 <button

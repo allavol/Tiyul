@@ -20,7 +20,7 @@
     "official_verification_url": "https://www.parks.org.il/"
   },
   "stats": {
-    "total_sites": 140,
+    "total_sites": 141,
     "wheelchair_yes": 4,
     "wheelchair_limited": 4,
     "wheelchair_no": 3,
@@ -1771,6 +1771,19 @@
       "physical_hazards_for_dogs": [],
       "source": "osm",
       "wheelchair_evidence": null
+    },
+    "976": {
+      "wheelchair": "limited",
+      "disabled_parking": true,
+      "accessible_toilets": true,
+      "surface": [
+        "asphalt",
+        "paved",
+        "compacted"
+      ],
+      "physical_hazards_for_dogs": [],
+      "source": "osm",
+      "wheelchair_evidence": "INPA Tel Afek accessible loop & facilities"
     }
   }
 }
