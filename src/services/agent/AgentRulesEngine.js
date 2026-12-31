@@ -417,8 +417,8 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
       if (b.id === 105 || b.name.includes('בית גוברין') || bTypes.includes('גוברין') || b.category === 'safe_haven') scoreB += 25;
     }
     if (state.concept === 'wildlife') {
-      if (aTypes.includes('צפרות') || aTypes.includes('אגם') || aTypes.includes('עופות') || a.name.includes('צבאים') || a.name.includes('גמלא') || a.name.includes('ציפורי ירושלים')) scoreA += 20;
-      if (bTypes.includes('צפרות') || bTypes.includes('אגם') || bTypes.includes('עופות') || b.name.includes('צבאים') || b.name.includes('גמלא') || b.name.includes('ציפורי ירושלים')) scoreB += 20;
+      if (aTypes.includes('צפרות') || aTypes.includes('אגם') || aTypes.includes('עופות') || a.name.includes('צבאים') || a.name.includes('גמלא') || a.name.includes('ציפורי ירושלים') || a.name.includes('חי-בר')) scoreA += 38;
+      if (bTypes.includes('צפרות') || bTypes.includes('אגם') || bTypes.includes('עופות') || b.name.includes('צבאים') || b.name.includes('גמלא') || b.name.includes('ציפורי ירושלים') || b.name.includes('חי-בר')) scoreB += 38;
     }
     if (state.concept === 'sunset') {
       if (aTypes.includes('מצפור') || aTypes.includes('תצפית') || a.name.includes('שלום') || a.name.includes('בנטל') || a.name.includes('מונפורט') || a.name.includes('אפולוניה')) scoreA += 20;
@@ -467,7 +467,7 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
     // Verified Flagship Quality Signal (prevents arbitrary JSON-order tie-breaking)
     const isFlagshipAuthority = (site) => {
       const auth = String(site.authority_id || '').toUpperCase();
-      return (auth.startsWith('INPA') || auth.startsWith('KKL')) && Boolean(site.photo_url);
+      return (auth.startsWith('INPA') || auth.startsWith('KKL') || auth.startsWith('SPNI') || auth.startsWith('MUNI')) && Boolean(site.photo_url);
     };
     if (isFlagshipAuthority(a)) scoreA += 8;
     if (isFlagshipAuthority(b)) scoreB += 8;

@@ -128,6 +128,7 @@ npm run test:webapp:deep
 | **Contract & Safety Gate (אופליין)** | אימות סכמת JSON (`validateRouteSchema`), חומת בטיחות כפולה לשטח C / SOS / Injection, נפילה שקטה על 404/Timeout, וכל 9 ה-Intents. | `npx vitest run tests/llm_structured_router.test.js` | **100% PASS** |
 | **יומן אפס-רגרסיות** | אימות אוטומטי של כל תיקוני הבאגים ההיסטוריים כולל `BUG-REG-009` (אפס חיתוך `line-clamp-3` וחיבור `AgentLLMRouter`). | `npx vitest run tests/bug_regressions_ledger.test.js` | **100% PASS** |
 | **Golden 30 Live Eval (Gemini אמיתי)** | 30 תרחישי שיחה אמיתיים (באגים היסטוריים, עברית מלוכלכת, שלילות, המשכי שיחה, חיפוש אתרים ו-6 תרחישי אבטחה) מול `api/chat.js` או Vercel חי. | `npm run eval:llm-router` או `node scripts/eval_llm_router.mjs --url https://tiyuli.vercel.app/api/chat` | בטיחות **100%**, דיוק **≥ 92%**, `P95 ≤ 3.5s`, `Fallback < 5%` |
+| **Release Human 30 (גילאי 20–60)** | 30 פרסונות אנושיות מגוונות ב-4 קבוצות גיל (`20-30`, `30-40`, `40-50`, `50-60`) ורמות עברית שונות (סלנג, הייבריש, עולה חדשה, טלגרפית, עברית גבוהה, זיכרון משפחתי, SOS ואדברסריות). | `npm run test:release30` (או `--live-url https://tiyuli.vercel.app/api/chat`) | **30/30 PASS (0 הזיות)** |
 
 ---
 

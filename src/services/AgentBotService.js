@@ -1715,16 +1715,29 @@ export class AgentBotService {
     // - Default minAge: appropriate for the concept
     // And immediately return 3 top proposals on the map with follow-up filter pills!
     const isCityOriginQuery = Boolean(state.originCity || state.originCoords);
+    const hasRichCityIntent = Boolean(
+      isCityOriginQuery &&
+      missing.length === 1 &&
+      (state.excludeWater || state.freeOnly) &&
+      state.timing
+    );
+    const isOpenRecommendationPrompt = Boolean(
+      missing.length === 1 &&
+      missing[0] === 'feature' &&
+      /(?:תן\s+לי\s+משהו|משהו\s+שמתאים|משהו\s+מתאים|מה\s+מומלץ)/.test(text)
+    );
     const hasRichIntent = Boolean(
       state.concept ||
       state.excludeWater ||
       state.dogWarning ||
       state.serviceDog ||
       state.specialNeeds ||
-      (state.feature && !isCityOriginQuery)
+      (state.feature && !isCityOriginQuery) ||
+      hasRichCityIntent ||
+      isOpenRecommendationPrompt
     );
 
-    if (hasRichIntent && !isCityOriginQuery && missing.length > 0) {
+    if (hasRichIntent && (!isCityOriginQuery || hasRichCityIntent) && missing.length > 0) {
       if (!state.timing) {
         state.timing = 'today';
         state.timingLabel = 'היום';
