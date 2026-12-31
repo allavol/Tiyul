@@ -171,6 +171,26 @@
           "line-clamp-3"
         ]
       }
+    },
+    {
+      "id": "BUG-REG-010",
+      "date": "2026-12-31",
+      "title": "בלחיצה על 'מה אם יש סכנה?' (What-If) ומעבר לאתר הבטוח בכרטיסייה — סיכת האתר הבטוח לא הופיעה על המפה",
+      "root_cause": "שלושה גורמים מצטברים: (1) filteredAssets ב-App.jsx וב-TacticalMap.jsx סיננו החוצה את האתר הבטוח (Safe Haven) כשהיו פעילים מסנני קטגוריה/אזור/הצעות (למשל 'מים' או 'שפלה'); (2) ה-useEffect של recommendedAssetIds ב-TacticalMap דרס את fitBounds של activeRoute; (3) ב-Desktop, fitBounds עם padding:[80,80] מיקם את האתר הבטוח המערבי מתחת ל-FloatingMapCard ברוחב ~352px משמאל.",
+      "fix_summary": "הבטחה קשיחה ש-selectedAssetId, activeRoute.from ו-activeRoute.to תמיד נכללים ב-filteredAssets (גם ב-App.jsx וגם ב-TacticalMap.jsx מתוך lookupPool), מניעת התנגשות recommendedAssetIds עם activeRoute, וריווח paddingTopLeft:[390,95] בדסקטופ כך שגם סיכת המקור האדומה וגם סיכת המקלט הבטוח גלויות בבירור לצד הכרטיסייה.",
+      "files": [
+        "src/App.jsx",
+        "src/components/TacticalMap.jsx",
+        "tests/all_buttons_functional.spec.js"
+      ],
+      "source_check": {
+        "file": "src/components/TacticalMap.jsx",
+        "mustContain": [
+          "const mustShowIds = [selectedAssetId, activeRoute?.from, activeRoute?.to]",
+          "paddingTopLeft: [390, 95]",
+          "if (activeRoute && activeRoute.from && activeRoute.to) return;"
+        ]
+      }
     }
   ]
 }
