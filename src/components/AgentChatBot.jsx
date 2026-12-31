@@ -979,6 +979,17 @@ export default function AgentChatBot({
                                   </>
                                 )}
                               </div>
+
+                              {(isEn ? (prop.whyPickedEn || prop.whyPicked) : prop.whyPicked) && (
+                                <div
+                                  data-testid="proposal-why-picked"
+                                  className={`text-[11px] font-medium truncate mt-0.5 tabular-nums ${
+                                    isLightMode ? 'text-[#1F5E4B]' : 'text-[#74C8A9]'
+                                  }`}
+                                >
+                                  {isEn ? (prop.whyPickedEn || prop.whyPicked) : prop.whyPicked}
+                                </div>
+                              )}
                             </div>
 
                             <div className="flex flex-col items-end justify-center gap-1 shrink-0">

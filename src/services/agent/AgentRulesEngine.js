@@ -7,6 +7,79 @@
  * and user clarification prompts.
  */
 import { TAXONOMY_CONCEPTS } from './AgentTaxonomy.js';
+import { calculateHaversineDistanceKm, estimateDriveMinutes } from '../../utils/geoUtils.js';
+import { getOriginCity, KNOWN_CITIES } from '../osrmService.js';
+
+/**
+ * Build a concise, transparent 1-line "Why picked?" summary (2–3 concrete ranking reasons)
+ * grounded strictly in the site's verified attributes, user's query, and drive time from origin city.
+ */
+export function buildWhyPickedLine(site, state = {}, rawText = '', { driveMinutes = null, originCityName = null, matmonIncluded = false, visitedBefore = false, lang = 'he' } = {}) {
+  const isEn = lang === 'en';
+  const types = `${(site.type || []).join(' ')} ${site.name || ''}`;
+  const raw = String(rawText || '').toLowerCase();
+  const parts = [];
+
+  // 1. Primary style / match factor
+  const wantsFlowing = /(?:מים\s+זורמים|נחל\s+זורם|נחלים\s+זורמים|מפל|פלג)/.test(raw);
+  const isFlowingSite = site.name.includes('נחל') || site.name.includes('תל דן') || site.name.includes('מג׳רסה') || site.name.includes('בניאס') || site.name.includes('שניר') || types.includes('מפל') || types.includes('מסלול מים רטוב');
+  const isWaterSite = site.category === 'water' || types.includes('מים') || types.includes('מעיין') || types.includes('נחל') || types.includes('בריכ');
+  const isShadeSite = types.includes('יער') || types.includes('חורש') || types.includes('מוצל') || types.includes('צל') || types.includes('אלונים');
+  const isArchSite = types.includes('עתיקות') || types.includes('ארכיאולוגיה') || types.includes('מבצר') || types.includes('מצוד') || types.includes('תל') || types.includes('מורשת');
+
+  if (state.isNightOrEvening || state.concept === 'stargazing') {
+    parts.push(isEn ? 'Open night stargazing' : (types.includes('חניון לילה') ? 'חניון לילה מוסדר' : 'תצפית לילה פתוחה'));
+  } else if (wantsFlowing && isFlowingSite) {
+    parts.push(isEn ? 'Flowing stream' : 'נחל זורם');
+  } else if ((state.feature === 'water' || state.feature === 'spring') && isWaterSite) {
+    parts.push(isEn ? 'Water trail' : (isFlowingSite ? 'נחל זורם' : 'מעיין ומים'));
+  } else if (state.feature === 'shade' && isShadeSite) {
+    parts.push(isEn ? 'Shaded forest' : 'יער מוצל');
+  } else if ((state.concept === 'history' || state.feature === 'view') && isArchSite) {
+    parts.push(isEn ? 'Heritage & fortress' : 'עתיקות ומורשת');
+  } else if (state.feature === 'adventure') {
+    parts.push(isEn ? 'Challenging hike' : 'מסלול אתגרי');
+  } else if (isFlowingSite) {
+    parts.push(isEn ? 'Flowing stream' : 'נחל זורם');
+  } else if (isArchSite) {
+    parts.push(isEn ? 'Heritage & views' : 'עתיקות ונוף');
+  } else if (isShadeSite) {
+    parts.push(isEn ? 'Shaded trail' : 'שביל מוצל');
+  } else if (types.includes('מכתש') || site.category === 'desert') {
+    parts.push(isEn ? 'Desert crater view' : 'נוף מדברי');
+  } else {
+    parts.push(isEn ? 'Verified nature trail' : 'מסלול טבע מאומת');
+  }
+
+  // 2. Key suitability / fee / memory factor
+  const rawFee = String(site.entry_fee || '').toLowerCase();
+  const isFree = !rawFee || rawFee.includes('חינם') || rawFee.includes('free');
+  if (visitedBefore) {
+    parts.push(isEn ? 'Visited before' : 'הייתם כאן');
+  } else if (matmonIncluded) {
+    parts.push(isEn ? 'Included in Matmon' : 'כלול במטמון');
+  } else if (site.stroller_accessible && (state.minAge === 0 || state.feature === 'stroller')) {
+    parts.push(isEn ? 'Stroller-friendly' : 'נגיש לעגלות');
+  } else if (state.freeOnly || isFree) {
+    parts.push(isEn ? 'Free entry' : 'כניסה חינם');
+  } else if (state.exactAge != null && state.exactAge >= 4) {
+    parts.push(isEn ? `Fits age ${state.exactAge}` : `מתאים לגיל ${state.exactAge}`);
+  } else if (site.stroller_accessible) {
+    parts.push(isEn ? 'Stroller-friendly' : 'נגיש לעגלות');
+  }
+
+  // 3. Drive time from origin city (when available)
+  const mins = Number.isFinite(Number(driveMinutes)) && Number(driveMinutes) > 0
+    ? Math.round(Number(driveMinutes))
+    : (Number.isFinite(Number(site._originDriveMins)) ? Math.round(Number(site._originDriveMins)) : null);
+  if (mins && mins <= 300) {
+    const shortOrigin = originCityName || state.originName || getOriginCity() || 'תל אביב';
+    const cleanOrigin = shortOrigin.replace(/^תל אביב$/, 'ת״א');
+    parts.push(isEn ? `~${mins}m drive` : `~${mins} דק׳ מ${cleanOrigin}`);
+  }
+
+  return parts.slice(0, 3).join(' · ');
+}
 /**
  * Compute human-readable match reasons ("Why this site?") for an asset proposal card
  * @param {Object} site - Hiking site asset
@@ -115,6 +188,21 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
     (rawText.includes('מכתש') || rawText.includes('מכתשים') || rawText.includes('רמון') || rawText.includes('מנסרה')) ? 'crater' :
     (rawText.includes('יהב') || rawText.includes('עין יהב') || rawText.includes('ספיר') || rawText.includes('שיזף')) ? 'yahav' : null
   );
+
+  // Pre-compute distance & estimated drive time from user's configured origin city (for transparent tie-breaking)
+  const configuredOriginName = state.originName || state.originCity || getOriginCity() || 'תל אביב';
+  const configuredOriginCoords = Array.isArray(state.originCoords) && state.originCoords.length === 2
+    ? { lat: state.originCoords[0], lng: state.originCoords[1] }
+    : (KNOWN_CITIES[configuredOriginName] || KNOWN_CITIES['תל אביב']);
+  const tripMonth = state.targetMonth || (new Date().getMonth() + 1);
+
+  for (const site of candidates) {
+    if (configuredOriginCoords && typeof site.lat === 'number' && typeof site.lng === 'number') {
+      const km = calculateHaversineDistanceKm(configuredOriginCoords.lat, configuredOriginCoords.lng, site.lat, site.lng);
+      site._originDistKm = km;
+      site._originDriveMins = estimateDriveMinutes(km);
+    }
+  }
 
   candidates.sort((a, b) => {
     const aTypes = (a.type || []).join(' ') + ' ' + (a.name || '');
@@ -371,13 +459,37 @@ export function rankCandidates(candidates, state, rawText = '', semanticScores =
       if (b.region && (b.region.includes('ים המלח') || b.region.includes('מדבר יהודה'))) scoreB += 40;
     }
 
+    // Seasonal Closure Penalty: demote trails whose primary attraction is closed in the trip month
+    // (e.g., #912 Twins Cave Nov-Mar bat hibernation, #855 Ein Tayasim Aug-Oct fallow deer season)
+    if (Array.isArray(a.closed_months) && a.closed_months.includes(tripMonth)) scoreA -= 45;
+    if (Array.isArray(b.closed_months) && b.closed_months.includes(tripMonth)) scoreB -= 45;
+
+    // Verified Flagship Quality Signal (prevents arbitrary JSON-order tie-breaking)
+    const isFlagshipAuthority = (site) => {
+      const auth = String(site.authority_id || '').toUpperCase();
+      return (auth.startsWith('INPA') || auth.startsWith('KKL')) && Boolean(site.photo_url);
+    };
+    if (isFlagshipAuthority(a)) scoreA += 8;
+    if (isFlagshipAuthority(b)) scoreB += 8;
+
+    // Gentle proximity preference when searching "all of Israel" without a specific region
+    if (state.region === 'all' && a._originDistKm != null && b._originDistKm != null) {
+      if (a._originDistKm <= 60) scoreA += 6;
+      else if (a._originDistKm <= 110) scoreA += 3;
+      if (b._originDistKm <= 60) scoreB += 6;
+      else if (b._originDistKm <= 110) scoreB += 3;
+    }
+
     if (scoreB !== scoreA) {
       return scoreB - scoreA;
     }
 
-    // Distance tie-breaker
+    // Explicit query distance tie-breaker first, then configured Top Bar origin city distance tie-breaker
     if (a._distKm !== undefined && b._distKm !== undefined) {
       return a._distKm - b._distKm;
+    }
+    if (a._originDistKm !== undefined && b._originDistKm !== undefined) {
+      return a._originDistKm - b._originDistKm;
     }
 
     return 0;

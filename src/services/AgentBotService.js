@@ -23,7 +23,7 @@ import {
 import { WeatherService } from './WeatherService.js';
 import { getWaterAdvisory, isWaterAsset } from '../utils/weatherUtils.js';
 import { calculateHaversineDistanceKm } from '../utils/geoUtils.js';
-import { getDriveTimeFromOrigin, setOriginCity } from './osrmService.js';
+import { getDriveTimeFromOrigin, setOriginCity, getOriginCity } from './osrmService.js';
 import {
   getMemory,
   markVisited,
@@ -75,7 +75,8 @@ import {
   rankCandidates, 
   selectDiverseTopCandidates, 
   generateClarificationResponse, 
-  buildRationale 
+  buildRationale,
+  buildWhyPickedLine
 } from './agent/AgentRulesEngine.js';
 import { AgentSemanticService } from './agent/AgentSemanticService.js';
 
@@ -2121,96 +2122,132 @@ export class AgentBotService {
       candidates.push(...demoted);
     }
 
-    const topSites = selectDiverseTopCandidates(candidates, state, rawText, 3);
+    // Select up to 6 diverse candidates so live weather & water-advisory checks can promote
+    // safe clear-weather sites over rainy/polluted ones BEFORE finalizing the top 3!
+    const weatherPoolSites = selectDiverseTopCandidates(candidates, state, rawText, 6);
     if (rankSpanId) {
       AgentTelemetryService.endSpan(rankSpanId, 'OK', {
-        attributes: { 'ranking.top_sites': topSites.map((s) => s.name).join(', ') }
+        attributes: { 'ranking.top_sites': weatherPoolSites.slice(0, 3).map((s) => s.name).join(', ') }
       });
     }
 
-    // 3. Query weather for each candidate
+    // 3. Query weather & drive time in parallel for the top diverse pool (faster than sequential!)
     let weatherSpanId = null;
     if (traceId) {
       weatherSpanId = AgentTelemetryService.startSpan('fetch_weather_batch', traceId, rootSpanId, 'execute_tool', {
-        input: { sites: topSites.map((s) => s.name), dayIndex }
+        input: { sites: weatherPoolSites.map((s) => s.name), dayIndex }
       });
     }
 
-    const proposals = [];
-    for (const site of topSites) {
-      let weather = null;
-      try {
-        if (state.isFarFutureDate) {
-          weather = WeatherService.getSeasonalHistoricalForecast(site, state.targetMonth || 12);
-        } else {
-          weather = await WeatherService.fetchSiteWeather(site, dayIndex);
+    const activeOriginCity = state.originName || state.originCity || getOriginCity() || 'תל אביב';
+    const evaluatedPool = await Promise.all(
+      weatherPoolSites.map(async (site, poolRank) => {
+        let weather = null;
+        try {
+          if (state.isFarFutureDate) {
+            weather = WeatherService.getSeasonalHistoricalForecast(site, state.targetMonth || 12);
+          } else {
+            weather = await WeatherService.fetchSiteWeather(site, dayIndex);
+          }
+        } catch (e) {
+          // Fallback gracefully
         }
-      } catch (e) {
-        // Fallback gracefully
-      }
 
-      let driveInfo = null;
-      try {
-        driveInfo = await getDriveTimeFromOrigin(site.lat, site.lng);
-      } catch (e) {}
+        let driveInfo = null;
+        try {
+          driveInfo = await getDriveTimeFromOrigin(site.lat, site.lng);
+        } catch (e) {}
 
-      const advisory = getWaterAdvisory(site);
-      const isSafe = (!weather || weather.isTempSafe) && (!weather || weather.isRainSafe) && !advisory;
-      const visitedBefore = visitedIdSet.has(String(site.id));
-      const matmonIncluded = hasMatmonPass && isMatmonSite(site);
-      let matchRationale = this.buildRationale(site, state, weather);
-      if (visitedBefore) {
-        matchRationale = `${matchRationale} · כבר הייתם כאן ✓`;
-      }
-      if (matmonIncluded) {
-        matchRationale = `${matchRationale} · כלול במנוי מטמון שלכם`;
-      }
+        const advisory = getWaterAdvisory(site);
+        const isSafe = (!weather || weather.isTempSafe) && (!weather || weather.isRainSafe) && !advisory;
+        const visitedBefore = visitedIdSet.has(String(site.id));
+        const matmonIncluded = hasMatmonPass && isMatmonSite(site);
+        let matchRationale = this.buildRationale(site, state, weather);
+        if (visitedBefore) {
+          matchRationale = `${matchRationale} · כבר הייתם כאן ✓`;
+        }
+        if (matmonIncluded) {
+          matchRationale = `${matchRationale} · כלול במנוי מטמון שלכם`;
+        }
 
-      proposals.push({
-        id: site.id,
-        name: site.name,
-        name_en: site.name_en || null,
-        region: site.region,
-        region_group: site.region_group || null,
-        authority_id: site.authority_id,
-        entry_fee: site.entry_fee || null,
-        payment_url: site.payment_url || site.booking_url || site.website || null,
-        lat: site.lat,
-        lng: site.lng,
-        min_age: site.min_age,
-        stroller_accessible: site.stroller_accessible,
-        category: site.category,
-        types: site.type || [],
-        _matchReasons: site._matchReasons || [],
-        photo_url: site.photo_url || null,
-        driveMinutes: driveInfo?.durationMins || null,
-        driveLabel: driveInfo?.label || null,
-        weather: weather ? {
-          temp: weather.temp,
-          conditions: weather.conditions,
-          heatLoad: weather.heatLoad,
-          wind: weather.wind,
-          rain: weather.rain,
-          isLive: weather.isLive ?? true,
-          isEstimateOnly: weather.isEstimateOnly ?? !weather.isLive,
-          source: weather.source || (weather.isLive ? 'Open-Meteo Live' : 'הערכה בלבד (Offline)'),
-        } : {
-          temp: '28°C',
-          conditions: 'בהיר ונוח',
-          heatLoad: 'נוח לטיול',
-          wind: '15 קמ"ש',
-          rain: '0 מ"מ',
-          isLive: false,
-          isEstimateOnly: true,
-          source: 'הערכה בלבד (Offline)',
-        },
-        safetyBadge: isSafe ? 'בטוח ומומלץ לטיול 🛡️' : 'נדרשת תשומת לב ⚠️',
-        waterAdvisory: advisory,
-        visitedBefore,
-        matmonIncluded,
-        matchRationale,
-      });
-    }
+        const driveMinutes = driveInfo?.durationMins || site._originDriveMins || null;
+        const whyPicked = buildWhyPickedLine(site, state, rawText, {
+          driveMinutes,
+          originCityName: activeOriginCity,
+          matmonIncluded,
+          visitedBefore,
+          lang: 'he',
+        });
+        const whyPickedEn = buildWhyPickedLine(site, state, rawText, {
+          driveMinutes,
+          originCityName: activeOriginCity,
+          matmonIncluded,
+          visitedBefore,
+          lang: 'en',
+        });
+
+        return {
+          poolRank,
+          isSafe,
+          hasAdvisory: Boolean(advisory),
+          proposal: {
+            id: site.id,
+            name: site.name,
+            name_en: site.name_en || null,
+            region: site.region,
+            region_group: site.region_group || null,
+            authority_id: site.authority_id,
+            entry_fee: site.entry_fee || null,
+            payment_url: site.payment_url || site.booking_url || site.website || null,
+            lat: site.lat,
+            lng: site.lng,
+            min_age: site.min_age,
+            stroller_accessible: site.stroller_accessible,
+            category: site.category,
+            types: site.type || [],
+            _matchReasons: site._matchReasons || [],
+            photo_url: site.photo_url || null,
+            driveMinutes,
+            driveLabel: driveInfo?.label || null,
+            whyPicked,
+            whyPickedEn,
+            weather: weather ? {
+              temp: weather.temp,
+              conditions: weather.conditions,
+              heatLoad: weather.heatLoad,
+              wind: weather.wind,
+              rain: weather.rain,
+              isLive: weather.isLive ?? true,
+              isEstimateOnly: weather.isEstimateOnly ?? !weather.isLive,
+              source: weather.source || (weather.isLive ? 'Open-Meteo Live' : 'הערכה בלבד (Offline)'),
+            } : {
+              temp: '28°C',
+              conditions: 'בהיר ונוח',
+              heatLoad: 'נוח לטיול',
+              wind: '15 קמ"ש',
+              rain: '0 מ"מ',
+              isLive: false,
+              isEstimateOnly: true,
+              source: 'הערכה בלבד (Offline)',
+            },
+            safetyBadge: isSafe ? 'בטוח ומומלץ לטיול 🛡️' : 'נדרשת תשומת לב ⚠️',
+            waterAdvisory: advisory,
+            visitedBefore,
+            matmonIncluded,
+            matchRationale,
+          },
+        };
+      })
+    );
+
+    // Weather-Aware Final Selection: promote safe, advisory-free sites ahead of polluted/unsafe ones
+    // while strictly preserving the transparent ranking order among equally safe sites.
+    evaluatedPool.sort((a, b) => {
+      if (a.isSafe !== b.isSafe) return a.isSafe ? -1 : 1;
+      if (a.hasAdvisory !== b.hasAdvisory) return a.hasAdvisory ? 1 : -1;
+      return a.poolRank - b.poolRank;
+    });
+    const proposals = evaluatedPool.slice(0, 3).map((item) => item.proposal);
 
     if (weatherSpanId) {
       AgentTelemetryService.endSpan(weatherSpanId, 'OK', {
